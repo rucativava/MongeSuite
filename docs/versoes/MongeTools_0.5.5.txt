@@ -1,0 +1,7 @@
+MongeTools 0.5.5 preview
+
+Instalação: copiar MongeTools.gha para Grasshopper/Libraries e reiniciar Rhino/Grasshopper.
+
+Correções: a cor definida em ScreenTextStyle chega agora ao ScreenText no viewport. Com Alignment=Centre, Offset desloca o texto para cima em píxeis; nas restantes posições mantém a direção radial. Os restantes componentes e a seleção de viewports mantêm-se disponíveis.
+
+Inclui código fonte em source/ e MongeTools_Example.gh.
