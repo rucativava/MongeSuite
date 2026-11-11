@@ -1,0 +1,13 @@
+MongeSuite 0.1.0 — versão de teste
+
+Instalação: copiar MongeSuite.gha para Grasshopper/Libraries e reiniciar Rhino e Grasshopper. Surge um separador MongeSuite, grupo Projection. Pode coexistir com MongeTools: ambos os componentes e a assembleia têm IDs novos.
+
+TESTE NA CANVAS
+1. Criar dois objetos de origem, por exemplo um Point (16,25,30) e uma Line entre (-20,18,13) e (28,31,35). Ligar ambos ao input Geometry de Monge Projection (diretamente, ou através de Merge).
+2. Ligar um Panel com duas linhas, A e r, ao input Names, pela mesma ordem dos objetos. O componente gera PHP (XY), PFP (XZ) e PPP (YZ), linhas projetantes e etiquetas A₁/A₂/A₃ e r₁/r₂/r₃.
+3. Criar dois Monge Fold. Ligar Source geometry de Monge Projection a Geometry de ambos; ligar Names a Names de ambos. Para o primeiro manter Source plane = 2 (PFP, roda em torno do eixo X); no segundo atribuir Source plane = 3 (PPP, roda em torno do eixo Y). Ligar sliders Angle entre 0 e 90 e mover ambos independentemente.
+4. Ver a construção no viewport Perspective e os resultados também nos viewports ortogonais. Os outputs PHP, PFP e PPP são geometria utilizável noutros componentes; as etiquetas e as projetantes são preview.
+
+As listas devem ter um nome por objeto. Nesta primeira versão os pontos e curvas são projetados diretamente; malhas, superfícies, extrusões e Breps são representados pelas suas arestas. Nuvens de pontos são projetadas pelos seus pontos. As linhas projetantes de curvas são amostradas em cinco posições por curva (máximo de 25 curvas por objeto). Não calcula visibilidade ou contornos ocultos.
+
+A interface e as projeções ainda exigem teste no Rhino. O código fonte está em source/.
