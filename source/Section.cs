@@ -15,6 +15,8 @@ public sealed class MongeSection:GH_Component {
  public override GH_Exposure Exposure=>GH_Exposure.primary;
  readonly List<Brep> kept=new List<Brep>(),removed=new List<Brep>(),faces=new List<Brep>();
  readonly List<Curve> section=new List<Curve>();bool showRemoved=true;
+ // Old files can store Optional=false; keep this input optional when reading them.
+ public override bool Read(GH_IO.Serialization.GH_IReader reader){bool ok=base.Read(reader);Params.Input[3].Optional=true;return ok;}
  protected override void RegisterInputParams(GH_InputParamManager p){
   p.AddGenericParameter("Solid","S","Solid to cut (Brep, extrusion, box or closed mesh)",GH_ParamAccess.item);
   p.AddPlaneParameter("Plane","P","Section plane",GH_ParamAccess.item);

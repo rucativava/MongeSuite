@@ -32,6 +32,8 @@ public sealed class MongeShadows:GH_Component {
  readonly List<Brep> own=new List<Brep>();readonly List<Mesh> ownMeshes=new List<Mesh>();
  readonly List<Line> hatch=new List<Line>();
  Color colour=Color.FromArgb(70,70,70);int width=1;Point3d source=Point3d.Unset;
+ // Old files can store Optional=false; keep this input optional when reading them.
+ public override bool Read(GH_IO.Serialization.GH_IReader reader){bool ok=base.Read(reader);Params.Input[2].Optional=true;return ok;}
  protected override void RegisterInputParams(GH_InputParamManager p){
   p.AddGenericParameter("Geometry","G","Points, curves (segments, polygons, circles) and solids (Breps, extrusions, meshes) in the first dihedron",GH_ParamAccess.list);
   p.AddVectorParameter("Light direction","Dir",LightInputs.DirHelp,GH_ParamAccess.item,Light.Conventional);
@@ -137,6 +139,8 @@ public sealed class MongeTangentPlanes:GH_Component {
  readonly List<Curve> separatrix=new List<Curve>();readonly List<Plane> planes=new List<Plane>();
  readonly List<Brep> patches=new List<Brep>();readonly List<Line> rays=new List<Line>();
  bool showPlanes=true,showRays=true;Point3d source=Point3d.Unset;
+ // Old files can store Optional=false; keep this input optional when reading them.
+ public override bool Read(GH_IO.Serialization.GH_IReader reader){bool ok=base.Read(reader);Params.Input[2].Optional=true;return ok;}
  protected override void RegisterInputParams(GH_InputParamManager p){
   p.AddGenericParameter("Solids","S","Solids (Breps, extrusions, meshes): pyramids, prisms, cones, cylinders, spheres",GH_ParamAccess.list);
   p.AddVectorParameter("Light direction","Dir",LightInputs.DirHelp,GH_ParamAccess.item,Light.Conventional);
