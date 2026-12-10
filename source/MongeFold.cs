@@ -11,7 +11,7 @@ public sealed class MongeFold:GH_Component {
  public override Guid ComponentGuid=>new Guid("027ab25e-9781-4811-bef4-75968fddfe7e");
  protected override Bitmap Icon=>SuiteIcon.Create(true);
  public override bool IsPreviewCapable=>true;
- readonly List<Shape> originals=new List<Shape>(),folded=new List<Shape>();
+ readonly List<Shape> originals=new List<Shape>(),folded=new List<Shape>(),sources=new List<Shape>();
  int source=2;double angle=90;bool showPaths=true;
  protected override void RegisterInputParams(GH_InputParamManager p){
   p.AddGenericParameter("Geometry","G","Connect Source geometry from Monge Projection, or mixed Rhino geometry",GH_ParamAccess.list);
@@ -22,7 +22,7 @@ public sealed class MongeFold:GH_Component {
  }
  protected override void RegisterOutputParams(GH_OutputParamManager p){p.AddGenericParameter("Folded geometry","Folded","Projected wire geometry at the current rotation angle",GH_ParamAccess.list);}
  protected override void SolveInstance(IGH_DataAccess da){
-  originals.Clear();folded.Clear();var geometry=new List<IGH_Goo>();var names=new List<string>();
+  originals.Clear();folded.Clear();sources.Clear();var geometry=new List<IGH_Goo>();var names=new List<string>();
   if(!da.GetDataList(0,geometry))return;da.GetDataList(1,names);
   da.GetData(2,ref source);da.GetData(3,ref angle);da.GetData(4,ref showPaths);
   if(source!=2&&source!=3){AddRuntimeMessage(GH_RuntimeMessageLevel.Error,"Source plane must be 2 (PFP) or 3 (PPP).");return;}
@@ -33,7 +33,7 @@ public sealed class MongeFold:GH_Component {
    var s=ShapeTools.Parse(ShapeTools.Value(geometry[i]),i<names.Count?names[i]:"");
    if(s.Points.Count==0&&s.Curves.Count==0)continue;
    var onPlane=ShapeTools.TransformShape(s,ShapeTools.Projection(source));
-   originals.Add(onPlane);folded.Add(ShapeTools.TransformShape(onPlane,rotation));
+   sources.Add(s);originals.Add(onPlane);folded.Add(ShapeTools.TransformShape(onPlane,rotation));
   }
   da.SetDataList(0,folded.SelectMany(s=>s.Objects));
  }
@@ -42,9 +42,10 @@ public sealed class MongeFold:GH_Component {
  public override BoundingBox ClippingBox {get{var b=ShapeTools.Bounds(originals);b.Union(ShapeTools.Bounds(folded));return b;}}
  public override void DrawViewportWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;var color=source==2?Color.FromArgb(190,70,58):Color.FromArgb(54,143,115);
-  var rotation=Rotation();for(int i=0;i<folded.Count;i++){
+  var rotation=Rotation();
+  foreach(var l in ShapeTools.Labels(folded,sources,source,(source==2?"₂":"₃")+"′"))ShapeTools.Label(l.Item2,l.Item1,a,color);
+  for(int i=0;i<folded.Count;i++){
    ShapeTools.Draw(folded[i],a,color);
-   ShapeTools.Label(folded[i].Name+(source==2?"₂":"₃")+"′",folded[i].Anchor,a,color);
    if(showPaths)foreach(var p in ShapeTools.Samples(originals[i])){
     var q=p;q.Transform(rotation);if(p.DistanceTo(q)>1e-8)a.Display.DrawLine(p,q,Color.Gray,1);
    }

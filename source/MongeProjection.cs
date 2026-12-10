@@ -7,7 +7,7 @@ using Grasshopper.Kernel.Types;
 using Rhino.Geometry;
 namespace MongeSuite {
 public sealed class MongeProjection:GH_Component {
- public MongeProjection():base("Monge Projection","Projection","Project mixed Rhino geometry to PHP (XY), PFP (XZ) and PPP (YZ). Match one name to each geometry.","MongeSuite","Projection"){}
+ public MongeProjection():base("Monge Projection","Projection","Project mixed Rhino geometry to PHP (XY), PFP (XZ) and PPP (YZ). Match one name to each geometry. Points whose projections coincide are labelled A₁ ≡ B₁, nearest to the observer first.","MongeSuite","Projection"){}
  public override Guid ComponentGuid=>new Guid("8426066b-ac88-482b-a321-603b11202c52");
  protected override Bitmap Icon=>SuiteIcon.Create(false);
  public override bool IsPreviewCapable=>true;
@@ -45,8 +45,9 @@ public sealed class MongeProjection:GH_Component {
  public override void DrawViewportWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
   Color[] color={Color.FromArgb(23,114,182),Color.FromArgb(190,70,58),Color.FromArgb(54,143,115)};
-  for(int j=0;j<3;j++)foreach(var s in projected[j]){
-   ShapeTools.Draw(s,a,color[j]);ShapeTools.Label(s.Name+new[]{"₁","₂","₃"}[j],s.Anchor,a,color[j]);
+  for(int j=0;j<3;j++){
+   foreach(var s in projected[j])ShapeTools.Draw(s,a,color[j]);
+   foreach(var l in ShapeTools.Labels(projected[j],originals,j+1,new[]{"₁","₂","₃"}[j]))ShapeTools.Label(l.Item2,l.Item1,a,color[j]);
   }
   if(lines)foreach(var s in originals)foreach(var p in ShapeTools.Samples(s))for(int j=1;j<=3;j++){
    var q=ShapeTools.Project(p,j);if(p.DistanceTo(q)>1e-8)a.Display.DrawLine(p,q,Color.Gray,1);

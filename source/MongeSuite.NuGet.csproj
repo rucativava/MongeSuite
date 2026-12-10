@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <TargetFramework>net8.0</TargetFramework>
+  <AssemblyName>MongeSuite</AssemblyName><TargetExt>.gha</TargetExt>
+  <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  <LangVersion>latest</LangVersion>
+  <Nullable>disable</Nullable>
+  <CheckEolTargetFramework>false</CheckEolTargetFramework>
+  <WindowsDesktopRef Condition="'$(WindowsDesktopRef)' == ''">refs/microsoft.windowsdesktop.app.ref/ref/net8.0</WindowsDesktopRef>
+  <NoWarn>CA1416;NU1701;NETSDK1138</NoWarn>
+ </PropertyGroup>
+ <ItemGroup>
+  <Compile Include="*.cs;Tools/*.cs"/>
+  <PackageReference Include="Grasshopper" Version="8.38.26343.13001" ExcludeAssets="runtime"/>
+  <Reference Include="System.Windows.Forms"><HintPath>$(WindowsDesktopRef)/System.Windows.Forms.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="System.Windows.Forms.Primitives"><HintPath>$(WindowsDesktopRef)/System.Windows.Forms.Primitives.dll</HintPath><Private>false</Private></Reference>
+ </ItemGroup>
+</Project>

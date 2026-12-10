@@ -1,0 +1,39 @@
+MongeSuite 0.2.0 — versão de teste
+
+INSTALAÇÃO
+Copiar MongeSuite.gha para Grasshopper/Libraries, RETIRAR MongeTools.gha dessa pasta e reiniciar o Rhino.
+Os componentes da MongeTools passam a fazer parte da MongeSuite e mantêm os mesmos IDs, por isso os ficheiros .gh antigos abrem com a nova versão. Se as duas bibliotecas ficarem instaladas ao mesmo tempo, o Grasshopper acusa componentes duplicados.
+Compilado para .NET 8 contra RhinoCommon/Grasshopper 8.38 (NuGet). Ainda não foi testado dentro do Rhino.
+
+SEPARADORES E GRUPOS
+MongeSuite > Projection: Monge Projection, Monge Fold
+MongeSuite > Shadows:    Monge Tangent Planes, Monge Shadows
+MongeSuite > Solids:     Monge Section
+Tools > Preview:         Monge Rotation
+Tools > Dimensions:      Screen Text+, ScreenText, ScreenTextStyle
+
+CONVENÇÃO DE EIXOS
+X = linha de terra (abcissa), Y = afastamento, Z = cota. PHP é Z = 0, PFP é Y = 0.
+1.º diedro: Y >= 0 e Z >= 0. O observador está à frente do PFP (Y positivo) e as abcissas positivas ficam à sua esquerda.
+Direção luminosa convencional: (-1,-1,-1), de cima para baixo, da frente para trás e da esquerda para a direita.
+
+NOVIDADES
+1. Pontos coincidentes. Em Monge Projection e Monge Fold, pontos cujas projeções coincidem num plano partilham uma etiqueta, por exemplo A₁ ≡ B₁. Escreve-se primeiro o ponto mais próximo do observador desse plano (maior cota em PHP, maior afastamento em PFP, maior abcissa em PPP). Só se aplica a objetos que são um único ponto.
+
+2. Monge Tangent Planes. Recebe sólidos e a luz (vetor, já preenchido com a direção convencional, ou um ponto de luz no input Light point, que substitui o vetor). Calcula a linha separatriz e os planos rasantes (pirâmides, prismas) ou tangentes (cones, cilindros, esfera) que contêm raios luminosos. Mostra, se quiseres, cada plano entre a separatriz e a sombra, e os raios luminosos a ponteado. Samples define quantos planos por troço curvo.
+
+3. Monge Shadows. Mesma luz que o anterior. Determina a separatriz pelo mesmo cálculo de planos tangentes (não precisa do Tangent Planes na canvas), a sombra própria e a sombra projetada real em PHP e PFP, só no 1.º diedro (a sombra que passa a linha de terra quebra para o outro plano). Aceita pontos, segmentos, polígonos, círculos e sólidos. A trama define-se em Hatch angle (graus a partir da linha de terra, em cada plano), Hatch spacing (distância entre linhas, em unidades do modelo), Hatch width (espessura em píxeis) e Hatch colour. Own shadow liga ou desliga a trama da sombra própria; nas faces curvas a sombra própria aparece sombreada em vez de tramada.
+
+4. Monge Section. Corta um sólido por um plano. Flip escolhe o lado que fica (falso mantém o lado oposto à normal, ou seja, abaixo de um plano horizontal). Second plane é opcional: mantém só a parte entre os dois planos (truncagem), com Flip second para o lado. Saídas: sólido que fica (fechado pela secção), parte retirada, contorno da secção e face da secção.
+
+TESTE SUGERIDO
+1. Box com cantos (2,3,2) e (6,7,6) ligado a Monge Shadows e a Monge Tangent Planes, sem mais nada ligado: deve aparecer sombra em PHP e em PFP, quebrada na linha de terra.
+2. Ligar um ponto (20,10,30) a Light point dos dois componentes e ver a sombra a mudar para luz pontual.
+3. Pirâmide ou cone ligado a Monge Section com um plano XY a cota 3; alternar Flip; ligar um segundo plano inclinado.
+4. Dois pontos A (5,4,3) e B (5,4,7) ligados a Monge Projection com Names A e B: em PHP deve ler-se B₁ ≡ A₁.
+
+LIMITAÇÕES
+Sombras só nos planos de projeção (não há sombras de um sólido sobre outro). Sólidos não convexos usam a união das faces projetadas, o que dá o contorno certo mas ainda não foi verificado em casos complexos. Visibilidade e invisíveis ainda não estão calculados.
+
+COMPILAR
+source/MongeSuite.csproj usa as DLL do Rhino 8 instalado no Mac. source/MongeSuite.NuGet.csproj compila sem Rhino, a partir dos pacotes NuGet (passar -p:WindowsDesktopRef=<pasta ref/net8.0 de Microsoft.WindowsDesktop.App.Ref>).

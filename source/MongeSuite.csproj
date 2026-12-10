@@ -1,17 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
  <PropertyGroup>
-  <TargetFramework>net10.0</TargetFramework>
+  <TargetFramework>net8.0</TargetFramework>
   <AssemblyName>MongeSuite</AssemblyName><TargetExt>.gha</TargetExt>
   <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  <LangVersion>latest</LangVersion>
   <RhinoResources Condition="'$(RhinoResources)' == ''">/Applications/Rhino 8.app/Contents/Frameworks/RhCore.framework/Versions/A/Resources</RhinoResources>
   <GrasshopperDir Condition="'$(GrasshopperDir)' == ''">$(RhinoResources)/ManagedPlugIns/GrasshopperPlugin.rhp</GrasshopperDir>
  </PropertyGroup>
  <ItemGroup>
-  <Compile Include="Common.cs"/><Compile Include="MongeProjection.cs"/><Compile Include="MongeFold.cs"/>
+  <Compile Include="*.cs"/><Compile Include="Tools/*.cs"/>
   <Reference Include="RhinoCommon"><HintPath>$(RhinoResources)/RhinoCommon.dll</HintPath><Private>false</Private></Reference>
   <Reference Include="Grasshopper"><HintPath>$(GrasshopperDir)/Grasshopper.dll</HintPath><Private>false</Private></Reference>
-  <Reference Include="System.Drawing.Common"><HintPath>$(RhinoResources)/System.Drawing.Common.dll</HintPath><Private>false</Private></Reference>
   <Reference Include="GH_IO"><HintPath>$(GrasshopperDir)/GH_IO.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="System.Drawing.Common"><HintPath>$(RhinoResources)/System.Drawing.Common.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="System.Windows.Forms"><HintPath>$(RhinoResources)/System.Windows.Forms.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Eto"><HintPath>$(RhinoResources)/Eto.dll</HintPath><Private>false</Private></Reference>
  </ItemGroup>
 </Project>

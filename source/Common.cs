@@ -7,11 +7,13 @@ using Grasshopper.Kernel.Types;
 using Rhino.Display;
 using Rhino.DocObjects;
 using Rhino.Geometry;
-[assembly: System.Reflection.AssemblyVersion("0.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
 namespace MongeSuite {
 public sealed class SuiteInfo:GH_AssemblyInfo {
  public override string Name=>"MongeSuite";
- public override string Description=>"Projection and folding for descriptive geometry.";
+ internal const string VersionText="0.2.0";
+ public override string Version=>VersionText;
+ public override string Description=>"Projection, folding, shadows and sections for descriptive geometry (Monge method).";
  public override string AuthorName=>"Pedro Varela";
  public override string AuthorContact=>"";
  public override Guid Id=>new Guid("6be4f285-394e-452b-b1ed-e145f74a1900");
@@ -76,6 +78,27 @@ internal static class ShapeTools {
   var p=at+a.Viewport.CameraX*(7/scale)+a.Viewport.CameraY*(7/scale);
   a.Display.Draw3dText(name,color,new Plane(p,a.Viewport.CameraX,a.Viewport.CameraY),14/scale,"Arial",false,false,TextHorizontalAlignment.Left,TextVerticalAlignment.Bottom);
  }
+ internal static double Tolerance=>Math.Max(Rhino.RhinoDoc.ActiveDoc?.ModelAbsoluteTolerance??0.001,1e-9);
+ // Depth that decides which coincident projection is written first: nearest to the observer of that plane.
+ static double Depth(Point3d p,int plane)=>plane==1?p.Z:plane==2?p.Y:p.X;
+ // Labels for one projection plane. Point objects whose projections coincide share one label "A₁ ≡ B₁",
+ // ordered from the point nearest to the observer (visible) to the farthest.
+ internal static List<Tuple<Point3d,string>> Labels(IList<Shape> projected,IList<Shape> source,int plane,string suffix){
+  var result=new List<Tuple<Point3d,string>>();var used=new bool[projected.Count];double tol=Tolerance;
+  for(int i=0;i<projected.Count;i++){
+   if(used[i])continue;var s=projected[i];var at=s.Anchor;
+   if(string.IsNullOrWhiteSpace(s.Name)||!at.IsValid){used[i]=true;continue;}
+   var group=new List<int>{i};used[i]=true;
+   if(IsPoint(s))for(int k=i+1;k<projected.Count;k++){
+    if(used[k]||!IsPoint(projected[k])||string.IsNullOrWhiteSpace(projected[k].Name))continue;
+    if(projected[k].Anchor.DistanceTo(at)<=tol){group.Add(k);used[k]=true;}
+   }
+   if(group.Count>1)group=group.OrderByDescending(k=>k<source.Count&&source[k].Anchor.IsValid?Depth(source[k].Anchor,plane):0).ToList();
+   result.Add(Tuple.Create(at,string.Join(" ≡ ",group.Select(k=>projected[k].Name+suffix))));
+  }
+  return result;
+ }
+ internal static bool IsPoint(Shape s)=>s.Points.Count==1&&s.Curves.Count==0;
  internal static BoundingBox Bounds(IEnumerable<Shape> shapes){var b=BoundingBox.Empty;
   foreach(var s in shapes){foreach(var p in s.Points)b.Union(new BoundingBox(p,p));foreach(var c in s.Curves)b.Union(c.GetBoundingBox(true));}return b;
  }
