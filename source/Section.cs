@@ -9,7 +9,7 @@ using Rhino.Geometry.Intersect;
 namespace MongeSuite {
 // Secção e truncagem: parte de um sólido de um lado de um plano, ou entre dois planos.
 public sealed class MongeSection:GH_Component {
- public MongeSection():base("Monge Section","Section","Cut a solid with a plane and keep one side, or keep the part between two planes (truncagem). Outputs the section figure.","MongeSuite","Solids"){}
+ public MongeSection():base("Monge Section","Section","Cut a solid with a plane and keep one side, or keep the part between two planes (truncagem). Outputs the section figure.",Tabs.Suite,Tabs.Sections){}
  public override Guid ComponentGuid=>new Guid("d41b6e2a-9c73-4b58-a0f1-2e6c8d9b7a35");
  protected override Bitmap Icon=>Icons.Section();
  public override GH_Exposure Exposure=>GH_Exposure.primary;

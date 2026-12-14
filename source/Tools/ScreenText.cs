@@ -38,7 +38,7 @@ public class ScreenTextPlus : GH_Component {
    } finally {selectorPending=false;}
   });
  }
- public ScreenTextPlus():base("Screen Text+","ScreenText+","Screen-facing labels with viewport filter, nine positions, pixel sizing, fonts and subscripts.","Tools","Dimensions") {}
+ public ScreenTextPlus():base("Screen Text+","ScreenText+","Screen-facing labels with viewport filter, nine positions, pixel sizing, fonts and subscripts.",MongeSuite.Tabs.Suite,MongeSuite.Tabs.Utilities) {}
  static readonly string[] Positions={"Top left","Top centre","Top right","Middle left","Centre","Middle right","Bottom left","Bottom centre","Bottom right"};
  public override bool Read(GH_IReader reader) {
   restored=true;
@@ -49,7 +49,7 @@ public class ScreenTextPlus : GH_Component {
    if(chunk!=null)Params.Input[i].Read(chunk);
   }
   for(int i=Params.Output.Count-1;i>=0;i--)Params.UnregisterOutputParameter(Params.Output[i],true);
-  Name=this is ScreenText?"ScreenText":"Screen Text+"; Category="Tools"; SubCategory="Dimensions";
+  Name=this is ScreenText?"ScreenText":"Screen Text+"; Category=MongeSuite.Tabs.Suite; SubCategory=MongeSuite.Tabs.Utilities;
   for(int i=0;i<Params.Input.Count;i++)Params.Input[i].Access=GH_ParamAccess.list;
 
   string[] inputNames=this is ScreenText?new[]{"Point","Text","Viewport"}:new[]{"Point","Text","Size","Alignment","Offset","Colour","Font","Viewport","Subscripts"};

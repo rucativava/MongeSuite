@@ -9,7 +9,7 @@ using Rhino;
 namespace MongeSuite {
 public class MongeSuiteStyle:GH_Component {
  public MongeSuiteStyle():this("MongeSuite Style","SuiteStyle","Legacy combined Style. Use the three separate styles for new definitions."){}
- protected MongeSuiteStyle(string name,string nickname,string description):base(name,nickname,description,"MongeSuite","Style"){}
+ protected MongeSuiteStyle(string name,string nickname,string description):base(name,nickname,description,Tabs.Suite,Tabs.Style){}
  public override GH_Exposure Exposure=>GH_Exposure.hidden;
  internal virtual StylePart Part=>StylePart.Legacy;
  public override Guid ComponentGuid=>new Guid("e10d763d-b2e1-4fdc-bd59-660e49027c40");

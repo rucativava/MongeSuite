@@ -117,7 +117,7 @@ public sealed class ScreenTextStyle:GH_Component {
   }
   Grasshopper.Instances.ActiveCanvas?.Invalidate();
  }
- public ScreenTextStyle():base("ScreenTextStyle","TextStyle","Default appearance for the nearest ScreenText components in this Grasshopper definition.","Tools","Dimensions") {}
+ public ScreenTextStyle():base("ScreenTextStyle","TextStyle","Default appearance for the nearest ScreenText components in this Grasshopper definition.",MongeSuite.Tabs.Suite,MongeSuite.Tabs.Utilities) {}
  internal void UpdateUsageMessage(){
   var doc=OnPingDocument();
   int count=doc==null?0:doc.Objects.OfType<ScreenText>().Count(x=>!x.Locked&&x.Settings()==this);

@@ -7,7 +7,7 @@ using GH_IO.Serialization;
 using Rhino;
 namespace MongeSuite {
 public abstract class SuitePreviewComponent:GH_Component {
- protected SuitePreviewComponent(string name,string nick,string description):base(name,nick,description,"MongeSuite","Projection"){}
+ protected SuitePreviewComponent(string name,string nick,string description):base(name,nick,description,Tabs.Suite,Tabs.Projection){}
  bool restored;
  public override bool Read(GH_IReader reader){restored=true;return base.Read(reader);}
  protected virtual void InitialiseViews(){}

@@ -23,7 +23,7 @@ internal static class Icons {
 }
 // Sombras: sombra própria, separatriz e sombra projetada nos planos de projeção, só no 1.º diedro.
 public sealed class MongeShadows:GH_Component {
- public MongeShadows():base("Monge Shadows","Shadows","Own and cast shadows on PHP and PFP (first dihedron only). The separatrix comes from the tangent (rasante) planes; use Monge Tangent Planes to see them.","MongeSuite","Shadows"){}
+ public MongeShadows():base("Monge Shadows","Shadows","Own and cast shadows on PHP and PFP (first dihedron only). The separatrix comes from the tangent (rasante) planes; use Monge Tangent Planes to see them.",Tabs.Suite,Tabs.Shadows){}
  public override Guid ComponentGuid=>new Guid("5f0c1d8e-6a3b-4f7e-9d21-3c8b7a4e9f10");
  protected override Bitmap Icon=>Icons.Shadow();
  public override GH_Exposure Exposure=>GH_Exposure.primary;
@@ -134,7 +134,7 @@ public sealed class MongeShadows:GH_Component {
 }
 // Planos tangentes (cones, cilindros, esfera) e rasantes (pirâmides, prismas) que contêm raios luminosos.
 public sealed class MongeTangentPlanes:GH_Component {
- public MongeTangentPlanes():base("Monge Tangent Planes","Tangent","Planes tangent (rasante) to solids and containing light rays. They define the separatrix used by Monge Shadows.","MongeSuite","Shadows"){}
+ public MongeTangentPlanes():base("Monge Tangent Planes","Tangent","Planes tangent (rasante) to solids and containing light rays. They define the separatrix used by Monge Shadows.",Tabs.Suite,Tabs.Shadows){}
  public override Guid ComponentGuid=>new Guid("a3e7b9c2-1d4f-4a6b-8e90-7f2c5d1b3a64");
  protected override Bitmap Icon=>Icons.Tangent();
  public override GH_Exposure Exposure=>GH_Exposure.primary;

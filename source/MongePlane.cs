@@ -8,7 +8,7 @@ using Rhino.Geometry;
 using Rhino.Geometry.Intersect;
 namespace MongeSuite {
 public sealed class MongePlane:GH_Component {
- public MongePlane():base("Monge Plane","Plane","Show a plane as a surface in the chosen dihedra, with its horizontal (h) and frontal (f) traces. 1st dihedron: Y >= 0, Z >= 0; 2nd: Y <= 0, Z >= 0; 3rd: Y <= 0, Z <= 0; 4th: Y >= 0, Z <= 0.","MongeSuite","Planes"){}
+ public MongePlane():base("Monge Plane","Plane","Show a plane as a surface in the chosen dihedra, with its horizontal (h) and frontal (f) traces. 1st dihedron: Y >= 0, Z >= 0; 2nd: Y <= 0, Z >= 0; 3rd: Y <= 0, Z <= 0; 4th: Y >= 0, Z <= 0.",Tabs.Suite,Tabs.Projection){}
  public override Guid ComponentGuid=>new Guid("c121a89d-ab7f-42c9-a1f9-37fd032bb611");
  protected override Bitmap Icon=>SuiteIcon.Create(false);
  public override bool IsPreviewCapable=>true;

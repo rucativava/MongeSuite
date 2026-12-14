@@ -6,7 +6,7 @@ using Grasshopper.Kernel;
 using Rhino.Geometry;
 namespace MongeSuite {
 public sealed class MongeHatch:GH_Component {
- public MongeHatch():base("Monge Hatch","Hatch","Hatch the inside of closed planar polylines or curves. Coplanar curves are hatched together, so inner curves become holes.","MongeSuite","Planes"){}
+ public MongeHatch():base("Monge Hatch","Hatch","Hatch the inside of closed planar polylines or curves. Coplanar curves are hatched together, so inner curves become holes.",Tabs.Suite,Tabs.Utilities){}
  public override Guid ComponentGuid=>new Guid("b935ac4a-303e-41a0-94cb-5a3127d4aa09");
  protected override Bitmap Icon=>SuiteIcon.Create("geometrystyle");
  public override bool IsPreviewCapable=>true;

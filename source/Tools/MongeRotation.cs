@@ -47,7 +47,7 @@ public sealed class MongeRotation : GH_Component {
  public override Guid ComponentGuid => TypeId;
  protected override Bitmap Icon => RotationIcon.Create();
  public override GH_Exposure Exposure => GH_Exposure.primary;
- public MongeRotation() : base("Monge Rotation", "MongeRotation", "Rotate visible XZ previews around the X axis. View input nicknames select viewports. Use the native Screen Text+ for labels.", "Tools", "Preview") {
+ public MongeRotation() : base("Monge Rotation", "MongeRotation", "Rotate visible XZ previews around the X axis. View input nicknames select viewports. Use the native Screen Text+ for labels.", MongeSuite.Tabs.Suite, MongeSuite.Tabs.Utilities) {
   Message = MongeSuite.SuiteInfo.VersionText;
   Params.ParameterNickNameChanged += (sender, args) => {
    RefreshViewHelp();
@@ -178,8 +178,8 @@ public sealed class MongeRotation : GH_Component {
   for(int i=Params.Output.Count-1;i>=0;i--)Params.UnregisterOutputParameter(Params.Output[i],true);
   // Serialized Python inputs contain old help text. Restore help, preserving names and wires.
   Name = "Monge Rotation";
-  Category = "Tools";
-  SubCategory = "Preview";
+  Category = MongeSuite.Tabs.Suite;
+  SubCategory = MongeSuite.Tabs.Utilities;
   Message = MongeSuite.SuiteInfo.VersionText;
   RefreshViewHelp();
   return ok;
