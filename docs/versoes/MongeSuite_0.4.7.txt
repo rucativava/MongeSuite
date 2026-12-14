@@ -1,0 +1,5 @@
+MongeSuite 0.4.7 — versão de teste
+
+Igual à 0.4.6, mas compilada contra o SDK do Rhino 8.0 (Grasshopper/RhinoCommon 8.0.23304) em vez do 8.38. Deixa de aparecer o aviso "built against a newer minor version of the Grasshopper SDK" em Rhinos menos atualizados (ex.: 8.37).
+Requer um Rhino 8 que corra em .NET 8 ou mais recente.
+Problema conhecido: erro de cultura ao gravar em .gh ainda em investigação; gravar em .ghx.

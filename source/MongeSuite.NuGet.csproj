@@ -12,7 +12,8 @@
  </PropertyGroup>
  <ItemGroup>
   <Compile Include="*.cs;Tools/*.cs"/>
-  <PackageReference Include="Grasshopper" Version="8.38.26343.13001" ExcludeAssets="runtime"/>
+  <PackageReference Include="Grasshopper" Version="8.0.23304.9001" ExcludeAssets="runtime"/>
+  <PackageReference Include="System.Drawing.Common" Version="7.0.0" ExcludeAssets="runtime"/>
   <Reference Include="System.Windows.Forms"><HintPath>$(WindowsDesktopRef)/System.Windows.Forms.dll</HintPath><Private>false</Private></Reference>
   <Reference Include="System.Windows.Forms.Primitives"><HintPath>$(WindowsDesktopRef)/System.Windows.Forms.Primitives.dll</HintPath><Private>false</Private></Reference>
  </ItemGroup>
