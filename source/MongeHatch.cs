@@ -8,7 +8,7 @@ namespace MongeSuite {
 public sealed class MongeHatch:GH_Component {
  public MongeHatch():base("Monge Hatch","Hatch","Hatch the inside of closed planar polylines or curves. Coplanar curves are hatched together, so inner curves become holes.",Tabs.Suite,Tabs.Utilities){}
  public override Guid ComponentGuid=>new Guid("b935ac4a-303e-41a0-94cb-5a3127d4aa09");
- protected override Bitmap Icon=>SuiteIcon.Create("geometrystyle");
+ protected override Bitmap Icon=>SuiteIcon.Create("hatch");
  public override bool IsPreviewCapable=>true;
  readonly List<Line> hatch=new List<Line>();readonly List<Curve> outlines=new List<Curve>();
  Color colour=Color.FromArgb(70,70,70);int width=1;bool outline=true;

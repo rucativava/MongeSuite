@@ -7,11 +7,11 @@ using Grasshopper.Kernel.Types;
 using Rhino.Display;
 using Rhino.DocObjects;
 using Rhino.Geometry;
-[assembly: System.Reflection.AssemblyVersion("0.4.4.0")]
+[assembly: System.Reflection.AssemblyVersion("0.4.5.0")]
 namespace MongeSuite {
 public sealed class SuiteInfo:GH_AssemblyInfo {
  public override string Name=>"MongeSuite";
- internal const string VersionText="0.4.4";
+ internal const string VersionText="0.4.5";
  public override string Version=>VersionText;
  public override string Description=>"Projection, folding, shadows and sections for descriptive geometry (Monge method).";
  public override string AuthorName=>"Pedro Varela";
@@ -30,6 +30,26 @@ internal static class SuiteIcon {
    g.FillPolygon(new SolidBrush(Color.FromArgb(25,75,135)),new[]{new PointF(19,14),new PointF(22.5f,14),new PointF(20.5f,18)});
   }}return b;}
  internal static Bitmap Create(string kind){
+  if(kind=="plane"||kind=="hatch"){
+   var icon=new Bitmap(24,24);using(var g=Graphics.FromImage(icon)){
+    g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;g.Clear(Color.Transparent);
+    var blue=Color.FromArgb(25,75,135);
+    using(var pen=new Pen(blue,1.5f)){
+     if(kind=="plane"){
+      // Oblique plane with its horizontal trace on the ground line.
+      var face=new[]{new PointF(3,19),new PointF(15,19),new PointF(21,4),new PointF(9,4)};
+      using(var fill=new SolidBrush(Color.FromArgb(90,0,112,192)))g.FillPolygon(fill,face);
+      g.DrawPolygon(pen,face);
+      using(var trace=new Pen(blue,2.5f))g.DrawLine(trace,1,19,23,19);
+     }else{
+      // Closed outline with parallel hatch lines.
+      g.SetClip(new System.Drawing.Rectangle(4,4,16,16));
+      for(int k=-16;k<=16;k+=4)g.DrawLine(pen,4+k,20,20+k,4);
+      g.ResetClip();g.DrawRectangle(pen,3,3,18,18);
+     }
+    }
+   }return icon;
+  }
  if(kind=="textstyle"||kind=="geometrystyle"||kind=="displaystyle"){
   var result=new Bitmap(24,24);using(var g=Graphics.FromImage(result)){
    g.Clear(Color.Transparent);using(var pen=new Pen(Color.FromArgb(25,75,135),2)){
