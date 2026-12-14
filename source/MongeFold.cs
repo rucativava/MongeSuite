@@ -43,7 +43,8 @@ public sealed class LegacyMongeFold:GH_Component {
  Transform Rotation()=>Transform.Rotation(angle*Math.PI/180,
   source==2?Vector3d.XAxis:Vector3d.YAxis,Point3d.Origin);
  public override BoundingBox ClippingBox {get{var b=ShapeTools.Bounds(originals);b.Union(ShapeTools.Bounds(folded));return b;}}
- public override void DrawViewportWires(IGH_PreviewArgs a){
+ public override void DrawViewportWires(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawWires(a));
+ void DrawWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;var style=SuiteAppearance.Find(this);
   var color=source==2?(style?.PFP??SuitePalette.PFP):(style?.PPP??SuitePalette.PPP);
   var rotation=Rotation();

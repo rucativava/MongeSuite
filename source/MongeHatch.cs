@@ -37,7 +37,8 @@ public sealed class MongeHatch:GH_Component {
   da.SetDataList(0,hatch);
  }
  public override BoundingBox ClippingBox{get{var b=BoundingBox.Empty;foreach(var c in outlines)b.Union(c.GetBoundingBox(false));return b;}}
- public override void DrawViewportWires(IGH_PreviewArgs a){
+ public override void DrawViewportWires(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawWires(a));
+ void DrawWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
   foreach(var l in hatch)a.Display.DrawLine(l,colour,width);
   if(outline)foreach(var c in outlines)a.Display.DrawCurve(c,colour,width+1);

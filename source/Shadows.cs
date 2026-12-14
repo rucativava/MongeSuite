@@ -117,11 +117,13 @@ public sealed class MongeShadows:GH_Component {
  public override BoundingBox ClippingBox {get{var b=BoundingBox.Empty;
   foreach(var c in castH.Concat(castF).Concat(separatrix))b.Union(c.GetBoundingBox(true));
   foreach(var l in hatch)b.Union(l.BoundingBox);foreach(var p in points)b.Union(p);if(source.IsValid)b.Union(source);return b;}}
- public override void DrawViewportMeshes(IGH_PreviewArgs a){
+ public override void DrawViewportMeshes(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawMeshes(a));
+ void DrawMeshes(IGH_PreviewArgs a){
   if(Hidden||Locked)return;var m=new DisplayMaterial(colour,0.55);
   foreach(var mesh in ownMeshes)a.Display.DrawMeshShaded(mesh,m);
  }
- public override void DrawViewportWires(IGH_PreviewArgs a){
+ public override void DrawViewportWires(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawWires(a));
+ void DrawWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
   foreach(var l in hatch)a.Display.DrawLine(l,colour,width);
   foreach(var c in castH.Concat(castF))a.Display.DrawCurve(c,colour,width+1);
@@ -187,11 +189,13 @@ public sealed class MongeTangentPlanes:GH_Component {
  }
  public override BoundingBox ClippingBox {get{var b=BoundingBox.Empty;foreach(var c in separatrix)b.Union(c.GetBoundingBox(true));
   foreach(var p in patches)b.Union(p.GetBoundingBox(true));foreach(var r in rays)b.Union(r.BoundingBox);if(source.IsValid)b.Union(source);return b;}}
- public override void DrawViewportMeshes(IGH_PreviewArgs a){
+ public override void DrawViewportMeshes(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawMeshes(a));
+ void DrawMeshes(IGH_PreviewArgs a){
   if(Hidden||Locked||!showPlanes)return;var m=new DisplayMaterial(Color.Goldenrod,0.75);
   foreach(var p in patches)a.Display.DrawBrepShaded(p,m);
  }
- public override void DrawViewportWires(IGH_PreviewArgs a){
+ public override void DrawViewportWires(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawWires(a));
+ void DrawWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
   foreach(var c in separatrix)a.Display.DrawCurve(c,Color.FromArgb(190,70,58),2);
   if(showPlanes)foreach(var p in patches)a.Display.DrawBrepWires(p,Color.DarkGoldenrod,-1);

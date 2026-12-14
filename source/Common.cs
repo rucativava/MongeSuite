@@ -7,11 +7,11 @@ using Grasshopper.Kernel.Types;
 using Rhino.Display;
 using Rhino.DocObjects;
 using Rhino.Geometry;
-[assembly: System.Reflection.AssemblyVersion("0.4.2.0")]
+[assembly: System.Reflection.AssemblyVersion("0.4.3.0")]
 namespace MongeSuite {
 public sealed class SuiteInfo:GH_AssemblyInfo {
  public override string Name=>"MongeSuite";
- internal const string VersionText="0.4.2";
+ internal const string VersionText="0.4.3";
  public override string Version=>VersionText;
  public override string Description=>"Projection, folding, shadows and sections for descriptive geometry (Monge method).";
  public override string AuthorName=>"Pedro Varela";
@@ -49,6 +49,18 @@ internal static class SuitePalette {
  internal static readonly Color PHP=Color.FromArgb(0,112,192);
  internal static readonly Color PFP=Color.FromArgb(0,176,80);
  internal static readonly Color PPP=Color.FromArgb(192,0,0);
+}
+// One failing preview must not stop Grasshopper from drawing the other components.
+internal static class PreviewGuard {
+ static readonly HashSet<Guid> reported=new HashSet<Guid>();
+ internal static void Run(GH_Component owner,Action draw){
+  try{draw();}
+  catch(Exception e){
+   if(!reported.Add(owner.InstanceGuid))return;
+   owner.AddRuntimeMessage(GH_RuntimeMessageLevel.Error,"Preview failed: "+e.GetType().Name+": "+e.Message);
+   Rhino.RhinoApp.WriteLine("MongeSuite "+owner.Name+" preview error: "+e);
+  }
+ }
 }
 internal sealed class Shape {
  internal string Name;

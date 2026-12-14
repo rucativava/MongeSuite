@@ -47,7 +47,8 @@ public sealed class MongeFold:SuitePreviewComponent {
  // PPP around Z turns towards +X: (0,y,z) -> (y,0,z).
  Transform Rotation(double degrees)=>Transform.Rotation((source==4?-1:1)*degrees*Math.PI/180,source==2?Vector3d.XAxis:source==3?Vector3d.YAxis:Vector3d.ZAxis,Point3d.Origin);
  public override BoundingBox ClippingBox {get{var b=ShapeTools.Bounds(onPlane);b.Union(ShapeTools.Bounds(folded));return b;}}
- public override void DrawViewportWires(IGH_PreviewArgs a){
+ public override void DrawViewportWires(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawWires(a));
+ void DrawWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;var style=SuiteAppearance.Find(this);
   var color=source==2?(style?.PFP??SuitePalette.PFP):(style?.PPP??SuitePalette.PPP);
   foreach(var l in ShapeTools.Labels(folded,sources,Math.Min(source,3),(source==2?"₂":"₃")+"′"))ShapeTools.Label(l.Item2,l.Item1,a,color,style);

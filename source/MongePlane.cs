@@ -76,12 +76,14 @@ public sealed class MongePlane:GH_Component {
  }
  public override BoundingBox ClippingBox{get{var b=BoundingBox.Empty;foreach(var s in surfaces)b.Union(s.GetBoundingBox(false));
   if(h.IsValid)b.Union(h.BoundingBox);if(f.IsValid)b.Union(f.BoundingBox);return b;}}
- public override void DrawViewportMeshes(IGH_PreviewArgs a){
+ public override void DrawViewportMeshes(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawMeshes(a));
+ void DrawMeshes(IGH_PreviewArgs a){
   if(Hidden||Locked||MongeProjection.ViewRole(a)!=0)return;
   var material=new DisplayMaterial(colour,transparency);
   foreach(var s in surfaces)a.Display.DrawBrepShaded(s,material);
  }
- public override void DrawViewportWires(IGH_PreviewArgs a){
+ public override void DrawViewportWires(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawWires(a));
+ void DrawWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
   var style=SuiteAppearance.Find(this);int role=MongeProjection.ViewRole(a);int width=Math.Max(1,style?.CurveWidth??2);
   // Each orthographic view shows the trace that lies in its own plane; perspective shows both.

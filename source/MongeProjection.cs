@@ -55,7 +55,8 @@ public sealed class MongeProjection:GH_Component {
   return Math.Abs(d.Z)>.999?1:Math.Abs(d.Y)>.999?2:Math.Abs(d.X)>.999?3:0;
  }
  public override BoundingBox ClippingBox {get{var b=ShapeTools.Bounds(originals);foreach(var s in projected)b.Union(ShapeTools.Bounds(s));return b;}}
- public override void DrawViewportWires(IGH_PreviewArgs a){
+ public override void DrawViewportWires(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawWires(a));
+ void DrawWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
   var style=SuiteAppearance.Find(this);
   Color[] color=style!=null?new[]{style.PHP,style.PFP,style.PPP}:new[]{SuitePalette.PHP,SuitePalette.PFP,SuitePalette.PPP};
