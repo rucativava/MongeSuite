@@ -41,16 +41,39 @@ public sealed class MongeProjection:GH_Component {
   for(int j=0;j<3;j++)da.SetDataList(j,projected[j].SelectMany(s=>s.Objects));
   da.SetDataList(3,forwarded);da.SetDataList(4,originals.Select(s=>s.Name));
  }
+ internal static int ViewRole(IGH_PreviewArgs args){
+  if(!args.Viewport.IsParallelProjection)return 0;
+  var d=args.Viewport.CameraDirection;
+  return Math.Abs(d.Z)>.999?1:Math.Abs(d.Y)>.999?2:Math.Abs(d.X)>.999?3:0;
+ }
  public override BoundingBox ClippingBox {get{var b=ShapeTools.Bounds(originals);foreach(var s in projected)b.Union(ShapeTools.Bounds(s));return b;}}
  public override void DrawViewportWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
-  Color[] color={Color.FromArgb(23,114,182),Color.FromArgb(190,70,58),Color.FromArgb(54,143,115)};
-  for(int j=0;j<3;j++){
-   foreach(var s in projected[j])ShapeTools.Draw(s,a,color[j]);
-   foreach(var l in ShapeTools.Labels(projected[j],originals,j+1,new[]{"₁","₂","₃"}[j]))ShapeTools.Label(l.Item2,l.Item1,a,color[j]);
+  var style=SuiteAppearance.Find(this);
+  Color[] color=style!=null?new[]{style.PHP,style.PFP,style.PPP}:new[]{SuitePalette.PHP,SuitePalette.PFP,SuitePalette.PPP};
+  // Orthographic views show only their own plane, so PPP stays out of the PHP/PFP double projection.
+  int role=ViewRole(a);
+  bool[] show=Enumerable.Range(1,3).Select(plane=>ShapeTools.VisibleProjection(role,plane,style?.PerspectivePHP??true,style?.PerspectivePFP??true,style?.PerspectivePPP??false)).ToArray();
+  if(role==0&&(style?.Original??true))foreach(var s in originals){
+   var colour=style?.OriginalColour??Color.Black;ShapeTools.Draw(s,a,colour,style);ShapeTools.Label(s.Name,s.Anchor,a,colour,style);
   }
-  if(lines)foreach(var s in originals)foreach(var p in ShapeTools.Samples(s))for(int j=1;j<=3;j++){
-   var q=ShapeTools.Project(p,j);if(p.DistanceTo(q)>1e-8)a.Display.DrawLine(p,q,Color.Gray,1);
+  for(int j=0;j<3;j++)if(show[j]){
+   foreach(var s in projected[j])ShapeTools.Draw(s,a,color[j],style);
+   foreach(var l in ShapeTools.Labels(projected[j],originals,j+1,new[]{"₁","₂","₃"}[j]))ShapeTools.Label(l.Item2,l.Item1,a,color[j],style);
+  }
+  if(role==3)foreach(var s in originals){
+   // J1 on the Y axis next to J3 in the profile view.
+   var j1=ShapeTools.TransformShape(s,ShapeTools.Projection(3)*ShapeTools.Projection(1));
+   ShapeTools.Draw(j1,a,color[0],style);ShapeTools.Label(ShapeTools.ProjectionLabel(s.Name,1),j1.Anchor,a,color[0],style);
+  }
+  if(role==0&&lines&&(style?.ProjectionLines??true))foreach(var s in originals)foreach(var p in ShapeTools.Samples(s))for(int j=1;j<=3;j++)if(show[j-1]){
+   var q=ShapeTools.Project(p,j);if(p.DistanceTo(q)>1e-8)ShapeTools.Guide(p,q,a,style);
+  }
+  if(role==3&&(style?.LinesPPP??true))foreach(var s in originals)foreach(var p in ShapeTools.Samples(s)){
+   var seg=ShapeTools.ProfileLines(p);for(int i=0;i<seg.Length;i+=2)if(seg[i].DistanceTo(seg[i+1])>1e-8)ShapeTools.Guide(seg[i],seg[i+1],a,style);
+  }
+  if((role==1&&(style?.LinesPHP??true))||(role==2&&(style?.LinesPFP??true)))foreach(var s in originals)foreach(var p in ShapeTools.Samples(s)){
+   var e=ShapeTools.EpureLine(p,role);if(e[0].DistanceTo(e[1])>1e-8)ShapeTools.Guide(e[0],e[1],a,style);
   }
  }
 }

@@ -2,13 +2,14 @@
 
 Componentes de Grasshopper (Rhino 8) para ensinar Geometria Descritiva: projeções de Monge, rebatimentos, sombras, secções de sólidos e ferramentas de anotação no viewport.
 
-> Versão atual: **0.2.1** (versão de teste, compilada para .NET 8 contra RhinoCommon/Grasshopper 8). Descarregar em [Releases](https://github.com/rucativava/MongeSuite/releases/latest).
+> Versão atual: **0.3.0** (versão de teste, compilada para .NET 8 contra RhinoCommon/Grasshopper 8). Descarregar em [Releases](https://github.com/rucativava/MongeSuite/releases/latest).
 
 ## Componentes
 
 | Separador > Grupo | Componentes |
 |---|---|
 | MongeSuite > Projection | Monge Projection, Monge Fold |
+| MongeSuite > Style | MongeTextStyle, MongeGeometryStyle, MongeDisplaySettings |
 | MongeSuite > Shadows | Monge Tangent Planes, Monge Shadows |
 | MongeSuite > Solids | Monge Section |
 | Tools > Preview | Monge Rotation |
@@ -55,6 +56,7 @@ Os ficheiros `.gha` compilados não estão no repositório: cada versão tem o s
 
 | Tag | Versão | Notas |
 |---|---|---|
+| `v0.3.0` | MongeSuite 0.3.0 | Componentes de estilo (texto, pontos, visibilidade); PPP só na vista Right; Fold do PFP para -Y |
 | `v0.2.1` | MongeSuite 0.2.1 | Entradas opcionais voltam a ser opcionais ao abrir ficheiros antigos |
 | `v0.2.0` | MongeSuite 0.2.0 | Integra a MongeTools; sombras, planos tangentes, secção, pontos coincidentes |
 | `v0.1.0` | MongeSuite 0.1.0 | Monge Projection e Monge Fold |

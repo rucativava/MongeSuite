@@ -7,7 +7,7 @@ using Grasshopper.Kernel.Types;
 using Rhino.Geometry;
 namespace MongeSuite {
 public sealed class MongeFold:GH_Component {
- public MongeFold():base("Monge Fold","Fold","Fold the PFP or PPP projection onto PHP. Use one component for each rotation.","MongeSuite","Projection"){}
+ public MongeFold():base("Monge Fold","Fold","Fold the PFP or PPP projection onto PHP. At 90 degrees the PFP lies on negative Y: (x,0,z) becomes (x,-z,0). Use one component for each rotation.","MongeSuite","Projection"){}
  public override Guid ComponentGuid=>new Guid("027ab25e-9781-4811-bef4-75968fddfe7e");
  protected override Bitmap Icon=>SuiteIcon.Create(true);
  public override bool IsPreviewCapable=>true;
@@ -37,17 +37,19 @@ public sealed class MongeFold:GH_Component {
   }
   da.SetDataList(0,folded.SelectMany(s=>s.Objects));
  }
- Transform Rotation()=>Transform.Rotation((source==2?-1:1)*angle*Math.PI/180,
+ // PFP folds towards negative Y, so the épura reads with the folded frontal projection on -Y.
+ Transform Rotation()=>Transform.Rotation(angle*Math.PI/180,
   source==2?Vector3d.XAxis:Vector3d.YAxis,Point3d.Origin);
  public override BoundingBox ClippingBox {get{var b=ShapeTools.Bounds(originals);b.Union(ShapeTools.Bounds(folded));return b;}}
  public override void DrawViewportWires(IGH_PreviewArgs a){
-  if(Hidden||Locked)return;var color=source==2?Color.FromArgb(190,70,58):Color.FromArgb(54,143,115);
+  if(Hidden||Locked)return;var style=SuiteAppearance.Find(this);
+  var color=source==2?(style?.PFP??SuitePalette.PFP):(style?.PPP??SuitePalette.PPP);
   var rotation=Rotation();
-  foreach(var l in ShapeTools.Labels(folded,sources,source,(source==2?"₂":"₃")+"′"))ShapeTools.Label(l.Item2,l.Item1,a,color);
+  foreach(var l in ShapeTools.Labels(folded,sources,source,(source==2?"₂":"₃")+"′"))ShapeTools.Label(l.Item2,l.Item1,a,color,style);
   for(int i=0;i<folded.Count;i++){
-   ShapeTools.Draw(folded[i],a,color);
-   if(showPaths)foreach(var p in ShapeTools.Samples(originals[i])){
-    var q=p;q.Transform(rotation);if(p.DistanceTo(q)>1e-8)a.Display.DrawLine(p,q,Color.Gray,1);
+   ShapeTools.Draw(folded[i],a,color,style);
+   if(showPaths&&(style?.LinesFold??true))foreach(var p in ShapeTools.Samples(originals[i])){
+    var q=p;q.Transform(rotation);if(p.DistanceTo(q)>1e-8)ShapeTools.Guide(p,q,a,style);
    }
   }
  }
