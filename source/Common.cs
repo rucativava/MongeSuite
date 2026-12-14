@@ -7,11 +7,11 @@ using Grasshopper.Kernel.Types;
 using Rhino.Display;
 using Rhino.DocObjects;
 using Rhino.Geometry;
-[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.4.1.0")]
 namespace MongeSuite {
 public sealed class SuiteInfo:GH_AssemblyInfo {
  public override string Name=>"MongeSuite";
- internal const string VersionText="0.4.0";
+ internal const string VersionText="0.4.1";
  public override string Version=>VersionText;
  public override string Description=>"Projection, folding, shadows and sections for descriptive geometry (Monge method).";
  public override string AuthorName=>"Pedro Varela";
@@ -20,7 +20,15 @@ public sealed class SuiteInfo:GH_AssemblyInfo {
  public override Bitmap Icon=>SuiteIcon.Create(false);
 }
 internal static class SuiteIcon {
- internal static Bitmap Create(bool fold)=>Create(fold?"fold":"projection");
+ internal static Bitmap Create(bool fold)=>fold?FoldIcon():Create("projection");
+ // Quarter-turn fold: the vertical plane (PFP) rotates 90 degrees down onto the horizontal one (PHP).
+ static Bitmap FoldIcon(){var b=new Bitmap(24,24);using(var g=Graphics.FromImage(b)){
+  g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;g.Clear(Color.Transparent);
+  using(var plane=new Pen(Color.FromArgb(25,75,135),2))using(var arc=new Pen(Color.FromArgb(25,75,135),1.5f)){
+   g.DrawLine(plane,4,3,4,19);g.DrawLine(plane,4,19,21,19);
+   g.DrawArc(arc,-11,4,30,30,-90,90);
+   g.FillPolygon(new SolidBrush(Color.FromArgb(25,75,135)),new[]{new PointF(19,14),new PointF(22.5f,14),new PointF(20.5f,18)});
+  }}return b;}
  internal static Bitmap Create(string kind){
  if(kind=="textstyle"||kind=="geometrystyle"||kind=="displaystyle"){
   var result=new Bitmap(24,24);using(var g=Graphics.FromImage(result)){
@@ -91,9 +99,22 @@ internal static class ShapeTools {
   }
   return result;
  }
- internal static IEnumerable<Point3d> Samples(Shape s){foreach(var p in s.Points.Take(50))yield return p;
-  foreach(var c in s.Curves.Take(25))for(int i=0;i<=4;i++)yield return c.PointAtNormalizedLength(i/4.0);
+ internal static IEnumerable<Point3d> StraightSamples(Point3d start,Point3d end){yield return start;yield return end;}
+ internal static IEnumerable<Point3d> UniqueSamples(IEnumerable<Point3d> candidates){
+  var seen=new List<Point3d>();foreach(var point in candidates){
+   if(!point.IsValid||seen.Any(p=>p.DistanceTo(point)<1e-7))continue;
+   seen.Add(point);yield return point;if(seen.Count>=64)yield break;
+  }
  }
+ static IEnumerable<Point3d> SampleCandidates(Shape shape){
+  foreach(var point in shape.Points.Take(50))yield return point;
+  foreach(var curve in shape.Curves.Take(25)){
+   if(curve.IsLinear(1e-7)){foreach(var point in StraightSamples(curve.PointAtStart,curve.PointAtEnd))yield return point;continue;}
+   Polyline polyline;if(curve.TryGetPolyline(out polyline)){foreach(var point in polyline)yield return point;continue;}
+   for(int i=0;i<=4;i++)yield return curve.PointAtNormalizedLength(i/4.0);
+  }
+ }
+ internal static IEnumerable<Point3d> Samples(Shape shape)=>UniqueSamples(SampleCandidates(shape));
  internal static void Draw(Shape s,IGH_PreviewArgs a,Color color,SuiteAppearance style=null){
   foreach(var c in s.Curves)a.Display.DrawCurve(c,color,Math.Max(1,style?.CurveWidth??2));
   int mode=style?.Markers??0;double diameter=MarkerDiameter(style);

@@ -22,7 +22,8 @@ public sealed class MongeProjection:GH_Component {
  }
  protected override void RegisterInputParams(GH_InputParamManager p){
   p.AddGenericParameter("Geometry","G","Mixed points, lines, curves, meshes, surfaces or Breps",GH_ParamAccess.list);
-  p.AddTextParameter("Names","N","One name per input geometry, in the same order (e.g. A, r, alpha)",GH_ParamAccess.list);
+  p.AddTextParameter("Names","N","Optional: one name per input geometry, in the same order (e.g. A, r, alpha). Empty names draw without labels; to name the vertices of a polygon, add its vertices as points with their names",GH_ParamAccess.list);
+  p[1].Optional=true;
   p.AddBooleanParameter("Projection lines","Lines","Draw orthogonal lines to all three projection planes",GH_ParamAccess.item,true);
  }
  protected override void RegisterOutputParams(GH_OutputParamManager p){
@@ -32,11 +33,12 @@ public sealed class MongeProjection:GH_Component {
   p.AddGenericParameter("Source geometry","Source","Original geometry in the same order as Names; connect to Monge Fold",GH_ParamAccess.list);
   p.AddTextParameter("Names","N","Original names in the same order as Source geometry",GH_ParamAccess.list);
  }
+ public override bool Read(GH_IO.Serialization.GH_IReader reader){bool ok=base.Read(reader);if(Params.Input.Count>1)Params.Input[1].Optional=true;return ok;}
  protected override void SolveInstance(IGH_DataAccess da){
   originals.Clear();foreach(var list in projected)list.Clear();
   var geometry=new List<IGH_Goo>();var names=new List<string>();
   if(!da.GetDataList(0,geometry))return;da.GetDataList(1,names);da.GetData(2,ref lines);
-  if(names.Count!=geometry.Count)AddRuntimeMessage(GH_RuntimeMessageLevel.Warning,"Provide exactly one name per geometry; unnamed geometry is still projected.");
+  if(names.Count>geometry.Count)AddRuntimeMessage(GH_RuntimeMessageLevel.Remark,"More names than geometry; extra names are ignored.");
   var forwarded=new List<IGH_Goo>();
   for(int i=0;i<geometry.Count;i++){
    var s=ShapeTools.Parse(ShapeTools.Value(geometry[i]),i<names.Count?names[i]:"");
