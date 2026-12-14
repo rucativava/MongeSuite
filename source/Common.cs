@@ -7,11 +7,11 @@ using Grasshopper.Kernel.Types;
 using Rhino.Display;
 using Rhino.DocObjects;
 using Rhino.Geometry;
-[assembly: System.Reflection.AssemblyVersion("0.3.1.0")]
+[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
 namespace MongeSuite {
 public sealed class SuiteInfo:GH_AssemblyInfo {
  public override string Name=>"MongeSuite";
- internal const string VersionText="0.3.1";
+ internal const string VersionText="0.4.0";
  public override string Version=>VersionText;
  public override string Description=>"Projection, folding, shadows and sections for descriptive geometry (Monge method).";
  public override string AuthorName=>"Pedro Varela";
@@ -51,7 +51,7 @@ internal sealed class Shape {
 }
 internal static class ShapeTools {
  internal static double MarkerDiameter(SuiteAppearance style)=>style?.PointDiameter??50;
- internal static int MarkerStroke(double diameter)=>Math.Max(1,(int)Math.Round(diameter/8.0,MidpointRounding.AwayFromZero));
+ internal static int MarkerStroke(double diameter)=>Math.Max(1,(int)Math.Round(diameter*0.7/8.0,MidpointRounding.AwayFromZero));
  internal static string ProjectionLabel(string name,int plane)=>string.IsNullOrWhiteSpace(name)?"":name.Trim()+new[]{"₁","₂","₃"}[plane-1];
  internal static Point3d[] ProfileLines(Point3d point){
   var p=Project(point,3);return new[]{p,new Point3d(0,point.Y,0),p,new Point3d(0,0,point.Z)};

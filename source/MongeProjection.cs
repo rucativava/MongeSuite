@@ -14,6 +14,12 @@ public sealed class MongeProjection:GH_Component {
  readonly List<Shape> originals=new List<Shape>();
  readonly List<Shape>[] projected={new List<Shape>(),new List<Shape>(),new List<Shape>()};
  bool lines=true;
+ internal IReadOnlyList<Shape> Originals=>originals;
+ // Monge Fold reads Originals and has no wires to this component, so refresh it after each solve.
+ protected override void AfterSolveInstance(){
+  base.AfterSolveInstance();var doc=OnPingDocument();
+  doc?.ScheduleSolution(1,d=>{foreach(var f in d.Objects.OfType<MongeFold>())f.ExpireSolution(false);});
+ }
  protected override void RegisterInputParams(GH_InputParamManager p){
   p.AddGenericParameter("Geometry","G","Mixed points, lines, curves, meshes, surfaces or Breps",GH_ParamAccess.list);
   p.AddTextParameter("Names","N","One name per input geometry, in the same order (e.g. A, r, alpha)",GH_ParamAccess.list);
