@@ -13,7 +13,7 @@ public class MongeSuiteStyle:GH_Component {
  public override GH_Exposure Exposure=>GH_Exposure.hidden;
  internal virtual StylePart Part=>StylePart.Legacy;
  public override Guid ComponentGuid=>new Guid("e10d763d-b2e1-4fdc-bd59-660e49027c40");
- protected override Bitmap Icon=>SuiteIcon.Create("style");
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(SuiteIcon.Create("style"));
  public string Font="Arial";public double TextSize=20,TextOffset=7,PointDiameter=50,DotDiameter=16;
  public int LineWidth=1,CurveWidth=2,Pattern=0,Markers=0;
  public bool PerspectivePHP=true,PerspectivePFP=true,PerspectivePPP=false;

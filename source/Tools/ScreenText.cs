@@ -22,7 +22,7 @@ internal static class ScreenIcon {
 }
 public class ScreenTextPlus : GH_Component {
  public override Guid ComponentGuid => new Guid("c8fe03ba-44f5-409a-ad6b-97e94058e953");
- protected override Bitmap Icon => ScreenIcon.Create("plus");
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(ScreenIcon.Create("plus"));
  public override GH_Exposure Exposure => GH_Exposure.primary;
  public override bool IsPreviewCapable => true;
  bool restored,selectorPending;

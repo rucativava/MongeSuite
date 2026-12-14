@@ -11,7 +11,7 @@ public sealed class LegacyMongeFold:GH_Component {
  public override GH_Exposure Exposure=>GH_Exposure.hidden;
  public LegacyMongeFold():base("Monge Fold (0.2)","Fold","Fold the PFP or PPP projection onto PHP. At 90 degrees the PFP lies on negative Y: (x,0,z) becomes (x,-z,0). Use one component for each rotation.",Tabs.Suite,Tabs.Projection){}
  public override Guid ComponentGuid=>new Guid("027ab25e-9781-4811-bef4-75968fddfe7e");
- protected override Bitmap Icon=>SuiteIcon.Create(true);
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(SuiteIcon.Create(true));
  public override bool IsPreviewCapable=>true;
  readonly List<Shape> originals=new List<Shape>(),folded=new List<Shape>(),sources=new List<Shape>();
  int source=2;double angle=90;bool showPaths=true;

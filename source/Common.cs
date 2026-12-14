@@ -7,11 +7,11 @@ using Grasshopper.Kernel.Types;
 using Rhino.Display;
 using Rhino.DocObjects;
 using Rhino.Geometry;
-[assembly: System.Reflection.AssemblyVersion("0.4.5.0")]
+[assembly: System.Reflection.AssemblyVersion("0.4.6.0")]
 namespace MongeSuite {
 public sealed class SuiteInfo:GH_AssemblyInfo {
  public override string Name=>"MongeSuite";
- internal const string VersionText="0.4.5";
+ internal const string VersionText="0.4.6";
  public override string Version=>VersionText;
  public override string Description=>"Projection, folding, shadows and sections for descriptive geometry (Monge method).";
  public override string AuthorName=>"Pedro Varela";
@@ -20,6 +20,16 @@ public sealed class SuiteInfo:GH_AssemblyInfo {
  public override Bitmap Icon=>SuiteIcon.Create(false);
 }
 internal static class SuiteIcon {
+ // One dominant colour for every icon: black, keeping each pixel's transparency; light fills become grey.
+ internal static Bitmap Mono(Bitmap source){
+  var result=new Bitmap(source.Width,source.Height);
+  for(int x=0;x<source.Width;x++)for(int y=0;y<source.Height;y++){
+   var c=source.GetPixel(x,y);if(c.A==0)continue;
+   double lum=(0.299*c.R+0.587*c.G+0.114*c.B)/255;int v=lum<0.6?0:(int)Math.Round((lum-0.6)/0.4*170);
+   result.SetPixel(x,y,Color.FromArgb(c.A,v,v,v));
+  }
+  return result;
+ }
  internal static Bitmap Create(bool fold)=>fold?FoldIcon():Create("projection");
  // Quarter-turn fold: the vertical plane (PFP) rotates 90 degrees down onto the horizontal one (PHP).
  static Bitmap FoldIcon(){var b=new Bitmap(24,24);using(var g=Graphics.FromImage(b)){

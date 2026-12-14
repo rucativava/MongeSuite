@@ -25,7 +25,7 @@ internal static class Icons {
 public sealed class MongeShadows:GH_Component {
  public MongeShadows():base("Monge Shadows","Shadows","Own and cast shadows on PHP and PFP (first dihedron only). The separatrix comes from the tangent (rasante) planes; use Monge Tangent Planes to see them.",Tabs.Suite,Tabs.Shadows){}
  public override Guid ComponentGuid=>new Guid("5f0c1d8e-6a3b-4f7e-9d21-3c8b7a4e9f10");
- protected override Bitmap Icon=>Icons.Shadow();
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(Icons.Shadow());
  public override GH_Exposure Exposure=>GH_Exposure.primary;
  readonly List<Curve> castH=new List<Curve>(),castF=new List<Curve>(),separatrix=new List<Curve>();
  readonly List<Point3d> points=new List<Point3d>();
@@ -136,7 +136,7 @@ public sealed class MongeShadows:GH_Component {
 public sealed class MongeTangentPlanes:GH_Component {
  public MongeTangentPlanes():base("Monge Tangent Planes","Tangent","Planes tangent (rasante) to solids and containing light rays. They define the separatrix used by Monge Shadows.",Tabs.Suite,Tabs.Shadows){}
  public override Guid ComponentGuid=>new Guid("a3e7b9c2-1d4f-4a6b-8e90-7f2c5d1b3a64");
- protected override Bitmap Icon=>Icons.Tangent();
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(Icons.Tangent());
  public override GH_Exposure Exposure=>GH_Exposure.primary;
  readonly List<Curve> separatrix=new List<Curve>();readonly List<Plane> planes=new List<Plane>();
  readonly List<Brep> patches=new List<Brep>();readonly List<Line> rays=new List<Line>();

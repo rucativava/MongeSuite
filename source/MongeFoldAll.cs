@@ -8,7 +8,7 @@ namespace MongeSuite {
 public sealed class MongeFold:SuitePreviewComponent {
  public MongeFold():base("Monge Fold","Fold","Fold everything shown by the Monge Projection components in this definition onto PHP. PFP folds around X towards negative Y: at 90 degrees (x,0,z) becomes (x,-z,0). PPP folds around Y onto PHP, or around Z onto PFP: at 90 degrees (0,y,z) becomes (y,0,z)."){}
  public override Guid ComponentGuid=>new Guid("bf71fe23-d8c7-4cff-9490-e533b4970549");
- protected override Bitmap Icon=>SuiteIcon.Create(true);
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(SuiteIcon.Create(true));
  public override bool IsPreviewCapable=>true;
  readonly List<Shape> onPlane=new List<Shape>(),folded=new List<Shape>(),sources=new List<Shape>();
  int source=2;double angle=90;bool showPaths=true;

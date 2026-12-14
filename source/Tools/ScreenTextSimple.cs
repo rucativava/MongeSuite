@@ -10,7 +10,7 @@ using GH_IO.Serialization;
 namespace MongeTools {
 public sealed class ScreenText : ScreenTextPlus {
  public override Guid ComponentGuid => new Guid("2d3ac9f7-1806-47e9-8d85-0b99abc0f112");
- protected override Bitmap Icon => ScreenIcon.Create("simple");
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(ScreenIcon.Create("simple"));
  protected override int ViewportIndex => 2;
  public ScreenText() {Name="ScreenText";NickName="ScreenText";Description="Screen-facing text using the nearest ScreenTextStyle in this definition.";}
  protected override void RegisterInputParams(GH_InputParamManager p) {
@@ -58,8 +58,9 @@ public sealed class ScreenText : ScreenTextPlus {
 }
 public sealed class ScreenTextStyle:GH_Component {
  public override Guid ComponentGuid=>new Guid("88e4cbdf-e2f4-4c0f-87d8-a5841c94fc6b");
- protected override Bitmap Icon=>ScreenIcon.Create("settings");
- public override GH_Exposure Exposure=>GH_Exposure.primary;
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(ScreenIcon.Create("settings"));
+ // Hidden: MongeTextStyle covers it; kept so older definitions open.
+ public override GH_Exposure Exposure=>GH_Exposure.hidden;
  bool restored;
  public override bool Read(GH_IReader reader){
   restored=true;bool ok=base.Read(reader);

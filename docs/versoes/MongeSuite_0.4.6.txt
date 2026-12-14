@@ -1,0 +1,7 @@
+MongeSuite 0.4.6 — versão de teste
+
+Inclui tudo da 0.4.5.
+- Monge Plane passa para Utilities.
+- Monge Rotation e ScreenTextStyle deixam de aparecer na barra (repetem o Monge Fold e o MongeTextStyle). Continuam escondidos para os .gh antigos abrirem.
+- Todos os ícones passam a preto, com os preenchimentos em cinzento.
+Ainda não foi testado dentro do Rhino.

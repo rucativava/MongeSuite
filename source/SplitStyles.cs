@@ -7,7 +7,7 @@ public sealed class MongeTextStyle:MongeSuiteStyle {
  public override Guid ComponentGuid=>new Guid("3f448079-ce86-46eb-bc59-bd2039d926c7");
  public override GH_Exposure Exposure=>GH_Exposure.primary;
  internal override StylePart Part=>StylePart.Text;
- protected override Bitmap Icon=>SuiteIcon.Create("textstyle");
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(SuiteIcon.Create("textstyle"));
  protected override void RegisterInputParams(GH_InputParamManager p){
   p.AddTextParameter("Font","Font","Installed font family",GH_ParamAccess.item,"Arial");
   p.AddNumberParameter("Text size","Text size","Text height in viewport pixels",GH_ParamAccess.item,20);
@@ -19,7 +19,7 @@ public sealed class MongeGeometryStyle:MongeSuiteStyle {
  public override Guid ComponentGuid=>new Guid("b2f34f14-ab9b-4d7b-8822-f72cf673dd4c");
  public override GH_Exposure Exposure=>GH_Exposure.primary;
  internal override StylePart Part=>StylePart.Geometry;
- protected override Bitmap Icon=>SuiteIcon.Create("geometrystyle");
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(SuiteIcon.Create("geometrystyle"));
  public override bool Read(GH_IO.Serialization.GH_IReader reader){
   bool ok=base.Read(reader);foreach(var input in Params.Input)if(input.Name=="Markers"){
    input.Name="Point style";input.NickName="Point style";
@@ -51,7 +51,7 @@ public sealed class MongeDisplaySettings:MongeSuiteStyle {
  public override Guid ComponentGuid=>new Guid("c9baedca-d433-45fb-a8ce-d7006fe4047b");
  public override GH_Exposure Exposure=>GH_Exposure.primary;
  internal override StylePart Part=>StylePart.Display;
- protected override Bitmap Icon=>SuiteIcon.Create("displaystyle");
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(SuiteIcon.Create("displaystyle"));
  protected override void RegisterInputParams(GH_InputParamManager p){
   p.AddBooleanParameter("Original geometry","Original geometry","Show and label original geometry in spatial views",GH_ParamAccess.item,true);
   p.AddBooleanParameter("Labels","Labels","Display names",GH_ParamAccess.item,true);
@@ -70,7 +70,7 @@ public sealed class LegacyMongeGeometryStyle080:MongeSuiteStyle {
  public override Guid ComponentGuid=>new Guid("6c983d1e-4b3a-4c78-a9a8-dc78a4f497c8");
  public override GH_Exposure Exposure=>GH_Exposure.hidden;
  internal override StylePart Part=>StylePart.Geometry;
- protected override Bitmap Icon=>SuiteIcon.Create("geometrystyle");
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(SuiteIcon.Create("geometrystyle"));
  protected override void RegisterInputParams(GH_InputParamManager p){
   p.AddColourParameter("PHP colour","PHP colour","Horizontal projection colour",GH_ParamAccess.item,SuitePalette.PHP);
   p.AddColourParameter("PFP colour","PFP colour","Frontal projection colour",GH_ParamAccess.item,SuitePalette.PFP);
@@ -92,7 +92,7 @@ public sealed class LegacyMongeTextStyle080:MongeSuiteStyle {
  public override Guid ComponentGuid=>new Guid("c0e62384-2192-4312-882c-ad08548a9951");
  public override GH_Exposure Exposure=>GH_Exposure.hidden;
  internal override StylePart Part=>StylePart.Text;
- protected override Bitmap Icon=>SuiteIcon.Create("textstyle");
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(SuiteIcon.Create("textstyle"));
  protected override void RegisterInputParams(GH_InputParamManager p){
   p.AddTextParameter("Font","Font","Installed font family",GH_ParamAccess.item,"Arial");
   p.AddNumberParameter("Text size","Text size","Text height in viewport pixels",GH_ParamAccess.item,20);

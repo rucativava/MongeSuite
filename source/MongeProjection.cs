@@ -9,7 +9,7 @@ namespace MongeSuite {
 public sealed class MongeProjection:GH_Component {
  public MongeProjection():base("Monge Projection","Projection","Project mixed Rhino geometry to PHP (XY), PFP (XZ) and PPP (YZ). Match one name to each geometry. Points whose projections coincide are labelled A₁ ≡ B₁, nearest to the observer first.",Tabs.Suite,Tabs.Projection){}
  public override Guid ComponentGuid=>new Guid("8426066b-ac88-482b-a321-603b11202c52");
- protected override Bitmap Icon=>SuiteIcon.Create(false);
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(SuiteIcon.Create(false));
  public override bool IsPreviewCapable=>true;
  readonly List<Shape> originals=new List<Shape>();
  readonly List<Shape>[] projected={new List<Shape>(),new List<Shape>(),new List<Shape>()};
