@@ -40,14 +40,14 @@ function rebatCore(v,pl){if(!pl)return null;const m=v.charn==='f'?new V(0,1,0):n
  const d=hg.d.clone().normalize(),w=new V().crossVectors(pl.n,d).normalize();let u=new V().crossVectors(m,d).normalize();if(u.dot(w)<0)u.negate();if(v.sent==='2')u.negate();
  const foot=P=>hg.p.clone().addScaledVector(d,P.clone().sub(hg.p).dot(d));
  const reb=P=>{const Q=foot(P);return Q.addScaledVector(u,P.clone().sub(Q).dot(w))},con=P=>{const Q=foot(P);return Q.addScaledVector(w,P.clone().sub(Q).dot(u))};
- return{hinge:{p:hg.p,d},m,charn:v.charn,foot,reb,con,pl,constr:v.constr||'arco',onPl:P=>P.clone().addScaledVector(pl.n,pl.h-pl.n.dot(P)),flat:P=>P.clone().addScaledVector(m,-m.dot(P))}}
+ return{hinge:{p:hg.p,d},w,u,m,charn:v.charn,foot,reb,con,pl,constr:v.constr||'arco',onPl:P=>P.clone().addScaledVector(pl.n,pl.h-pl.n.dot(P)),flat:P=>P.clone().addScaledVector(m,-m.dot(P))}}
 const coreOf=id=>{const e=byId(id);if(!e||e.k!=='rebat')return null;const v={...DEF,...e.v};const pl=geo(String(v.pl));return pl&&pl.kind==='plane'?rebatCore(v,pl):null};
 function rebatCalc(v,R){const pl=R('pl','plane'),C=rebatCore(v,pl);if(!C)return null;const{hinge:hg,m,reb,con}=C;
  // other trace, rebatted
  let ot=null;const o2=pp(pl.n,pl.h,v.charn==='f'?new V(0,0,1):new V(0,1,0),0);if(o2){const a=o2.p.clone(),b=o2.p.clone().addScaledVector(o2.d,1);ot={p:reb(a),d:reb(b).sub(reb(a)).normalize()}}
  let src=null,rb=null,fgId=null;if(v.fg){const f=geo(String(v.fg));const P=f&&(f.kind==='polygon'?f.pts:f.kind==='section'?f.fig:f.kind==='point'?[f.p]:null),one=f&&f.kind==='point';
   if(P&&(one||P.length>=3)){fgId=String(v.fg);if(v.modo==='c'){rb=P.map(p=>p.clone().addScaledVector(m,-m.dot(p)));src=rb.map(con)}else{src=P.map(p=>p.clone().addScaledVector(pl.n,pl.h-pl.n.dot(p)));rb=src.map(reb)}}}
- return{...C,kind:'rebat',ot,src,rb,pts:src,n:pl.n.clone(),circle:false,modo:v.modo,fgId,one:src&&src.length===1,fgName:(byId(v.fg)||{}).name}}
+ return{...C,kind:'rebat',din:Math.max(0,Math.min(100,+(v.din??100)))/100,ot,src,rb,pts:src,n:pl.n.clone(),circle:false,modo:v.modo,fgId,one:src&&src.length===1,fgName:(byId(v.fg)||{}).name}}
 function planeDir(n,ang){let h=Math.abs(n.z)>.999?new V(1,0,0):new V().crossVectors(n,new V(0,0,1)).normalize();if(h.x<-EPS||(Math.abs(h.x)<EPS&&h.y<0))h.negate();
  let up=new V().crossVectors(n,h).normalize();if(Math.abs(n.z)>.999?up.y<0:up.z<-EPS||(Math.abs(up.z)<EPS&&up.y<0))up.negate();const[c_,s_]=cs(ang);return h.multiplyScalar(c_).addScaledVector(up,s_)}
 let MEMO=new Map();
@@ -55,7 +55,7 @@ const byId=id=>S.ents.find(x=>String(x.id)===String(id));
 function geo(id,stack=new Set()){if(MEMO.has(id))return MEMO.get(id);const e=byId(id);if(!e||stack.has(e.id))return null;
  stack.add(e.id);let g=null;try{g=calc(e,stack)}catch(err){g=null}stack.delete(e.id);MEMO.set(id,g);return g}
 function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const g=geo(String(v[k]),st);return g&&g.kind===kind?g:null};
- if(e.k==='shadow'){const L0=e.type==='vetor'?new V(+v.lx,+v.ly,+v.lz):new V(-1,-1,-1),L=L0.lengthSq()<1e-9?new V(-1,-1,-1):L0.clone();return{kind:'shadow',L0,L:L.normalize(),ob:v.ob?String(v.ob):'',rays:v.rays==='1',sep:v.sepr==='1'}}
+ if(e.k==='shadow'){const L0=e.type==='vetor'?new V(+v.lx,+v.ly,+v.lz):new V(-1,-1,-1),L=L0.lengthSq()<1e-9?new V(-1,-1,-1):L0.clone();return{kind:'shadow',L0,L:L.normalize(),ob:v.ob?String(v.ob):'',rays:v.rays==='1',sep:v.sepr==='1',tg:+v.tg||0,own:v.own==='1'}}
  let P0;if(v.at){const a=R('at','point');if(!a)return null;P0=a.p.clone();v.x=P0.x;v.y=P0.y;v.z=P0.z}else P0=new V(+v.x,+v.y,+v.z);
  const t=e.type;
  if(e.k==='point'){let p;
@@ -176,7 +176,7 @@ function clipSolid(so,pl,s){const out=[],cut=[],d=p=>s*(pl.n.dot(p)-pl.h);
 let FA=0;
 const P1=p=>new V(p.x,p.y,0);
 const P2=p=>new V(p.x,-p.z*Math.sin(FA),p.z*Math.cos(FA));
-const P3=p=>{const x=-p.y*Math.sin(FA),y=p.y*Math.cos(FA);return new V(x,y*Math.cos(FA)-p.z*Math.sin(FA),y*Math.sin(FA)+p.z*Math.cos(FA))};
+const P3=p=>{const x=(S.px||0)-p.y*Math.sin(FA),y=p.y*Math.cos(FA);return new V(x,y*Math.cos(FA)-p.z*Math.sin(FA),y*Math.sin(FA)+p.z*Math.cos(FA))};
 const PM={1:P1,2:P2,3:P3};
 
 function where(p){const t=tr(),e=1e-9,y=p.y,z=p.z;
