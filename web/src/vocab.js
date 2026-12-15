@@ -90,7 +90,7 @@ ty:{point:{coords:'by coordinates',bissetor:'on a bisector',naReta:'on a line',n
 hint:{point:{},line:{},plane:{},polygon:{},solid:{},section:{},rebat:{},shadow:{conv:'Light rays with direction (-1; -1; -1). Casts the shadow of the chosen object or, with none chosen, of every entity with “casts shadow” on.',vetor:'Light rays with the given direction. Casts the shadow of the chosen object or, with none chosen, of every entity with “casts shadow” on.'}},
 lt0:'on the LT',phpA:'on PHP, front',phpP:'on PHP, back',pfpS:'on PFP, upper',pfpI:'on PFP, lower',d:n=>['1st','2nd','3rd','4th'][n-1]+' dihedron',
 noH:'no H trace',noF:'no F trace',bad3:'incomplete',noCut:'plane misses it',noFig:'traces only',noHit:'line misses it',vtx:'vertices',sides:'sides',dD:['D1','D2','D3','D4']}};
-const LANGS='pt en zh hi es fr ar bn ru ur id de ja mr te tr'.split(' ');
+const LANGS='pt en es it fr de cs hr sl sr hu pl el ru tr ar zh ja'.split(' ');
 const sysLang=()=>{for(const l of (navigator.languages||[navigator.language||'en'])){const k=String(l).slice(0,2).toLowerCase();if(LANGS.includes(k))return k}return'en'};
 const tr=()=>T[S.lang]||T.en;
 
@@ -120,7 +120,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.9.1',VDATE='15 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.9.2',VDATE='15 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(1,'A',8,2,5,0),P_(2,'O',1,4,1,1),

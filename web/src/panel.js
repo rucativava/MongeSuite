@@ -40,7 +40,7 @@ function setStep(k){const n=STEPS.length;S.step=k>=n?null:Math.max(0,k);applySte
  const a=P.querySelector('[data-stepall]');if(a)a.classList.toggle('on',S.step==null)}
 let playing=false,playT=0;
 function play(on){playing=on;clearTimeout(playT);if(on){if(S.step==null)setStep(0);const tick=()=>{if(!playing)return;const n=STEPS.length,k=(S.step==null?n:S.step)+1;setStep(k);if(k>=n){playing=false;panel();return}playT=setTimeout(tick,matchMedia('(prefers-reduced-motion: reduce)').matches?300:650)};playT=setTimeout(tick,400)}panel()}
-function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').dir=S.lang==='ar'||S.lang==='ur'?'rtl':'ltr';const pn0=$('#panel'),sc=pn0.scrollTop,fa=document.activeElement,fk=fa&&pn0.contains(fa)?[...fa.attributes].filter(x=>x.name.startsWith('data-')).map(x=>'['+x.name+'="'+CSS.escape(x.value)+'"]').join(''):'';
+function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').dir=S.lang==='ar'?'rtl':'ltr';const pn0=$('#panel'),sc=pn0.scrollTop,fa=document.activeElement,fk=fa&&pn0.contains(fa)?[...fa.attributes].filter(x=>x.name.startsWith('data-')).map(x=>'['+x.name+'="'+CSS.escape(x.value)+'"]').join(''):'';
  $('#panel').innerHTML=`<h1>MongeSuite web <span class="sub">v${VERSION}</span></h1><p class="sub">${t.sketch}</p><div class="row ur"><button data-undo ${HIST.length?'':'disabled'} title="Ctrl+Z">↶ ${t.undo}</button><button data-redo ${REDO.length?'':'disabled'} title="Ctrl+Shift+Z">↷ ${t.redo}</button></div>
  <details id="cmdd"${cmdOpen?" open":""}><summary><h2 style="display:inline">${t.cmd}</h2></summary><input id="cmd" placeholder="P(3; 2; 4)" autocomplete="off"><p class="sub" id="msg">${t.cmdHint}</p></details>
  <h2>${t.add}</h2><div class="row">${KORDER.map(k=>`<button data-add="${k}" class="addb">${icon(k)}${t.K[k]}</button>`).join('')}</div>
@@ -55,7 +55,7 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  <p class="sub">${t.tips}</p>
  <h2>${t.file}</h2><div class="row"><select id="preset" aria-label="${t.file}" style="flex:1;min-width:0">${Object.keys(PRESETS).map(k=>`<option value="${k}"${S.preset===k?' selected':''}>${t.presets[k]}</option>`).join('')}</select><button data-preset>${t.load}</button><button data-clear>${t.clear}</button></div>
  <h3>${t.dna}</h3><textarea id="dna" rows="3" spellcheck="false" aria-label="${t.dna}" placeholder="MS1.…"></textarea><div class="row" style="margin-top:4px"><button data-dna>${t.copy}</button><button data-undna>${t.open_}</button></div><p class="sub" id="dnamsg">${t.dnaHint}</p>
- <h2>${t.lang}</h2><select id="langsel" aria-label="${t.lang}">${LANGS.map(k=>`<option value="${k}"${S.lang===k?' selected':''}>${LANGN[k]}</option>`).join('')}</select>${S.lang!=='pt'&&S.lang!=='en'?`<p class="sub">${S.lang==='en'?'':'Machine-assisted translation: please report wrong terms.'}</p>`:''}
+ <h2>${t.lang}</h2><select id="langsel" aria-label="${t.lang}">${LORDER.map(k=>`<option value="${k}"${S.lang===k?' selected':''}>${LANGN[k]}</option>`).join('')}</select>${S.lang!=='pt'&&S.lang!=='en'?`<p class="sub">${S.lang==='en'?'':'Machine-assisted translation: please report wrong terms.'}</p>`:''}
  <p class="sub">${t.conv}</p>
  <div class="foot"><h2></h2><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></div>`;
  VW.ep.el.querySelector('.t').innerHTML=`${t.v_ep} <span>${t.vt_ep}</span>`;

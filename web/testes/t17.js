@@ -8,5 +8,5 @@ await p.route(/jsdelivr.*three@0\.128\.0\/(examples\/js\/.*\.js)/,r=>{const m=r.
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(800);
 console.log('default',await p.$eval('#langsel',e=>e.value));
 const L=await p.$$eval('#langsel option',o=>o.map(x=>x.value));
-for(const l of L){await p.selectOption('#langsel',l);await p.waitForTimeout(120);await p.click('#ents .ent:nth-child(4) [data-pick] .nm');await p.waitForTimeout(80);const h=await p.$eval('#panel h2',e=>e.textContent);const k=await p.$eval('[data-add="point"]',e=>e.textContent);console.log(l,h,'|',k);if(l==='ar'||l==='zh')await p.screenshot({path:OUT+`/l_${l}.png`,clip:{x:0,y:0,width:360,height:900}});await p.click('#ents .ent:nth-child(4) [data-pick] .nm')}
+for(const l of L){await p.selectOption('#langsel',l);await p.waitForTimeout(120);await p.click('#ents .ent:nth-child(4) [data-pick] .nm');await p.waitForTimeout(80);const h=await p.$eval('#panel h2',e=>e.textContent);const k=await p.$eval('[data-add="point"]',e=>e.textContent);console.log(l,h,'|',k);if(l==='ar'||l==='el'||l==='hu')await p.screenshot({path:OUT+`/l_${l}.png`,clip:{x:0,y:0,width:360,height:900}});await p.click('#ents .ent:nth-child(4) [data-pick] .nm')}
 await b.close()})();
