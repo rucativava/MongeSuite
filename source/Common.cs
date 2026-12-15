@@ -7,11 +7,11 @@ using Grasshopper.Kernel.Types;
 using Rhino.Display;
 using Rhino.DocObjects;
 using Rhino.Geometry;
-[assembly: System.Reflection.AssemblyVersion("0.4.7.0")]
+[assembly: System.Reflection.AssemblyVersion("0.5.0.0")]
 namespace MongeSuite {
 public sealed class SuiteInfo:GH_AssemblyInfo {
  public override string Name=>"MongeSuite";
- internal const string VersionText="0.4.7";
+ internal const string VersionText="0.5.0";
  public override string Version=>VersionText;
  public override string Description=>"Projection, folding, shadows and sections for descriptive geometry (Monge method).";
  public override string AuthorName=>"Pedro Varela";
@@ -21,6 +21,7 @@ public sealed class SuiteInfo:GH_AssemblyInfo {
 }
 internal static class SuiteIcon {
  // One dominant colour for every icon: black, keeping each pixel's transparency; light fills become grey.
+ internal static Bitmap FlipX(Bitmap b){b.RotateFlip(RotateFlipType.RotateNoneFlipX);return b;}
  internal static Bitmap Mono(Bitmap source){
   var result=new Bitmap(source.Width,source.Height);
   for(int x=0;x<source.Width;x++)for(int y=0;y<source.Height;y++){

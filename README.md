@@ -2,13 +2,13 @@
 
 Componentes de Grasshopper (Rhino 8) para ensinar Geometria Descritiva: projeções de Monge, rebatimentos, sombras, secções de sólidos e ferramentas de anotação no viewport.
 
-> Versão atual: **0.4.7** (versão de teste, compilada para .NET 8 contra o SDK mais antigo do Rhino 8, 8.0.23304, para não dar aviso de "newer minor version" em Rhinos menos atualizados. Requer um Rhino 8 que corra em .NET 8 ou mais recente). Descarregar em [Releases](https://github.com/rucativava/MongeSuite/releases/latest).
+> Versão atual: **0.5.0** (versão de teste, compilada para .NET 8 contra o SDK mais antigo do Rhino 8, 8.0.23304, para não dar aviso de "newer minor version" em Rhinos menos atualizados. Requer um Rhino 8 que corra em .NET 8 ou mais recente). Descarregar em [Releases](https://github.com/rucativava/MongeSuite/releases/latest).
 
 ## Componentes
 
 | Separador > Grupo | Componentes |
 |---|---|
-| MongeSuite > Projection | Monge Projection, Monge Fold |
+| MongeSuite > Projection | Monge Projection, Monge Fold, Monge Rebatimento, Monge Contra-rebatimento |
 | MongeSuite > Shadows | Monge Tangent Planes, Monge Shadows |
 | MongeSuite > Sections | Monge Section |
 | MongeSuite > Utilities | Monge Plane, Monge Hatch, Screen Text+, ScreenText |

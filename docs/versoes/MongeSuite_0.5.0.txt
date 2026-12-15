@@ -1,0 +1,6 @@
+MongeSuite 0.5.0 — versão de teste
+
+Novos em Projection:
+- Monge Rebatimento: roda um plano (ex. oblíquo ω) e a geometria nele contida em torno de um traço (charneira h para o PHP, ou f para o PFP). Hinge vem ligado a uma lista; Amount (0 a 1) a um slider. Etiquetas (Ar). Saídas: geometria rebatida, charneira, nomes. A mensagem do componente mostra a charneira e o ângulo.
+- Monge Contra-rebatimento: com o mesmo Plane e Hinge, leva a geometria desenhada no rebatimento de volta ao plano.
+Compilado contra o SDK do Rhino 8.0. Ainda não testado no Rhino. Gravar em .ghx (erro de cultura ao gravar .gh ainda em investigação).
