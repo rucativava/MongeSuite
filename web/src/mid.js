@@ -6,8 +6,8 @@ const G={ep:new THREE.Group(),persp:new THREE.Group()};for(const k in G){scene.a
 scene.add(new THREE.AmbientLight(0xffffff,.62));const sun=new THREE.DirectionalLight(0xffffff,.5);scene.add(sun);scene.add(sun.target);
 const SOLIDMAT=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
 const MC={},PMC={};
-const LMS=[];const lmat=(c,o,d,w=1)=>{const k=c+'|'+o+'|'+d+'|'+w;if(MC[k])return MC[k];const x=new THREE.LineMaterial({color:new THREE.Color(c).getHex(),linewidth:S.lw*w,dashed:!!d,dashSize:.22,gapSize:.16,dashScale:1});x.transparent=o<1;x.opacity=o;x.userData.w=w;if(d)x.defines.USE_DASH='';LMS.push(x);return MC[k]=x};
-const mat=(c,o,d,w)=>lmat(c,o,d,w);
+const LMS=[];const lmat=(c,o,d,w=1,nd=false)=>{const k=c+'|'+o+'|'+d+'|'+w+'|'+nd;if(MC[k])return MC[k];const x=new THREE.LineMaterial({color:new THREE.Color(c).getHex(),linewidth:S.lw*w,dashed:!!d,dashSize:.22,gapSize:.16,dashScale:1});x.transparent=o<1||nd;x.opacity=o;if(nd){x.depthTest=false;x.depthWrite=false}x.userData.w=w;if(d)x.defines.USE_DASH='';LMS.push(x);return MC[k]=x};
+const mat=(c,o,d,w,nd)=>lmat(c,o,d,w,nd);
 function setLW(){for(const x of LMS)x.linewidth=S.lw*(x.userData.w||1)}
 const pmat=(c,s,o=1)=>{const k=c+'|'+s+'|'+o;return PMC[k]||(PMC[k]=new THREE.PointsMaterial({color:c,size:s,sizeAttenuation:false,transparent:o<1,opacity:o}))};
 let B;// current builder {g,lab,ep}
@@ -15,7 +15,7 @@ const SMC={};const smat=(c,o,bit)=>{const k=c+'|'+o+'|'+bit;if(SMC[k])return SMC
 const MASKM={};const maskm=bit=>{if(MASKM[bit])return MASKM[bit];const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false,side:THREE.DoubleSide});m.stencilWrite=true;m.stencilRef=bit;m.stencilWriteMask=bit;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;return MASKM[bit]=m};
 function mask(P,bit){const H=hull2(P.map(p=>[p.x,p.y]));if(H.length<3)return;const pos=[];for(let i=1;i<H.length-1;i++)pos.push(H[0][0],H[0][1],0,H[i][0],H[i][1],0,H[i+1][0],H[i+1][1],0);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const o=new THREE.Mesh(g,maskm(bit));o.renderOrder=-10;B.g.add(o)}
-function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1}={}){if(pts.length<2)return;o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,st):mat(c,o,dash,w));if(dash)l.computeLineDistances();l.layers.set(layer);B.g.add(l)}
+function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1,nd=false}={}){if(pts.length<2)return;o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,st):mat(c,o,dash,w,nd));if(dash)l.computeLineDistances();l.layers.set(layer);B.g.add(l)}
 function dot(p,c,layer=0,s=6){const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
 const PCOL={1:'#1f5fd6',2:'#d4302a',3:'#13965a'};const pc=(k,c)=>S.show.pcol?PCOL[k]:c;
 function call12(p,c,op,ext=0){const o=new V(p.x,0,0),p2=P2(p),d=p2.clone().sub(o);if(ext&&d.lengthSq()>1e-9)p2.addScaledVector(d.normalize(),ext);if(S.show.pcol){seg([P1(p),o],pc(1,c),{o:op});seg([o,p2],pc(2,c),{o:op})}else seg([P1(p),o,p2],c,{o:op})}
@@ -24,7 +24,7 @@ function call23(p,c,op){const X0=S.px||0,ax=P2(new V(X0,0,p.z));seg([P2(p),ax],p
 function callV(P,c){if(!S.show.calls||!S.show.proj)return;for(const p of P){call12(p,c,.3);if(S.show.ppp)call23(p,c,.3)}}
 function tick(cen,pt,c){const r=pt.distanceTo(cen);if(r<1e-6)return;const a=Math.atan2(pt.y-cen.y,pt.x-cen.x),A=[],da=Math.min(.6,.5/r)/5;if(Math.abs(pt.z-cen.z)>1e-6)return;for(let k=-5;k<=5;k++){const t=a+k*da;A.push(new V(cen.x+r*Math.cos(t),cen.y+r*Math.sin(t),pt.z))}seg(A,c,{o:.6})}
 function lab(p,t,c,layer=0){if(S.show.labels)B.lab.push({p:p.clone(),t,c,layer,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
-function fill(poly,c,o,layer=2){o*=B.dim||1;if(B.tag&&B.tag.e<999)o=Math.min(.95,o*(S.op??50)/50);const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
+function fill(poly,c,o,layer=2){o*=B.dim||1;if(B.tag&&B.tag.e<999)o=o*(S.opa??100)/100;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}));m.userData.own=1;m.layers.set(layer);m.renderOrder=-1;B.g.add(m)}
 const loop=pts=>[...pts,pts[0]];
@@ -43,7 +43,8 @@ function perspCam(){const m=S.pm||'con',v=VW.persp,D=60;let c;v.shear=null;
  else{c=new THREE.PerspectiveCamera(35,1,.1,500);c.up.set(0,0,1);c.position.set(28,42,24);c.lookAt(0,0,0)}
  v.cam=c;return m==='con'}
 function ctlFor(k){const v=VW[k];if(v.ctl)v.ctl.dispose();const c=new THREE.OrbitControls(v.cam,v.el);c.target.set(0,0,0);
- if(!(k==='persp'&&(S.pm||'con')==='con')){c.enableRotate=false;c.screenSpacePanning=true;c.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};c.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN}}
+ if(k==='persp'&&S.pm==='iso')c.addEventListener('change',()=>{const d=v.cam.position.clone().normalize(),rot=d.dot(new V(1,1,1).normalize())<.9998;if(rot!==v.rot){v.rot=rot;const sp=v.el.querySelector('.t span');if(sp)sp.textContent=rot?tr().orto:tr().pm.iso}});
+ if(!(k==='persp'&&['con','iso'].includes(S.pm||'con'))){c.enableRotate=false;c.screenSpacePanning=true;c.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};c.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN}}
  else{c.enableDamping=true;c.dampingFactor=.12}c.update();v.ctl=c}
 function setPM(m){S.pm=m;perspCam();ctlFor('persp');setLayers();save()}
 function camsReset(){
@@ -91,16 +92,16 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c)}
   else if(k==='polygon'){if(used.has(String(e.id)))continue;drawPolygon(g,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
   else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
-  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,'XY'[i],c))}
+  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,'XY'[i],c))}
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
-  else if(k==='shadow')shadows.push({g,ei,dim:B.dim})}
+  else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
  B.dim=1;
  B.tag={e:999,p:0};
  if(sh.inter){let pi=0,li=0;const PN='IJKMNQ',LN='ijkmnq';
   for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
   for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}
- if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=S_.g.ob?casters.filter(x=>x.id===S_.g.ob):casters.filter(x=>x.sh);
-  if(!S_.g.ob&&!cs.length)cs=casters.filter(x=>!x.point);
+ if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=(S_.g.ob?casters.filter(x=>x.id===S_.g.ob||x.alias===S_.g.ob):casters.filter(x=>x.sh)).map(x=>({...x,c:S_.c}));
+  if(!S_.g.ob&&!cs.length)cs=casters.filter(x=>!x.point).map(x=>({...x,c:S_.c}));
   let ti=0;cs.forEach((s,i)=>{B.dim=S_.dim;B.tag={e:S_.ei,p:i*5};if(S_.g.rays)drawLightAids([s],L_,{rays:1});ph(i*5+1);if(S_.g.tg&&s.so)ti=drawTangent(s,L_,S_.g.tg,ti);ph(i*5+2);if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(i*5+3);if(S_.g.own&&s.so)drawOwn(s,L_);ph(i*5+4);if(ep&&!s.point&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
  B.dim=1;
  B.tag=null}
@@ -131,7 +132,7 @@ function drawSolid(so,n,c){const sh=S.show;
  if(sh.space&&!B.ep){const pos=[];so.F.forEach(f=>{for(let i=1;i<f.length-1;i++)pos.push(...so.V[f[0]].toArray(),...so.V[f[i]].toArray(),...so.V[f[i+1]].toArray())});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,SOLIDMAT);m.layers.set(1);B.g.add(m);
-  for(const e of so.E)if(!(so.sm[e.f[0]]&&so.sm[e.f[1]]))seg([so.V[e.a],so.V[e.b]],c,{layer:1});
+  const oa=(S.opa??100)/100;for(const e of so.E)if(!(so.sm[e.f[0]]&&so.sm[e.f[1]])){seg([so.V[e.a],so.V[e.b]],c,{layer:1});if(oa<.99)seg([so.V[e.a],so.V[e.b]],c,{layer:1,dash:true,nd:true,o:Math.max(.05,(1-oa)*.85)})}
   const top=so.V.reduce((a,b)=>b.z>a.z?b:a);lab(top,n,c,1)}
  if(!sh.proj)return;
  for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],ax=k===1?'z':k===2?'y':'x',seen=f=>f!==undefined&&so.N[f][ax]>1e-6,vis=[],hid=[];
@@ -226,7 +227,7 @@ function frame(){requestAnimationFrame(frame);
   const asp=w/h,cam=v.cam;
   if(cam.isOrthographicCamera){const H0=k==='ep'?12.5:12;cam.left=-H0*asp;cam.right=H0*asp;cam.top=H0;cam.bottom=-H0}else cam.aspect=asp;
   cam.updateProjectionMatrix();if(v.shear){cam.projectionMatrix.multiply(v.shear);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}if(v.ctl.enableDamping)v.ctl.update();
-  SOLIDMAT.opacity=Math.min(1,(S.op??50)/50);SOLIDMAT.transparent=SOLIDMAT.opacity<1;SOLIDMAT.depthWrite=SOLIDMAT.opacity>=1;
+  SOLIDMAT.opacity=(S.opa??100)/100;SOLIDMAT.transparent=SOLIDMAT.opacity<1;SOLIDMAT.depthWrite=true;
   for(const g in G)G[g].visible=g===k;
   for(const q of LMS)q.resolution.set(w,h);R.setViewport(x,H-y-h,w,h);R.setScissor(x,H-y-h,w,h);R.render(scene,cam);
   drawLabels(k,cam,x,y,w,h)}}

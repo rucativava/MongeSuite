@@ -30,7 +30,7 @@ function card(e){const t=tr(),sel=S.sel===e.id,kind=e.k==='point'?t.K.point:Obje
   <div class="grid">${F.filter(k=>!(k.length===1&&'xyz'.includes(k)&&(e.v.at||e.type==='noPlano'&&e.v.unk===k))).map(k=>field(e,k)).join('')}</div>
   ${(()=>{const h=t.hint[e.k][e.type]||(S.lang==='pt'||S.lang==='en'?T.pt.hint[e.k][e.type]:'');return h?`<div class="sub">${h}</div>`:''})()}
   ${e.k==='rebat'?`<div class="row dyn"><label style="flex:1">${t.dyn} <span class="dv">${Math.round(e.v.din??100)}%</span><input type="range" data-din min="0" max="100" step="1" value="${e.v.din??100}"></label><button data-dinplay>${t.play}</button></div>`:''}
-  ${S.ents.some(x=>x.k==='shadow')&&!['line','plane','shadow'].includes(e.k)?`<div class="row"><button data-cast class="${e.sh?'on':''}">${t.castSh}</button></div>`:''}</div>`}
+  ${S.ents.some(x=>x.k==='shadow')&&!['line','plane','shadow'].includes(e.k)&&!(e.k==='rebat'&&!(e.v.modo==='c'&&e.v.fg))?`<div class="row"><button data-cast class="${e.sh?'on':''}">${t.castSh}</button></div>`:''}</div>`}
  return`<div class="ent${sel?' sel':''}${e.hide?' off':''}" data-id="${e.id}"><div class="eh" data-pick><button class="hd" data-hd title="${t.reorder}" aria-label="${t.reorder} ${esc(e.name)}">⋮⋮</button><button class="sw" data-sw style="background:${PAL[e.c%PAL.length]}" title="${t.color}" aria-label="${t.color} ${esc(e.name)}" aria-expanded="${colOpen===e.id}"></button>${icon(e.k)}<span class="nm">${esc(e.name)}</span><span class="sub">${esc(kind)}</span><span class="sm">${esc(summary(e))}</span><button class="ic${e.hide?'':' on0'}" data-hide title="${t.visible}" aria-label="${t.visible} ${esc(e.name)}" aria-pressed="${!e.hide}">${e.hide?EYEX:EYE}</button><button class="ic" data-del title="${t.del}" aria-label="${t.del} ${esc(e.name)}">${TRASH}</button></div>${colOpen===e.id?`<div class="pal">${PAL.map((c,i)=>`<button data-col="${i}" style="background:${c}" class="${e.c%PAL.length===i?'on':''}" aria-label="${t.color} ${i+1}"></button>`).join('')}</div>`:''}${body}</div>`}
 const stepTxt=k=>{const t=tr(),n=STEPS.length,st=k>0?STEPS[k-1]:null,e=st!=null?S.ents[Math.floor(st/100)]:null;return`${t.stepOf} ${k}/${n}${e?' · '+e.name+' · '+(st%100+1):''}`};
 function timeline(){const t=tr(),n=STEPS.length,k=S.step==null?n:S.step;
@@ -46,7 +46,7 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  <h2>${t.add}</h2><div class="row">${KORDER.map(k=>`<button data-add="${k}" class="addb">${icon(k)}${t.K[k]}</button>`).join('')}</div>
  <h2>${t.entities}</h2><div id="ents">${S.ents.map(card).join('')||`<p class="sub">${t.none}</p>`}</div>
  <h2>${t.build_}</h2>${timeline()}
- <h2>${t.geo}</h2><div class="row">${tog(SHOWG.geo)}</div><label style="display:block;margin-top:6px">${t.op} <span id="opv">${S.op}%</span><input type="range" id="op" min="0" max="100" step="5" value="${S.op}"></label>
+ <h2>${t.geo}</h2><div class="row">${tog(SHOWG.geo)}</div><label style="display:block;margin-top:6px">${t.op} <span id="opv">${S.opa}%</span><input type="range" id="op" min="0" max="100" step="1" value="${S.opa}"></label>
  <h2>${t.ref}</h2><div class="row">${tog(SHOWG.ref)}</div>
  <h2>${t.fold}</h2><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}">
  <div class="row"><button data-fold="0" class="${S.fold===0?'on':''}">${t.space3d}</button><button data-fold="90" class="${S.fold===90?'on':''}">${t.epura}</button><span class="sub" id="foldv">${Math.round(S.fold)}°</span></div><p class="sub">${t.foldHint}</p>
@@ -60,7 +60,7 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  <div class="foot"><h2></h2><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></div>`;
  VW.ep.el.querySelector('.t').innerHTML=`${t.v_ep} <span>${t.vt_ep}</span>`;
  VW.persp.el.querySelector('.t').innerHTML=S.pm==='con'?t.v_persp:`${t.v_axo} <span>${t.pm[S.pm]}</span>`;
- VW.ep.el.querySelector('.vb').innerHTML=`${S.show.ppp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step=".5" value="${S.px}" aria-label="${t.pxl}"><span id="pxv">${fmt(S.px)}</span>`:''}<button data-pppv class="${S.show.ppp?'on':''}" title="${t.show.ppp}">PPP</button>`;
+ VW.ep.el.querySelector('.vb').innerHTML=`${S.show.ppp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv">${fmt(S.px)}</span>`:''}<button data-pppv class="${S.show.ppp?'on':''}" title="${t.show.ppp}">PPP</button>`;
  VW.persp.el.querySelector('.vb').innerHTML=Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}">${t.pm[m]}</button>`).join('');
  const sb=$('#spbtn');sb.title=S.lay==='v'?t.toSide:t.toStack;sb.setAttribute('aria-label',sb.title);$('#split').title=t.splitT;
  sb.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13"/>${S.lay==='v'?'<path d="M8 1.5v13"/>':'<path d="M1.5 8h13"/>'}</svg>`;
@@ -73,7 +73,7 @@ views.querySelectorAll('.vb').forEach(b=>['pointerdown','wheel','dblclick'].forE
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button');if(!b)return;
  if(b.dataset.pm){setPM(b.dataset.pm);return panel()}
  if('pppv'in b.dataset){S.show.ppp=!S.show.ppp;return commit(true)}});
-views.addEventListener('input',ev=>{if(ev.target.id!=='pxr')return;S.px=+ev.target.value;$('#pxv').textContent=fmt(S.px);commit()});
+views.addEventListener('input',ev=>{if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=fmt(S.px);commit()});
 {const SP=$('#split');SP.addEventListener('pointerdown',ev=>{if(ev.target.closest('#spbtn'))return;ev.preventDefault();SP.setPointerCapture(ev.pointerId);
  const mv=e=>{const r=views.getBoundingClientRect();S.split=Math.max(.15,Math.min(.85,S.lay==='v'?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width));layout()},
   up=()=>{SP.removeEventListener('pointermove',mv);SP.removeEventListener('pointerup',up);save()};SP.addEventListener('pointermove',mv);SP.addEventListener('pointerup',up)});
@@ -116,7 +116,7 @@ const refreshSums=()=>P.querySelectorAll('.ent').forEach(el=>{const e=byId(el.da
 P.addEventListener('input',ev=>{const el=ev.target;
  if(el.id==='lw'){S.lw=+el.value;$('#lwv').textContent=fmt(S.lw);setLW();return save()}
  if(el.id==='fs'){S.fs=+el.value;$('#fsv').textContent=S.fs;return save()}
- if(el.id==='op'){S.op=+el.value;$('#opv').textContent=S.op+'%';return commit()}
+ if(el.id==='op'){S.opa=+el.value;$('#opv').textContent=S.opa+'%';return commit()}
  if(el.id==='step'){playing=false;clearTimeout(playT);return setStep(+el.value)}
  if(el.id==='fold'){S.fold=+el.value;$('#foldv').textContent=S.fold+'°';P.querySelectorAll('[data-fold]').forEach(b=>b.classList.toggle('on',+b.dataset.fold===S.fold));return commit()}
  const e=el.closest('.ent')&&ent(el);if(!e)return;
