@@ -1,0 +1,213 @@
+/* ---------- three ---------- */
+const gl=$('#gl'),ov=$('#ov'),ctx=ov.getContext('2d'),views=$('#views');
+const R=new THREE.WebGLRenderer({canvas:gl,antialias:true,stencil:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0xffffff,1);
+const scene=new THREE.Scene();
+const G={ep:new THREE.Group(),persp:new THREE.Group()};for(const k in G){scene.add(G[k]);G[k].userData.lab=[]}
+scene.add(new THREE.AmbientLight(0xffffff,.62));const sun=new THREE.DirectionalLight(0xffffff,.5);scene.add(sun);scene.add(sun.target);
+const SOLIDMAT=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const MC={},PMC={};
+const LMS=[];const lmat=(c,o,d,w=1)=>{const k=c+'|'+o+'|'+d+'|'+w;if(MC[k])return MC[k];const x=new THREE.LineMaterial({color:new THREE.Color(c).getHex(),linewidth:S.lw*w,dashed:!!d,dashSize:.22,gapSize:.16,dashScale:1});x.transparent=o<1;x.opacity=o;x.userData.w=w;if(d)x.defines.USE_DASH='';LMS.push(x);return MC[k]=x};
+const mat=(c,o,d,w)=>lmat(c,o,d,w);
+function setLW(){for(const x of LMS)x.linewidth=S.lw*(x.userData.w||1)}
+const pmat=(c,s,o=1)=>{const k=c+'|'+s+'|'+o;return PMC[k]||(PMC[k]=new THREE.PointsMaterial({color:c,size:s,sizeAttenuation:false,transparent:o<1,opacity:o}))};
+let B;// current builder {g,lab,ep}
+const SMC={};const smat=(c,o,bit)=>{const k=c+'|'+o+'|'+bit;if(SMC[k])return SMC[k];const x=new THREE.LineMaterial({color:new THREE.Color(c).getHex(),linewidth:S.lw});x.transparent=o<1;x.opacity=o;x.userData.w=1;x.stencilWrite=true;x.stencilWriteMask=0;x.stencilFunc=THREE.NotEqualStencilFunc;x.stencilRef=bit;x.stencilFuncMask=bit;LMS.push(x);return SMC[k]=x};
+const MASKM={};const maskm=bit=>{if(MASKM[bit])return MASKM[bit];const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false,side:THREE.DoubleSide});m.stencilWrite=true;m.stencilRef=bit;m.stencilWriteMask=bit;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;return MASKM[bit]=m};
+function mask(P,bit){const H=hull2(P.map(p=>[p.x,p.y]));if(H.length<3)return;const pos=[];for(let i=1;i<H.length-1;i++)pos.push(H[0][0],H[0][1],0,H[i][0],H[i][1],0,H[i+1][0],H[i+1][1],0);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const o=new THREE.Mesh(g,maskm(bit));o.renderOrder=-10;B.g.add(o)}
+function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1}={}){if(pts.length<2)return;o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,st):mat(c,o,dash,w));if(dash)l.computeLineDistances();l.layers.set(layer);B.g.add(l)}
+function dot(p,c,layer=0,s=6){const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
+const PCOL={1:'#1f5fd6',2:'#d4302a',3:'#13965a'};const pc=(k,c)=>S.show.pcol?PCOL[k]:c;
+function call12(p,c,op,ext=0){const o=new V(p.x,0,0),p2=P2(p),d=p2.clone().sub(o);if(ext&&d.lengthSq()>1e-9)p2.addScaledVector(d.normalize(),ext);if(S.show.pcol){seg([P1(p),o],pc(1,c),{o:op});seg([o,p2],pc(2,c),{o:op})}else seg([P1(p),o,p2],c,{o:op})}
+function call23(p,c,op){const ax=P2(new V(0,0,p.z));seg([P2(p),ax],pc(2,c),{o:op});seg([ax,P3(p)],pc(3,c),{o:op});
+ if(B.ep){const y0=new V(0,p.y,0),lt=new V(-p.y,0,0);seg([P1(p),y0],pc(1,c),{o:op});const A=arc3(new V(0,0,0),y0,lt,new V(0,0,1));if(A)seg(A,pc(1,c),{o:op});seg([lt,P3(p)],pc(3,c),{o:op})}}
+function callV(P,c){if(!S.show.calls||!S.show.proj)return;for(const p of P){call12(p,c,.3);if(S.show.ppp)call23(p,c,.3)}}
+function tick(cen,pt,c){const r=pt.distanceTo(cen);if(r<1e-6)return;const a=Math.atan2(pt.y-cen.y,pt.x-cen.x),A=[],da=Math.min(.6,.5/r)/5;if(Math.abs(pt.z-cen.z)>1e-6)return;for(let k=-5;k<=5;k++){const t=a+k*da;A.push(new V(cen.x+r*Math.cos(t),cen.y+r*Math.sin(t),pt.z))}seg(A,c,{o:.6})}
+function lab(p,t,c,layer=0){if(S.show.labels)B.lab.push({p:p.clone(),t,c,layer,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
+function fill(poly,c,o,layer=2){o*=B.dim||1;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}));m.userData.own=1;m.layers.set(layer);m.renderOrder=-1;B.g.add(m)}
+const loop=pts=>[...pts,pts[0]];
+function hatch(P3s,c,step=.32,st=0){if(P3s.length<3)return;const H=hull2(P3s.map(p=>[p.x,p.y]));if(H.length<3)return;
+ const s=H.map(q=>q[0]+q[1]),lo=Math.min(...s),hi=Math.max(...s);
+ for(let k=Math.ceil(lo/step)*step;k<hi;k+=step){const X=[];
+  for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],da=a[0]+a[1]-k,db=b[0]+b[1]-k;if(da*db<0||da===0){const t=da/(da-db||1);X.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
+  if(X.length>=2){X.sort((a,b)=>a[0]-b[0]);seg([new V(X[0][0],X[0][1],.001),new V(X[X.length-1][0],X[X.length-1][1],.001)],c,{o:.55,st})}}}
+
+const VW={ep:{},persp:{}};
+function makeOrtho(pos,up){const c=new THREE.OrthographicCamera(-1,1,1,-1,-200,200);c.up.copy(up);c.position.copy(pos);c.lookAt(0,0,0);return c}
+function camsReset(){
+ VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));
+ const p=new THREE.PerspectiveCamera(35,1,.1,500);p.up.set(0,0,1);p.position.set(28,42,24);p.lookAt(0,0,0);VW.persp.cam=p;
+ for(const k in VW){const v=VW[k];v.el=views.querySelector(`.vp[data-v="${k}"]`);
+  if(v.ctl)v.ctl.dispose();const c=new THREE.OrbitControls(v.cam,v.el);c.target.set(0,0,0);
+  if(k!=='persp'){c.enableRotate=false;c.screenSpacePanning=true;c.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};c.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN}}
+  else{c.enableDamping=true;c.dampingFactor=.12}c.update();v.ctl=c}
+ setLayers()}
+function setLayers(){VW.ep.cam.layers.set(0);
+ const p=VW.persp.cam.layers;p.set(0);p.enable(1);p.enable(2)}
+
+/* ---------- build ---------- */
+function lightDir(){for(const e of S.ents)if(e.k==='shadow'&&!e.hide){const g=geo(String(e.id));if(g)return g.L.clone()}return new V(-1,-1,-1).normalize()}
+let STEPS=[];const stKey=(e,p)=>e*100+p;
+function ph(p){if(B&&B.tag)B.tag.p=(B.tag.b||0)+p}
+function tagged(g){g.add=function(...o){for(const x of o)x.userData.st=B.tag?stKey(B.tag.e,B.tag.p):-1;return THREE.Object3D.prototype.add.apply(this,o)};return g}
+function stepOK(st){if(S.step==null||st==null||st<0)return true;return S.step>0&&st<=STEPS[S.step-1]}
+function applyStep(){for(const k in G)for(const o of G[k].children)o.visible=stepOK(o.userData.st)}
+function build(){MEMO=new Map();
+ const Ld=lightDir();sun.position.copy(Ld).multiplyScalar(-30);
+ for(const k in G){const g=G[k];g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own)o.material.dispose()});g.clear();
+  tagged(g);B={g,lab:g.userData.lab=[],ep:k==='ep',tag:null};FA=(k==='ep'?90:k==='persp'?S.fold:0)*D2R;buildOne(k)}
+ const ks=new Set();for(const k in G){for(const o of G[k].children)if(o.userData.st>=0)ks.add(o.userData.st);for(const l of G[k].userData.lab)if(l.st>=0)ks.add(l.st)}
+ STEPS=[...ks].sort((a,b)=>a-b);if(S.step!=null&&S.step>STEPS.length)S.step=null;applyStep()}
+function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
+ // reference
+ if(!ep&&sh.planes){
+  const php=[new V(L,L,0),new V(-L,L,0),new V(-L,-L,0),new V(L,-L,0)];seg(loop(php),REF);fill(php,0x000000,.03);
+  const pfp=[new V(L,0,L),new V(-L,0,L),new V(-L,0,-L),new V(L,0,-L)].map(P2);seg(loop(pfp),REF);fill(pfp,0x000000,.03);
+  lab(new V(L-.6,L-.6,0),'PHP','#888888');lab(P2(new V(L-.6,0,L-.6)),'PFP','#888888')}
+ seg([new V(-L,0,0),new V(L,0,0)],0x000000);lab(new V(L+.5,0,0),'x','#000000');
+ if(sh.ppp){if(ep){seg([new V(0,-L,0),new V(0,L,0)],0x000000);lab(new V(0,L+.4,0),'y ≡ z','#000000')}
+  else{const q=[new V(0,L,L),new V(0,-L,L),new V(0,-L,-L),new V(0,L,-L)].map(P3);seg(loop(q),REF,{dash:true});fill(q,0x000000,.02);lab(P3(new V(0,L-.6,L-.6)),'PPP','#888888')}}
+ if(sh.grid)for(let i=-L;i<=L;i++){if(!i)continue;seg([new V(i,-L,0),new V(i,L,0)],0xececec);seg([new V(-L,i,0),new V(L,i,0)],0xececec)}
+ if(!ep&&sh.bis){for(const s of[1,-1]){const q=[new V(L,-L,-L*s),new V(-L,-L,-L*s),new V(-L,L,L*s),new V(L,L,L*s)];seg(loop(q),REF,{dash:true});fill(q,0x000000,.025)}
+  lab(new V(-L,L*.85,L*.85),'β1/3','#888888');lab(new V(-L,-L*.85,L*.85),'β2/4','#888888')}
+ if(!ep&&sh.diedros){const h=L*.5;[[h,h],[-h,h],[-h,-h],[h,-h]].forEach(([y,z],i)=>lab(new V(-L,y,z),t.dD[i],'#999999'))}
+ // entities
+ const vis=S.ents.filter(e=>!e.hide),used=new Set(),IDX=new Map(S.ents.map((e,i)=>[String(e.id),i]));
+ for(const e of vis){if(e.k==='solid')used.add(String(e.v.pg));if(e.k==='rebat'&&e.v.modo==='c'&&e.v.fg)used.add(String(e.v.fg));if(e.k==='section'&&e.type==='seccao'&&+e.v.keep)used.add(String(e.v.so))}
+ const multiL=vis.filter(e=>e.k==='line').length>1,lines=[],planes=[],casters=[],shadows=[];
+ for(const k of KORDER)for(const e of vis){if(e.k!==k)continue;const g=geo(String(e.id));if(!g)continue;const c=PAL[e.c%PAL.length];B.dim=S.sel!=null&&S.sel!==e.id?.5:1;
+  let ei=IDX.get(String(e.id));if(k==='rebat'&&e.v.fg&&IDX.has(String(e.v.fg)))ei=Math.max(ei,IDX.get(String(e.v.fg)));B.tag={e:ei,p:0,own:IDX.get(String(e.id))};
+  if(k==='point'){if(g.rbc){rebCon(g.rbc.C,g.rbc.P,g.rbc.Pr,c);if(g.rbc.only){const q=(g.rbc.C.charn==='f'?P2:P1)(g.rbc.Pr),cr=pc(g.rbc.C.charn==='f'?2:1,c);ph(10);dot(q,cr,0,6);lab(q,e.name,cr);continue}}drawPoint(g.p,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:[g.p],c,name:e.name,point:true})}
+  else if(k==='line'){lines.push(g);drawLine(g,e.name,c,multiL)}
+  else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c)}
+  else if(k==='polygon'){if(used.has(String(e.id)))continue;drawPolygon(g,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
+  else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
+  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,'XY'[i],c))}
+  else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
+  else if(k==='shadow')shadows.push({g,ei,dim:B.dim})}
+ B.dim=1;
+ B.tag={e:999,p:0};
+ if(sh.inter){let pi=0,li=0;const PN='IJKMNQ',LN='ijkmnq';
+  for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
+  for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}
+ if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=S_.g.ob?casters.filter(x=>x.id===S_.g.ob):casters.filter(x=>x.sh);
+  if(!S_.g.ob&&!cs.length)cs=casters.filter(x=>!x.point);
+  cs.forEach((s,i)=>{B.dim=S_.dim;B.tag={e:S_.ei,p:i*3};if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(i*3+1);if(S_.g.rays)drawLightAids([s],L_,{rays:1});ph(i*3+2);if(ep&&!s.point&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
+ B.dim=1;
+ B.tag=null}
+
+function drawPoint(p,n,c){const sh=S.show;
+ if(sh.space&&!B.ep){dot(p,c,1);lab(p,n,c,1)}
+ if(!sh.proj)return;
+ const a=P1(p),b=P2(p),o=new V(p.x,0,0);dot(a,pc(1,c),0,5);dot(b,pc(2,c),0,5);lab(a,n+'₁',pc(1,c));lab(b,n+'₂',pc(2,c));
+ if(sh.calls){ph(1);call12(p,c,.45);if(sh.space&&!B.ep){seg([p,a],pc(1,c),{dash:true,layer:1,o:.8});seg([p,new V(p.x,0,p.z)],pc(2,c),{dash:true,layer:1,o:.8})}}
+ if(sh.ppp){const q=P3(p);dot(q,pc(3,c),0,5);lab(q,n+'₃',pc(3,c));
+  if(sh.calls){call23(p,c,.45);if(sh.space&&!B.ep)seg([p,new V(0,p.y,p.z)],c,{dash:true,layer:1,o:.8})}}}
+function projSeg(a,b,n,c){if(a.distanceTo(b)<1e-6){dot(a,c,0,5);lab(a,n,c)}else{seg([a,b],c);lab(a.clone().lerp(b,.9),n,c)}}
+function drawLine(ln,n,c,multi,derived){const sh=S.show,s=clipLine(ln.p,ln.d);if(!s)return;const[a,b]=s;
+ if(sh.space&&!B.ep){seg([a,b],c,{layer:1});lab(a.clone().lerp(b,.9),n,c,1)}
+ if(sh.proj){projSeg(P1(a),P1(b),n+'₁',pc(1,c));projSeg(P2(a),P2(b),n+'₂',pc(2,c));if(sh.ppp)projSeg(P3(a),P3(b),n+'₃',pc(3,c))}
+ if(sh.traces&&!derived){ph(1);const r=traces(ln),sfx=multi?n:'';
+  if(r.H&&inBox(r.H)){const h2=P2(new V(r.H.x,0,0));dot(r.H,c,0,7);dot(h2,c,0,5);lab(r.H,'H'+sfx+'₁',c);lab(h2,'H'+sfx+'₂',c);if(sh.calls)seg([r.H,new V(r.H.x,0,0),h2],c,{o:.45})}
+  if(r.F&&inBox(r.F)){const f2=P2(r.F),f1=new V(r.F.x,0,0);dot(f2,c,0,7);dot(f1,c,0,5);lab(f2,'F'+sfx+'₂',c);lab(f1,'F'+sfx+'₁',c);if(sh.calls)seg([f1,f2],c,{o:.45})}}}
+function drawPlane(pl,n,c){const sh=S.show;
+ if(sh.space&&!B.ep){const poly=clipPlane(pl.n,pl.h);if(poly){seg(loop(poly),c,{layer:1,o:.55});if(sh.fill)fill(poly,c,.08)}}
+ if(!sh.traces)return;
+ const tr_=(n2,map,name,k)=>{const q=pp(pl.n,pl.h,n2,0);if(!q)return;const s=clipLine(q.p,q.d);if(!s)return;const a=map(s[0]),b=map(s[1]),cc=pc(k,c);seg([a,b],cc);lab(a.clone().lerp(b,.93),name,cc)};
+ tr_(new V(0,0,1),P1,'h'+n,1);tr_(new V(0,1,0),P2,'f'+n,2);if(sh.ppp)tr_(new V(1,0,0),P3,'p'+n,3)}
+function drawPolygon(g,n,c){const sh=S.show,P=g.pts;
+ if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});if(sh.fill)fill(P,c,.12);lab(P[0],n,c,1)}
+ if(sh.proj){for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=P.map(PM[k]);seg(loop(M),pc(k,c));lab(M[0],n+'₁₂₃'[k-1],pc(k,c))}if(!g.circle){ph(1);callV(P,c)}}}
+function drawSolid(so,n,c){const sh=S.show;
+ if(sh.space&&!B.ep){const pos=[];so.F.forEach(f=>{for(let i=1;i<f.length-1;i++)pos.push(...so.V[f[0]].toArray(),...so.V[f[i]].toArray(),...so.V[f[i+1]].toArray())});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,SOLIDMAT);m.layers.set(1);B.g.add(m);
+  for(const e of so.E)if(!(so.sm[e.f[0]]&&so.sm[e.f[1]]))seg([so.V[e.a],so.V[e.b]],c,{layer:1});
+  const top=so.V.reduce((a,b)=>b.z>a.z?b:a);lab(top,n,c,1)}
+ if(!sh.proj)return;
+ for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],ax=k===1?'z':k===2?'y':'x',seen=f=>f!==undefined&&so.N[f][ax]>1e-6,vis=[],hid=[];
+  for(const e of so.E){const[f1,f2]=e.f,v1=seen(f1),v2=f2===undefined?v1:seen(f2);
+   if(so.sm[f1]&&so.sm[f2]&&v1===v2)continue;(v1||v2?vis:hid).push(e)}
+  ph(1);if(sh.hidden)for(const e of hid)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c),{dash:true,o:.8});ph(0);
+  for(const e of vis)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c))}
+ if(so.V.length<40){ph(2);callV(so.V,c)}}
+function drawRebat(g,n,c0){const c=pc(g.charn==='f'?2:1,c0),sh=S.show,M=g.charn==='f'?P2:P1,sub=g.charn==='f'?'₂':'₁',hn=(g.charn==='f'?'f':'h')+n,ee=B.tag.e;B.tag.e=B.tag.own;ph(0);
+ const s=clipLine(g.hinge.p,g.hinge.d);if(s){const a=M(s[0]),b=M(s[1]),hc=c;seg([a,b],hc,{o:.9});lab(a.clone().lerp(b,.06),'e'+sub+' ≡ '+hn+sub,hc)}
+ if(g.ot){const s2=clipLine(g.ot.p,g.ot.d);if(s2){const a=M(s2[0]),b=M(s2[1]);seg([a,b],c,{dash:true,o:.8});lab(a.clone().lerp(b,.9),(g.charn==='f'?'h':'f')+n+'ᵣ',c)}}
+ B.tag.e=ee;if(!g.rb)return;const R_=g.rb.map(M),pr0=g.modo==='c'?1:8;
+ if(g.one){ph(pr0);dot(R_[0],c,0,6);lab(R_[0],g.fgName+'ᵣ',c);if(g.modo==='c'){B.tag.b=10;ph(0);drawPoint(g.src[0],g.fgName,c0);B.tag.b=0}rebCon(g,g.src[0],g.rb[0],c0);return}
+ ph(pr0);seg(loop(R_),c);if(sh.fill&&!B.ep)fill(R_,c,.14);
+ R_.forEach((q,i)=>{dot(q,c,0,5);lab(q,String.fromCharCode(65+i)+'ᵣ',c)});
+ g.src.forEach((P,i)=>rebCon(g,P,g.rb[i],c0));ph(6)}
+function arc3(Qc,A,Bp,ref){const a=A.clone().sub(Qc),r=a.length();if(r<1e-6)return null;a.divideScalar(r);const cc=Bp.clone().sub(Qc).normalize();
+ let b=cc.clone().addScaledVector(a,-a.dot(cc));if(b.lengthSq()<1e-9)b=new V().crossVectors(ref,a);b.normalize();const ph=Math.acos(Math.max(-1,Math.min(1,a.dot(cc)))),o=[];
+ for(let k=0;k<=32;k++){const t=ph*k/32;o.push(Qc.clone().addScaledVector(a,r*Math.cos(t)).addScaledVector(b,r*Math.sin(t)))}return o}
+function rebCon(C,P,Pr,c0){const sh=S.show,F=C.charn==='f',M=F?P2:P1,mode=C.constr||'arco',cg=sh.pcol?'#777777':c0,c=pc(F?2:1,c0),co=pc(F?1:2,c0),ct=C.modo==='c';if(mode==='nada')return;
+ const Q=C.foot(P),pr=C.flat(P),h=Math.abs(C.m.dot(P)),Mq=M(Q),Mpr=M(pr),Mr=M(Pr),nrm=F?new V(0,Math.cos(FA),Math.sin(FA)):new V(0,0,1),
+  proj=F?Math.abs(C.pl.n.z)<1e-6:Math.abs(C.pl.n.y)<1e-6,perp=F?Math.abs(C.pl.n.y)<1e-6:Math.abs(C.pl.n.z)<1e-6,Mo=F?P1:P2;
+ const pp0=B.tag?B.tag.p-(B.tag.b||0):0;
+ ph(2);seg([Mpr,Mr],c,{o:.45});
+ if((mode==='arco'||mode==='ambos')&&proj){const no=F?new V(0,0,1):new V(0,Math.cos(FA),Math.sin(FA)),K=new V(Q.x,0,0),L=new V(Pr.x,0,0);
+  const arc=()=>{const A=arc3(Mo(K),Mo(P),Mo(L),no);if(A)seg(A,co,{o:.6})};
+  if(ct){ph(3);seg([Mr,Mo(L)],c,{o:.45});ph(4);arc();ph(5);call12(P,c0,.35)}
+  else{ph(3);arc();ph(4);seg([Mo(L),Mr],c,{o:.45})}}
+ else if(mode==='arco'||mode==='ambos'){const tm=()=>tick(Mq,Mr,c),to=()=>{if(perp&&B.ep)tick(Mo(new V(P.x,0,0)),Mo(P),co)};
+  if(ct){ph(3);tm();if(perp&&B.ep){ph(4);call12(P,c0,.35,1.2);ph(5);to()}}else{ph(4);to();ph(perp?5:3);tm()}}
+ if(mode==='tri'||mode==='ambos'){const P0=pr.clone().addScaledVector(C.hinge.d,h),M0=M(P0),A=arc3(Mq,M0,Mr,nrm),
+  arc=()=>{if(A)seg(A,c,{o:.5,dash:true})},tri=()=>{seg([Mpr,M0],c,{o:.6});seg([Mq,M0],c,{o:.6})};
+  
+  if(ct){ph(3);arc();ph(4);tri();if(B.ep){ph(5);tick(Mpr,M0,c);ph(6);call12(P,c0,.35,1.2);ph(7);tick(Mo(new V(P.x,0,0)),Mo(P),co)}}else{ph(4);if(B.ep)tick(Mo(new V(P.x,0,0)),Mo(P),co);ph(5);if(B.ep)tick(Mpr,M0,c);tri();ph(6);arc()}}
+ if(sh.space&&!B.ep&&(C.charn==='h'||FA<1e-6)){ph(3);const A=arc3(Q,P,Pr,C.hinge.d);if(A)seg(A,cg,{dash:true,layer:1,o:.7});
+  if(mode==='tri'||mode==='ambos'){seg([P,pr],cg,{dash:true,layer:1,o:.6});seg([pr,Q],cg,{dash:true,layer:1,o:.6});seg([Q,P],cg,{layer:1,o:.6})}}
+ ph(pp0)}
+function drawFigure(P,c){const sh=S.show;
+ if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});fill(P,c,.35,2)}
+ if(sh.proj){for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=P.map(PM[k]);ph(0);seg(loop(M),pc(k,c));ph(1);if(B.ep)hatch(M,pc(k,c),.22)}ph(2);callV(P,c)}}
+function shadowPt(p,L_){const tz=L_.z<-1e-9&&p.z>-1e-9?Math.max(0,-p.z/L_.z):Infinity,ty=L_.y<-1e-9&&p.y>-1e-9?Math.max(0,-p.y/L_.y):Infinity,t=Math.min(tz,ty);return isFinite(t)?p.clone().addScaledVector(L_,t):null}
+function drawLightAids(casters,L_,fl){const sh=S.show;
+ if(fl.rays)for(const s of casters){const P=dedupe(s.pts.map(p=>p.clone()));if(P.length>40)continue;for(const p of P){const q=shadowPt(p,L_);if(!q)continue;
+  if(sh.space&&!B.ep)seg([p,q],s.c,{dash:true,layer:1,o:.55});if(sh.proj){seg([P1(p),P1(q)],pc(1,s.c),{dash:true,o:.45});seg([P2(p),P2(q)],pc(2,s.c),{dash:true,o:.45})}}}
+ if(!fl.sep)return;const Ln=L_.clone().negate();
+ for(const s of casters){if(!s.so)continue;const so=s.so,lit=f=>f!==undefined&&so.N[f].dot(Ln)>1e-6,E=[];
+  for(const e of so.E){const[f1,f2]=e.f;if(f2===undefined||lit(f1)!==lit(f2))E.push(e)}
+  for(const e of E){const a=so.V[e.a],b=so.V[e.b];
+   if(sh.space&&!B.ep){seg([a,b],s.c,{layer:1,w:2.6});const qa=shadowPt(a,L_),qb=shadowPt(b,L_);if(qa&&qb){const quad=[a,b,qb,qa];seg(loop(quad),s.c,{layer:1,o:.35,dash:true});fill(quad,s.c,.07,2)}}
+   if(sh.proj){seg([P1(a),P1(b)],pc(1,s.c),{w:2.6,o:.9});seg([P2(a),P2(b)],pc(2,s.c),{w:2.6,o:.9})}}}}
+function drawShadow(s,L_){const sh=S.show;if(L_.z>-1e-6&&L_.y>-1e-6)return;
+ if(s.point){const p=s.pts[0],tz=L_.z<-1e-9&&p.z>-1e-9?Math.max(0,-p.z/L_.z):Infinity,ty=L_.y<-1e-9&&p.y>-1e-9?Math.max(0,-p.y/L_.y):Infinity;if(!isFinite(Math.min(tz,ty)))return;
+  const t=Math.min(tz,ty),q=p.clone().addScaledVector(L_,t),onH=tz<=ty;
+  const q1=onH?q:new V(q.x,q.y,0),q2=onH?new V(q.x,0,0):q;
+  if(sh.space&&!B.ep)seg([p,q],s.c,{dash:true,layer:1,o:.7});
+  if(sh.proj){const a=P1(q1),b=P2(q2);dot(a,s.c,0,5);dot(b,s.c,0,5);lab(a,s.name+'s₁',s.c);lab(b,s.name+'s₂',s.c);seg([P1(p),a],s.c,{o:.4});seg([P2(p),b],s.c,{o:.4})}
+  return}
+ const out=[];
+ if(L_.z<-1e-9){let H=hull2(s.pts.map(p=>{const t=-p.z/L_.z;return[p.x+t*L_.x,p.y+t*L_.y]}));H=clipHalf(H,q=>q[1]);if(H.length>=3)out.push(H.map(q=>new V(q[0],q[1],0)))}
+ if(L_.y<-1e-9){let H=hull2(s.pts.map(p=>{const t=-p.y/L_.y;return[p.x+t*L_.x,p.z+t*L_.z]}));H=clipHalf(H,q=>q[1]);if(H.length>=3)out.push(H.map(q=>new V(q[0],0,q[1])))}
+ for(const poly of out){const onF=Math.abs(poly[0].y)<1e-9&&poly.some(q=>Math.abs(q.z)>1e-9),M=poly.map(onF?P2:P1);
+  const st=B.ep?(onF?2:1):0;seg(loop(M),s.c,{o:.9,st});if(B.ep)hatch(M,s.c,.18,st);else fill(M,0x000000,.18,2)}}
+
+/* ---------- render ---------- */
+let W=0,H=0;
+function frame(){requestAnimationFrame(frame);
+ const r=views.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);
+ if(r.width!==W||r.height!==H){W=r.width;H=r.height;R.setSize(W,H,false);ov.width=W*dpr;ov.height=H*dpr}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);R.setScissorTest(true);R.setScissor(0,0,W,H);R.clear();
+ ctx.font=`300 ${S.fs}px "JetBrains Mono", monospace`;ctx.textBaseline='bottom';
+ for(const k in VW){const v=VW[k];if(v.el.offsetParent===null)continue;
+  const e=v.el.getBoundingClientRect(),x=e.left-r.left,y=e.top-r.top,w=e.width,h=e.height;if(w<2||h<2)continue;
+  const asp=w/h,cam=v.cam;
+  if(cam.isOrthographicCamera){const H0=k==='ep'?12.5:12;cam.left=-H0*asp;cam.right=H0*asp;cam.top=H0;cam.bottom=-H0}else cam.aspect=asp;
+  cam.updateProjectionMatrix();if(v.ctl.enableDamping)v.ctl.update();
+  for(const g in G)G[g].visible=g===k;
+  for(const q of LMS)q.resolution.set(w,h);R.setViewport(x,H-y-h,w,h);R.setScissor(x,H-y-h,w,h);R.render(scene,cam);
+  drawLabels(k,cam,x,y,w,h)}}
+function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
+ for(const l of G[k].userData.lab){if(l.layer===1&&!sp)continue;if(!stepOK(l.st))continue;const q=l.p.clone().project(cam);
+  if(q.z>1||q.x<-1.05||q.x>1.05||q.y<-1.05||q.y>1.05)continue;items.push({x:x+(q.x+1)/2*w,y:y+(1-q.y)/2*h,z:q.z,t:l.t,c:l.c,a:l.a||1})}
+ items.sort((a,b)=>a.z-b.z);const grp=[];
+ for(const it of items){const g=grp.find(g=>Math.hypot(g.x-it.x,g.y-it.y)<3);if(g){if(!g.t.includes(it.t))g.t.push(it.t)}else grp.push({...it,t:[it.t]})}
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+ for(const g of grp){const s=g.t.join(' ≡ ');ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,g.x+5.6,g.y-2.6);ctx.fillStyle=g.c;ctx.fillText(s,g.x+5,g.y-3)}ctx.globalAlpha=1;ctx.restore()}
+

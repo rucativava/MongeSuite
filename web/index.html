@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MongeSuite web sketch</title>
+<meta name="claude:search" content="A working sketch of a web version of a descriptive geometry tool using the Monge method. A two-view orthographic drawing on white paper sits beside an orbiting perspective where the frontal plane folds down, and a profile view. A grey side panel defines points, lines, planes, polygons, solids, sections and shadows by coordinates and by the standard types of descriptive geometry.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--pn:#3a3a3a;--in:#2a2a2a;--mu:#b4b4b4}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+html,body{margin:0;height:100%;background:#fff;color:#fff;font:300 13px/1.45 'JetBrains Mono',ui-monospace,monospace;overflow:hidden}
+b,strong,h1,h2,h3{font-weight:200}
+#app{display:grid;grid-template-columns:360px minmax(0,1fr);height:100vh}
+#panel{background:var(--pn);overflow-y:auto;overflow-anchor:none;padding:14px 14px 20px;display:flex;flex-direction:column}
+#panel>.foot{margin-top:auto;padding-top:18px}
+h1{font-size:22px;margin:0;line-height:1.1}
+h2{font-size:12px;margin:18px 0 6px;padding-top:10px;border-top:1px solid #fff}
+h3{font-size:11px;margin:10px 0 4px;color:var(--mu)}
+.sub{color:var(--mu);font-size:12px}
+p{margin:6px 0}
+a{color:#fff}
+button{font:inherit;font-weight:300;font-size:12px;background:transparent;color:var(--mu);border:1px solid #fff;padding:5px 8px;cursor:pointer;min-height:30px}
+button:hover{color:#fff}button.on{background:#fff;color:#000}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+input,select,textarea{font:inherit;font-weight:300;font-size:13px;background:var(--in);color:#fff;border:1px solid #fff;padding:4px 6px;width:100%;min-height:30px}
+textarea{font-size:11px;resize:vertical;min-height:64px;word-break:break-all;margin-top:4px}
+input[type=range]{border:0;padding:0;accent-color:#fff;background:transparent}
+label{display:block;font-size:11px;color:var(--mu)}
+label input,label select{margin-top:2px}
+.ent{border:1px solid #fff;margin-bottom:4px}
+.ent.sel{background:#2f2f2f}
+.ent.off .nm{text-decoration:line-through}.ent.off .eh>*:not([data-hide]){opacity:.5}
+.hd{cursor:grab;color:var(--mu);font-size:11px;letter-spacing:-2px;user-select:none;width:12px;border:0;background:none;padding:0}.hd:hover,.hd:focus-visible{color:#fff}
+.ent.dragging{opacity:.4}.ent.dropB{box-shadow:0 -2px 0 #fff}.ent.dropA{box-shadow:0 2px 0 #fff}
+.ur button:disabled{opacity:.35;cursor:default}
+.eh{display:grid;grid-template-columns:12px 12px 14px auto auto minmax(0,1fr) 26px 26px;gap:6px;align-items:center;padding:6px 8px;cursor:pointer}
+.eh .sm{color:var(--mu);font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{width:12px;height:12px;min-height:0;padding:0;display:block;border:1px solid #fff;cursor:pointer}
+.pal{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px 8px 28px}.pal button{width:20px;height:20px;min-height:0;padding:0;border:1px solid transparent}.pal button.on{border-color:#fff;outline:1px solid #000;outline-offset:-3px}
+h1 .sub{font-size:11px}
+.ik{display:block;flex:none}.addb{display:inline-flex;gap:6px;align-items:center}.eh .ik{color:var(--mu)}
+.nmr{display:flex;gap:4px;margin-top:2px}.nmr input{margin-top:0;flex:1;min-width:0}.ic.gk{width:34px;min-height:30px;border-color:#fff;font-size:11px}.ic.gk.on{background:#fff;color:#000}
+.gkp{padding:6px 0 4px}.gkp button{width:26px;height:26px;color:#fff;border:1px solid #888;background:transparent;font-size:13px}.gkp button:hover{border-color:#fff}
+.eb{padding:4px 8px 8px;border-top:1px solid #fff;display:grid;gap:6px}
+.ang{grid-column:span 2}.ang div{display:flex;gap:4px}.ang input{flex:1;min-width:0}.ang select{flex:1.4;min-width:0}
+.ic{min-height:26px;width:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent}.ic:hover{border-color:#fff;color:var(--fg,#000)}
+.grid{align-items:end}
+#cmdd{border-top:1px solid #fff;margin:18px 0 6px;padding-top:10px}#cmdd h2{border:0;margin:0;padding:0}#cmdd input{margin-top:6px}
+summary{cursor:pointer;list-style:none;padding:2px 0}summary::-webkit-details-marker{display:none}summary h2::before{content:'▸ ';}details[open] summary h2::before{content:'▾ '}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#views{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr);height:100vh;background:#fff}
+.vp[data-v=ep]{grid-area:1/1/2/2;border-right:1px solid #000}
+.vp[data-v=persp]{grid-area:1/2/2/3}
+#views.tb{grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}#views.tb .vp[data-v=ep]{grid-area:1/1/2/2;border-right:0;border-bottom:1px solid #000}#views.tb .vp[data-v=persp]{grid-area:2/1/3/2}
+#views.max .vp:not(.act){display:none}
+#views.max .vp.act{grid-area:1/1/-1/-1;border:0}
+.pcs{display:inline-flex;gap:2px;margin-right:6px;vertical-align:middle}.pcs i{display:inline-block;width:8px;height:8px}
+.ic.on0{color:inherit}
+.vp{position:relative;z-index:1;touch-action:none}
+.vp .t{position:absolute;left:10px;top:8px;font-size:12px;color:#000;cursor:pointer;user-select:none;z-index:2}
+.vp .t span{color:#777}
+#gl,#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#gl{z-index:0}#ov{z-index:3}
+#msg{min-height:16px}
+@media(max-width:820px){html,body{overflow:auto}#app{grid-template-columns:1fr;grid-template-rows:75vh auto;height:auto}#views{height:75vh;grid-row:1}#panel{grid-row:2}}
+</style></head><body>
+<div id="app">
+ <aside id="panel"><h1>MongeSuite web</h1><p class="sub">Loading…</p></aside>
+ <main id="views">
+  <canvas id="gl"></canvas>
+  <div class="vp" data-v="ep"><div class="t"></div></div>
+  <div class="vp" data-v="persp"><div class="t"></div></div>
+  <canvas id="ov"></canvas>
+ </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegmentsGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineMaterial.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegments2.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/Line2.js"></script>
+
+<script>
+{
+const V=THREE.Vector3,L=10,D2R=Math.PI/180,EPS=1e-9;
+const PAL=['#1f6fd1','#e06c00','#13965a','#d0367a','#7a4fd6','#b58900','#0f9a93','#d43d2f','#5b8a12','#a03fbf','#3d5fa8','#b4652f'];
+const SEL='#000000',DER='#555555',REF=0xa8a8a8;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{const r=Math.round(n*100)/100;return (Object.is(r,-0)?0:r).toString()};
+
+/* ---------- vocabulary ---------- */
+const ICON={point:'<circle cx="7" cy="7" r="2.2" fill="currentColor" stroke="none"/>',line:'<path d="M1.5 12.5L12.5 1.5"/>',plane:'<path d="M1 11L4.5 3H13L9.5 11Z"/>',polygon:'<path d="M7 1.8L12.6 11.5H1.4Z"/>',solid:'<path d="M2.5 4.5L7 2.2L11.5 4.5V10L7 12.3L2.5 10Z M2.5 4.5L7 6.8L11.5 4.5 M7 6.8V12.3"/>',section:'<path d="M2.5 4.5L7 2.2L11.5 4.5V10L7 12.3L2.5 10Z"/><path d="M1 9.5L13 5" stroke-dasharray="1.6 1.2"/>',rebat:'<path d="M1.5 12H12.5 M3 12A9 9 0 0 1 10.5 3.2 M8.6 2.4L10.8 3.1L10.1 5.3"/>',shadow:'<circle cx="3.5" cy="3.5" r="2"/><path d="M5.2 5.2L8 8 M6 10L9 7.5L13 9.5L10 12.5Z" /><path d="M7 11.5L10 9" stroke-width=".7"/>'};
+const EYE='<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1 7C3 3.5 11 3.5 13 7C11 10.5 3 10.5 1 7Z"/><circle cx="7" cy="7" r="1.8"/></svg>',EYEX='<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1 7C3 3.5 11 3.5 13 7C11 10.5 3 10.5 1 7Z"/><path d="M2 12L12 2"/></svg>';
+const icon=k=>`<svg class="ik" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">${ICON[k]}</svg>`;
+const TRASH='<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1.5 3.5h11M5 3.5V1.5h4v2M3 3.5l.7 9h6.6l.7-9M5.8 6v4.5M8.2 6v4.5"/></svg>';
+const T={
+pt:{sketch:'Esboço de uma versão web da MongeSuite. A épura (com a PPP opcional) e a perspetiva estão ligadas: o que se define aqui aparece nas duas.',
+cmd:'Linha de comando',cmdHint:'Ponto em notação de GD: nome(abcissa; afastamento; cota). Enter para criar.',bad:'Não percebi. Exemplo: P(3; -2; 4)',
+add:'Criar',entities:'Entidades',none:'Ainda não há entidades.',name:'nome',type:'tipo',visible:'visível',del:'apagar',
+K:{point:'ponto',line:'reta',plane:'plano',polygon:'figura',solid:'sólido',section:'secção / interseção',rebat:'rebatimento',shadow:'sombra'},
+geo:'Visualização',ref:'Mostrar elementos',ann:'Mostrar · anotação',lay:{h:'lado a lado',v:'empilhadas',ep:'só épura',persp:'só perspetiva'},
+fold:'Rebatimento na perspetiva',foldHint:'A épura está sempre rebatida; este cursor só move o PFP (e o PPP) na perspetiva.',space3d:'espaço',epura:'rebatido',
+light:'Luz',lightHint:'Direção dos raios luminosos. A convencional é (-1; -1; -1): da esquerda, de cima e da frente.',conv_:'convencional',
+views:'Vistas',all:'todas',reset:'repor câmaras',file:'Exercício',prev:'passo anterior',next:'passo seguinte',lw:'espessura das linhas',fs:'tamanho das letras',castSh:'projeta sombra',undo:'desfazer',redo:'refazer',reorder:'arrastar para reordenar (ou setas ↑ ↓)',shHint:'Só as entidades com “projeta sombra” ativo fazem sombra. A separatriz aparece mais grossa e os planos tangentes luminosos ligam-na à sombra.',greek:'letras gregas',build_:'Construção',play:'▶ reproduzir',pause:'❚❚ pausa',allSteps:'tudo',stepOf:'passo',buildHint:'Mostra a construção em micro-passos, pela ordem da lista de entidades (arrastar ⋮⋮ para reordenar): projeções, linhas de chamada, arcos, medidas transportadas, resultado.',color:'cor',dna:'Código do exercício',copy:'gerar e copiar',open_:'abrir código',dnaHint:'Todo o exercício num só texto: copia-o para guardar ou partilhar, cola-o aqui e carrega em abrir.',copied:'Código copiado.',made:'Código gerado: seleciona e copia.',badCode:'Este código não é válido.',opened:'Exercício aberto.',load:'carregar',clear:'limpar tudo',lang:'Língua',
+presets:{ex:'exemplo (pirâmide com secção e sombras)',e24a:'2024, 2.ª fase: reta a no plano δ',e24b:'2024, 2.ª fase: truncagem da pirâmide'},
+conv:'X = linha de terra (abcissa), Y = afastamento, Z = cota. PHP: Z = 0; PFP: Y = 0; PPP: X = 0. 1.º diedro: Y ≥ 0, Z ≥ 0. Abcissas positivas à esquerda do observador. Unidades em cm.',
+v_ep:'Épura',v_persp:'Perspetiva',v_lat:'Lateral',vt_ep:'dupla projeção ortogonal',vt_persp:'órbita',vt_lat:'PPP',
+tips:'Perspetiva: arrastar para rodar, botão direito para deslocar, roda para zoom. Duplo clique no título de uma vista para a maximizar.',
+show:{shv:'sombras',pcol:'cores por projeção',rays:'raios luminosos',sep:'separatriz e planos tangentes',space:'objetos no espaço',proj:'projeções',traces:'traços',inter:'interseções',fill:'planos preenchidos',shadow:'sombras',hidden:'invisíveis',
+ planes:'planos de projeção',ppp:'PPP e 3.ª projeção',diedros:'diedros',bis:'bissetores',grid:'grelha',
+ labels:'legendas',calls:'linhas de chamada',spaceOrtho:'espaço na vista lateral'},
+f:{lx:'luz x',ly:'luz y',lz:'luz z',ob:'objeto (opcional)',rays:'raios luminosos',sepr:'separatriz',constr:'construção',rb:'rebatimento',charn:'charneira',sent:'sentido',fg:'ponto ou figura (opcional)',modo:'operação',x:'abcissa',y:'afastamento',z:'cota',x2:'abcissa B',y2:'afastamento B',z2:'cota B',x0:'abcissa na LT',at:'pelo ponto (opcional)',
+ a:'ângulo (°)',ah:'hα com a LT (°)',af:'fα com a LT (°)',a1:'r₁ com a LT (°)',a2:'r₂ com a LT (°)',aP:'ângulo com o PHP (°)',aF:'ângulo com o PFP (°)',
+ yh:'afastamento de hα',zf:'cota de fα',val:'valor',d:'distância (cm)',
+ pA:'ponto A',pB:'ponto B',pC:'ponto C',lA:'reta',lB:'reta 2',pl:'plano',pl2:'plano 2',ctr:'centro',vtx:'vértice',apex:'vértice',top:'centro do topo',ap:'vértice A′',pg:'base',so:'sólido',
+ n:'n.º de lados',s:'medida (cm)',r:'raio',h:'altura',keep:'resultado',bis:'bissetor',giv:'dado',cv:'coordenada dada',unk:'coordenada a calcular',tr:'traço',trc:'traço dado',sobe:'sentido',side:'lado',
+ p1:'ponto 1',p2:'ponto 2',p3:'ponto 3',p4:'ponto 4',p5:'ponto 5',p6:'ponto 6'},
+sel:{rays:{'0':'não','1':'sim'},sepr:{'0':'não','1':'sim, com planos tangentes'},constr:{arco:'arco',tri:'triângulo de rebatimento',ambos:'arco e triângulo',nada:'nenhuma'},charn:{h:'traço horizontal → PHP',f:'traço frontal → PFP'},sent:{'1':'sentido 1','2':'sentido 2'},modo:{r:'rebater a figura',c:'contra-rebater (figura dada rebatida)'},o:{e:'abre à esquerda',d:'abre à direita'},bis:{'13':'β1/3 (ímpares)','24':'β2/4 (pares)'},giv:{y:'afastamento',z:'cota'},cv:{x:'abcissa',y:'afastamento',z:'cota'},unk:{x:'abcissa',y:'afastamento',z:'cota'},
+ tr:{H:'H (horizontal)',F:'F (frontal)'},trc:{h:'hα (horizontal)',f:'fα (frontal)'},sobe:{f:'sobe para a frente',t:'sobe para trás'},side:{'1':'lado 1','2':'lado 2'},
+ keep:{'0':'só a figura da secção','1':'corta: fica a parte acima / à frente / à esquerda','2':'corta: fica a parte abaixo / atrás / à direita'}},
+atH:'horizontal pelo 1.º ponto',atF:'frontal pelo 1.º ponto',atP:'de perfil pelo 1.º ponto',
+ty:{point:{coords:'por coordenadas',bissetor:'de um bissetor',naReta:'de uma reta',noPlano:'de um plano',interRetaPlano:'interseção reta × plano',interRetas:'interseção de duas retas',traco:'traço de uma reta',medio:'ponto médio',distancia:'numa reta, a uma distância',rebatido:'rebatido (de um ponto do plano)',contraRebatido:'contra-rebatido (dado no rebatimento)'},
+ line:{horizontal:'horizontal (de nível)',frontal:'frontal (de frente)',topo:'de topo',vertical:'vertical',fh:'fronto-horizontal',perfil:'de perfil (dois pontos)',perfilAng:'de perfil (ponto e ângulo)',obliqua:'oblíqua (dois pontos)',angulos:'por um ponto e ângulos das projeções',passante:'passante',pontos:'por dois pontos criados',paralela:'paralela a uma reta',perpPlano:'perpendicular a um plano',maiorDeclive:'de maior declive de um plano',maiorInclinacao:'de maior inclinação de um plano',interPlanos:'interseção de dois planos'},
+ plane:{horizontal:'horizontal (de nível)',frontal:'frontal (de frente)',perfil:'de perfil',topo:'de topo',vertical:'vertical',rampa:'de rampa (traços)',rampaPonto:'de rampa (ponto e um traço)',rampaPontos:'de rampa (dois pontos)',rampaAngulo:'de rampa (ponto e ângulo com o PHP)',passante:'passante (ângulo)',passantePonto:'passante (por um ponto)',obliquo:'oblíquo (traços)',obliquoTraco:'oblíquo (um traço e um ponto)',perpBissetor:'perpendicular a um bissetor',tresPontos:'por três pontos',retaPonto:'por uma reta e um ponto',duasRetas:'por duas retas',maiorDeclive:'por uma reta de maior declive',maiorInclinacao:'por uma reta de maior inclinação',paralelo:'paralelo a um plano',perpReta:'perpendicular a uma reta',bissetor:'bissetor'},
+ polygon:{regular:'regular (centro, lado e ângulo)',vertice:'regular (centro e vértice)',lado:'regular (por um lado)',verticeLado:'regular (vértice, lado e direção)',verticeRaio:'regular (vértice e direção do raio)',diagonal:'regular (por uma diagonal)',retangulo:'retângulo (lado e outro lado)',losango:'losango (diagonal e outra diagonal)',circulo:'circunferência',pontos:'pelos seus vértices'},
+ solid:{piramide:'pirâmide / cone reto',piramideV:'pirâmide / cone (vértice)',prisma:'prisma / cilindro reto',prismaObl:'prisma / cilindro oblíquo (centro do topo)',prismaAresta:'prisma / cilindro oblíquo (aresta lateral)',cubo:'cubo'},
+ section:{seccao:'secção / truncagem por um plano',retaSolido:'interseção de reta com sólido'},rebat:{rebat:'rebatimento de um plano'},shadow:{conv:'luz convencional',vetor:'direção luminosa dada'}},
+hint:{point:{coords:'',bissetor:'Pontos do β1/3 têm afastamento = cota; do β2/4, afastamento = −cota.',naReta:'Ponto da reta com a coordenada dada.',rebatido:'Rebate um ponto do plano (se não estiver no plano, usa a sua projeção ortogonal no plano). O ponto rebatido pode ser usado para desenhar figuras no rebatimento (no PHP ou no PFP).',contraRebatido:'Ponto dado já rebatido (no PHP ou no PFP); a página leva-o de volta ao plano.',noPlano:'Dá duas coordenadas; a terceira é calculada para o ponto ficar no plano.',
+  interRetaPlano:'Ponto I comum à reta e ao plano.',interRetas:'Ponto comum a duas retas concorrentes.',traco:'Traço horizontal (H) ou frontal (F) da reta.',medio:'Ponto médio do segmento [AB].',distancia:'Ponto da reta à distância dada do ponto A (negativa para o outro sentido). Útil para "a aresta mede 9 cm".'},
+ line:{horizontal:'Paralela ao PHP. r₁ faz o ângulo dado com a LT (é o ângulo com o PFP).',frontal:'Paralela ao PFP. r₂ faz o ângulo dado com a LT (é o ângulo com o PHP).',
+  topo:'Ortogonal ao PFP: r₂ reduz-se a um ponto.',vertical:'Ortogonal ao PHP: r₁ reduz-se a um ponto.',fh:'Paralela à LT, definida pelo afastamento e pela cota.',
+  perfil:'Por A e B com a mesma abcissa.',perfilAng:'Por um ponto, com o ângulo dado com o PHP.',obliqua:'Por A e B.',
+  angulos:'Por um ponto, com os ângulos que r₁ e r₂ fazem com a LT. Para uma reta passante, use um ponto da LT.',passante:'Pelo seu ponto na LT e por B.',
+  pontos:'Por dois pontos já criados.',paralela:'Pelo ponto, paralela à reta dada.',perpPlano:'Pelo ponto, ortogonal ao plano.',
+  maiorDeclive:'Reta do plano que passa pelo ponto (projetado no plano) e faz o maior ângulo com o PHP.',maiorInclinacao:'Reta do plano que passa pelo ponto e faz o maior ângulo com o PFP.',interPlanos:'Reta i comum a dois planos.'},
+ plane:{horizontal:'Paralelo ao PHP.',frontal:'Paralelo ao PFP.',perfil:'Ortogonal à LT.',topo:'Ortogonal ao PFP; fα faz o ângulo dado com a LT (diedro com o PHP).',vertical:'Ortogonal ao PHP; hα faz o ângulo dado com a LT (diedro com o PFP).',
+  rampa:'Paralelo à LT, pelo afastamento de hα e pela cota de fα.',rampaPonto:'Paralelo à LT, por um ponto e por um dos traços.',rampaPontos:'Paralelo à LT, pelos pontos A e B.',rampaAngulo:'Paralelo à LT, por um ponto, com o diedro dado com o PHP.',
+  passante:'Contém a LT, pelo ângulo com o PHP: 45° é o β1/3, 135° é o β2/4.',passantePonto:'Contém a LT e o ponto.',obliquo:'hα e fα concorrem na LT na abcissa dada.',
+  obliquoTraco:'Pelo ponto da LT, por um dos traços (com o seu ângulo) e por um ponto.',perpBissetor:'Pelo ponto da LT e por hα; o outro traço sai da condição (ao β2/4: traços coincidentes; ao β1/3: simétricos).',
+  tresPontos:'Três pontos não colineares.',retaPonto:'Uma reta e um ponto exterior.',duasRetas:'Duas retas concorrentes ou paralelas.',
+  maiorDeclive:'O plano que tem esta reta como reta de maior declive.',maiorInclinacao:'O plano que tem esta reta como reta de maior inclinação.',paralelo:'Pelo ponto, paralelo ao plano dado.',perpReta:'Pelo ponto, ortogonal à reta dada.',bissetor:'β1/3 ou β2/4, para usar em interseções.'},
+ polygon:{regular:'Centro, plano, n.º de lados, medida do lado e ângulo de um lado com a horizontal do plano (a LT nos planos horizontal e frontal).',vertice:'Centro e um vértice A; os pontos são projetados no plano.',
+  verticeRaio:'Vértice A, raio da circunferência circunscrita e ângulo do raio [AO] com a horizontal do plano (a LT nos planos horizontal e frontal), com a abertura. O centro O fica na ponta do raio.',verticeLado:'Vértice A, medida do lado e ângulo do lado [AB] com a horizontal do plano (a LT nos planos horizontal e frontal), com a abertura; o lado escolhe para que lado de [AB] fica a figura.',lado:'Dois vértices consecutivos A e B; o lado escolhe para que lado de [AB] fica a figura.',diagonal:'Dois vértices opostos A e C (n.º de lados par).',retangulo:'Lado [AB] e medida do outro lado.',losango:'Diagonal [AC] e medida da outra diagonal.',
+  circulo:'Centro, plano e raio. Base de cones e cilindros.',pontos:'Pelos pontos indicados, pela ordem. Deixe em branco os que não usa.'},
+ solid:{piramide:'Base e altura, na perpendicular ao plano da base.',piramideV:'Base e um ponto para vértice.',prisma:'Base e altura.',prismaObl:'Base e centro da base superior.',prismaAresta:'Base e o extremo A′ da aresta lateral [AA′], que parte do 1.º vértice da base.',cubo:'Base quadrada; altura igual ao lado.'},
+ rebat:{rebat:'Roda o plano em torno da charneira (um dos seus traços) até coincidir com o PHP ou o PFP: a figura aparece em verdadeira grandeza. Com contra-rebater, a figura é desenhada já rebatida (no PHP ou no PFP) e a página leva-a de volta ao plano; os sólidos podem usar o resultado como base.'},shadow:{conv:'Raios luminosos com a direção convencional (-1; -1; -1): da esquerda, de cima e da frente. Faz a sombra do objeto escolhido ou, sem objeto, de todas as entidades com “projeta sombra” ativo.',vetor:'Raios luminosos com a direção dada. Faz a sombra do objeto escolhido ou, sem objeto, de todas as entidades com “projeta sombra” ativo.'},
+ section:{seccao:'Plano secante num sólido: mostra a figura da secção ou corta o sólido e fica com uma das partes.',retaSolido:'Pontos X e Y onde a reta entra e sai do sólido.'}},
+lt0:'na LT',phpA:'no PHP anterior',phpP:'no PHP posterior',pfpS:'no PFP superior',pfpI:'no PFP inferior',d:n=>n+'.º diedro',
+noH:'sem traço H',noF:'sem traço F',bad3:'falta definir',noCut:'o plano não corta',noFig:'só os traços',noHit:'a reta não toca',vtx:'vértices',sides:'lados',dD:['1.º D','2.º D','3.º D','4.º D']},
+en:{sketch:'Sketch of a web version of MongeSuite. The two-view drawing (with the optional profile plane) and the perspective are linked: whatever is defined here shows in both.',
+cmd:'Command line',cmdHint:'Point in descriptive geometry notation: name(abscissa; distance from PFP; height). Enter to create.',bad:'Not understood. Example: P(3; -2; 4)',
+add:'Create',entities:'Entities',none:'No entities yet.',name:'name',type:'type',visible:'visible',del:'delete',
+K:{point:'point',line:'line',plane:'plane',polygon:'figure',solid:'solid',section:'section / intersection',rebat:'rebatment',shadow:'shadow'},
+geo:'Display',ref:'Show elements',ann:'Show · annotation',lay:{h:'side by side',v:'stacked',ep:'drawing only',persp:'perspective only'},
+fold:'Fold in the perspective',foldHint:'The two-view drawing is always folded; this slider only moves PFP (and PPP) in the perspective.',space3d:'space',epura:'folded',
+light:'Light',lightHint:'Direction of the light rays. The conventional one is (-1; -1; -1).',conv_:'conventional',
+views:'Views',all:'all',reset:'reset cameras',file:'Exercise',prev:'previous step',next:'next step',lw:'line weight',fs:'label size',castSh:'casts shadow',undo:'undo',redo:'redo',reorder:'drag to reorder (or ↑ ↓ keys)',shHint:'Only entities with “casts shadow” on cast a shadow. The separatrix is drawn thicker and the tangent light planes join it to the shadow.',greek:'Greek letters',build_:'Construction',play:'▶ play',pause:'❚❚ pause',allSteps:'all',stepOf:'step',buildHint:'Shows the construction in micro-steps, in the order of the entity list (drag ⋮⋮ to reorder).',color:'colour',dna:'Exercise code',copy:'make and copy',open_:'open code',dnaHint:'The whole exercise as one text: copy it to save or share, paste it here and press open.',copied:'Code copied.',made:'Code made: select and copy it.',badCode:'This code is not valid.',opened:'Exercise opened.',load:'load',clear:'clear all',lang:'Language',
+presets:{ex:'example (pyramid with section and shadows)',e24a:'2024, 2nd phase: line a in plane δ',e24b:'2024, 2nd phase: truncated pyramid'},
+conv:'X = ground line (abscissa), Y = distance from PFP, Z = height. PHP: Z = 0; PFP: Y = 0; PPP: X = 0. First dihedron: Y ≥ 0, Z ≥ 0. Positive abscissas to the observer\'s left. Units in cm.',
+v_ep:'Two-view drawing',v_persp:'Perspective',v_lat:'Profile',vt_ep:'PHP + PFP',vt_persp:'orbit',vt_lat:'PPP',
+tips:'Perspective: drag to orbit, right button to pan, wheel to zoom. Double-click a view title to maximise it.',
+show:{shv:'shadows',pcol:'colours by projection',rays:'light rays',sep:'separatrix and tangent planes',space:'objects in space',proj:'projections',traces:'traces',inter:'intersections',fill:'filled planes',shadow:'shadows',hidden:'hidden lines',
+ planes:'projection planes',ppp:'PPP and 3rd projection',diedros:'dihedra',bis:'bisector planes',grid:'grid',labels:'labels',calls:'projection lines',spaceOrtho:'space in profile view'},
+f:{lx:'light x',ly:'light y',lz:'light z',ob:'object (optional)',rays:'light rays',sepr:'separatrix',constr:'construction',rb:'rebatment',charn:'hinge',sent:'direction',fg:'point or figure (optional)',modo:'operation',x:'abscissa',y:'distance PFP',z:'height',x2:'abscissa B',y2:'distance B',z2:'height B',x0:'abscissa on LT',at:'through point (optional)',
+ a:'angle (°)',ah:'hα to LT (°)',af:'fα to LT (°)',a1:'r₁ to LT (°)',a2:'r₂ to LT (°)',aP:'angle with PHP (°)',aF:'angle with PFP (°)',
+ yh:'distance of hα',zf:'height of fα',val:'value',d:'distance (cm)',
+ pA:'point A',pB:'point B',pC:'point C',lA:'line',lB:'line 2',pl:'plane',pl2:'plane 2',ctr:'centre',vtx:'vertex',apex:'apex',top:'top centre',ap:'vertex A′',pg:'base',so:'solid',
+ n:'sides',s:'length (cm)',r:'radius',h:'height',keep:'result',bis:'bisector',giv:'given',cv:'given coordinate',unk:'computed coordinate',tr:'trace',trc:'given trace',sobe:'direction',side:'side',
+ p1:'point 1',p2:'point 2',p3:'point 3',p4:'point 4',p5:'point 5',p6:'point 6'},
+sel:{rays:{'0':'no','1':'yes'},sepr:{'0':'no','1':'yes, with tangent planes'},constr:{arco:'arc',tri:'rebatment triangle',ambos:'arc and triangle',nada:'none'},charn:{h:'horizontal trace → PHP',f:'frontal trace → PFP'},sent:{'1':'direction 1','2':'direction 2'},modo:{r:'rebat the figure',c:'counter-rebat (figure given rebatted)'},o:{e:'opens left',d:'opens right'},bis:{'13':'β1/3 (odd)','24':'β2/4 (even)'},giv:{y:'distance',z:'height'},cv:{x:'abscissa',y:'distance',z:'height'},unk:{x:'abscissa',y:'distance',z:'height'},
+ tr:{H:'H (horizontal)',F:'F (frontal)'},trc:{h:'hα (horizontal)',f:'fα (frontal)'},sobe:{f:'rises to the front',t:'rises to the back'},side:{'1':'side 1','2':'side 2'},
+ keep:{'0':'section figure only','1':'cut: keep above / front / left','2':'cut: keep below / back / right'}},
+atH:'horizontal through 1st point',atF:'frontal through 1st point',atP:'profile through 1st point',
+ty:{point:{coords:'by coordinates',bissetor:'on a bisector',naReta:'on a line',noPlano:'on a plane',interRetaPlano:'line × plane',interRetas:'line × line',traco:'trace of a line',medio:'midpoint',distancia:'on a line, at a distance',rebatido:'rebatted (a point of the plane)',contraRebatido:'counter-rebatted (given rebatted)'},
+ line:{horizontal:'horizontal (level)',frontal:'frontal',topo:'frontal-projecting',vertical:'vertical',fh:'parallel to LT',perfil:'profile (two points)',perfilAng:'profile (point and angle)',obliqua:'oblique (two points)',angulos:'point and projection angles',passante:'through the LT',pontos:'through two points',paralela:'parallel to a line',perpPlano:'perpendicular to a plane',maiorDeclive:'steepest line of a plane (PHP)',maiorInclinacao:'steepest line of a plane (PFP)',interPlanos:'two planes'},
+ plane:{horizontal:'horizontal (level)',frontal:'frontal',perfil:'profile',topo:'frontal-projecting',vertical:'horizontal-projecting',rampa:'parallel to LT (traces)',rampaPonto:'parallel to LT (point and trace)',rampaPontos:'parallel to LT (two points)',rampaAngulo:'parallel to LT (point and angle)',passante:'through the LT (angle)',passantePonto:'through the LT (point)',obliquo:'oblique (traces)',obliquoTraco:'oblique (trace and point)',perpBissetor:'perpendicular to a bisector',tresPontos:'three points',retaPonto:'line and point',duasRetas:'two lines',maiorDeclive:'by a steepest line (PHP)',maiorInclinacao:'by a steepest line (PFP)',paralelo:'parallel to a plane',perpReta:'perpendicular to a line',bissetor:'bisector'},
+ polygon:{regular:'regular (centre, side, angle)',vertice:'regular (centre and vertex)',lado:'regular (by a side)',verticeLado:'regular (vertex, side and direction)',verticeRaio:'regular (vertex and radius direction)',diagonal:'regular (by a diagonal)',retangulo:'rectangle',losango:'rhombus',circulo:'circle',pontos:'through its vertices'},
+ solid:{piramide:'right pyramid / cone',piramideV:'pyramid / cone (apex)',prisma:'right prism / cylinder',prismaObl:'oblique prism (top centre)',prismaAresta:'oblique prism (lateral edge)',cubo:'cube'},
+ section:{seccao:'plane section / truncation',retaSolido:'line through a solid'},rebat:{rebat:'rebatment of a plane'},shadow:{conv:'conventional light',vetor:'given light direction'}},
+hint:{point:{},line:{},plane:{},polygon:{},solid:{},section:{},rebat:{},shadow:{conv:'Light rays with direction (-1; -1; -1). Casts the shadow of the chosen object or, with none chosen, of every entity with “casts shadow” on.',vetor:'Light rays with the given direction. Casts the shadow of the chosen object or, with none chosen, of every entity with “casts shadow” on.'}},
+lt0:'on the LT',phpA:'on PHP, front',phpP:'on PHP, back',pfpS:'on PFP, upper',pfpI:'on PFP, lower',d:n=>['1st','2nd','3rd','4th'][n-1]+' dihedron',
+noH:'no H trace',noF:'no F trace',bad3:'incomplete',noCut:'plane misses it',noFig:'traces only',noHit:'line misses it',vtx:'vertices',sides:'sides',dD:['D1','D2','D3','D4']}};
+const tr=()=>T[S.lang];
+
+const XYZ=['at','x','y','z'];
+const TYPES={
+ point:{coords:['x','y','z'],bissetor:['bis','x','giv','val'],naReta:['lA','cv','val'],noPlano:['pl','unk','x','y','z'],interRetaPlano:['lA','pl'],interRetas:['lA','lB'],traco:['lA','tr'],medio:['pA','pB'],distancia:['lA','pA','d'],rebatido:['rb','pA'],contraRebatido:['rb','pA']},
+ line:{horizontal:[...XYZ,'a'],frontal:[...XYZ,'a'],topo:['at','x','z'],vertical:['at','x','y'],fh:['at','y','z'],perfil:['x','y','z','y2','z2'],perfilAng:[...XYZ,'aP','sobe'],
+  obliqua:['x','y','z','x2','y2','z2'],angulos:[...XYZ,'a1','a2'],passante:['x0','x2','y2','z2'],pontos:['pA','pB'],paralela:[...XYZ,'lA'],perpPlano:[...XYZ,'pl'],
+  maiorDeclive:['pl',...XYZ],maiorInclinacao:['pl',...XYZ],interPlanos:['pl','pl2']},
+ plane:{horizontal:['at','z'],frontal:['at','y'],perfil:['at','x'],topo:['x0','af'],vertical:['x0','ah'],rampa:['yh','zf'],rampaPonto:[...XYZ,'trc','val'],rampaPontos:['pA','pB'],rampaAngulo:[...XYZ,'aP','sobe'],
+  passante:['a'],passantePonto:XYZ,obliquo:['x0','ah','af'],obliquoTraco:['x0','trc','a',...XYZ],perpBissetor:['bis','x0','ah'],tresPontos:['pA','pB','pC'],retaPonto:['lA','pA'],duasRetas:['lA','lB'],
+  maiorDeclive:['lA'],maiorInclinacao:['lA'],paralelo:[...XYZ,'pl'],perpReta:[...XYZ,'lA'],bissetor:['bis']},
+ polygon:{regular:['pl','ctr','n','s','a'],vertice:['pl','ctr','vtx','n'],lado:['pl','pA','pB','n','side'],verticeLado:['pl','pA','n','s','a','side'],verticeRaio:['pl','pA','n','r','a'],diagonal:['pl','pA','pC','n'],retangulo:['pl','pA','pB','s','side'],losango:['pl','pA','pC','s'],circulo:['pl','ctr','r'],pontos:['p1','p2','p3','p4','p5','p6']},
+ solid:{piramide:['pg','h'],piramideV:['pg','apex'],prisma:['pg','h'],prismaObl:['pg','top'],prismaAresta:['pg','ap'],cubo:['pg']},
+ section:{seccao:['so','pl','keep'],retaSolido:['lA','so']},
+ rebat:{rebat:['pl','charn','sent','fg','modo','constr']},
+ shadow:{conv:['ob','rays','sepr'],vetor:['lx','ly','lz','ob','rays','sepr']}};
+const DEFTYPE={point:'coords',line:'obliqua',plane:'obliquo',polygon:'regular',solid:'piramide',section:'seccao',rebat:'rebat',shadow:'conv'};
+const REFK={at:'point',pA:'point',pB:'point',pC:'point',ctr:'point',vtx:'point',apex:'point',top:'point',ap:'point',p1:'point',p2:'point',p3:'point',p4:'point',p5:'point',p6:'point',lA:'line',lB:'line',pl:'plane',pl2:'plane',pg:'polygon',so:'solid',fg:'figure',rb:'rebat',ob:'caster'};
+const SELK=new Set(['bis','giv','cv','unk','tr','trc','sobe','side','keep','charn','sent','modo','constr','rays','sepr']);
+const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
+const DEF={x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
+ ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0'};
+const OPTIONAL=new Set(['at','p4','p5','p6','fg','ob']);
+const SHOWG={geo:['space','proj','pcol','fill','hidden'],ref:['traces','inter','shv','calls','labels','planes','diedros','bis','grid']};
+const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow'];
+
+function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
+/* ---------- state ---------- */
+const KEY='mongesuite-web-sketch-v4',VERSION='0.8.0',VDATE='15 dez 2026';
+const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
+const PRESETS={
+ ex:()=>[P_(1,'A',8,2,5,0),P_(2,'O',1,4,1,1),
+  {id:3,k:'polygon',name:'pg1',type:'regular',v:{...DEF,pl:'@h',ctr:'2',n:5,s:4.5,a:10},c:2},
+  {id:4,k:'solid',name:'S1',type:'piramide',v:{...DEF,pg:'3',h:8},c:3},
+  {id:5,k:'plane',name:'θ',type:'topo',v:{...DEF,x0:7,af:48,afo:'d'},c:4},
+  {id:6,k:'section',name:'C1',type:'seccao',v:{...DEF,so:'4',pl:'5',keep:'0'},c:5},
+  {id:7,k:'rebat',name:'Rb1',type:'rebat',v:{...DEF,pl:'5',charn:'f',sent:'2',fg:'6',modo:'r',constr:'arco'},c:6}],
+ e24a:()=>[P_(1,'R',5,3,0,0),P_(2,'S',0,0,0,1),P_(3,'T',-3,1,7,2),
+  {id:4,k:'plane',name:'δ',type:'tresPontos',v:{...DEF,pA:'1',pB:'2',pC:'3'},c:3},
+  P_(5,'M',-6,0,0,4),
+  {id:6,k:'line',name:'r',type:'angulos',v:{...DEF,at:'5',a1:30,a1o:'e',a2:30,a2o:'e'},c:5},
+  {id:7,k:'line',name:'t',type:'topo',v:{...DEF,x:0,z:-6},c:6},
+  {id:8,k:'point',name:'X',type:'interRetaPlano',v:{...DEF,lA:'6',pl:'4'},c:7},
+  {id:9,k:'point',name:'Y',type:'interRetaPlano',v:{...DEF,lA:'7',pl:'4'},c:8},
+  {id:10,k:'line',name:'a',type:'pontos',v:{...DEF,pA:'8',pB:'9'},c:9}],
+ e24b:()=>[P_(1,'O',3,6,2,0),P_(2,'A',0,10,2,1),
+  {id:3,k:'polygon',name:'ABC',type:'vertice',v:{...DEF,pl:'@h',ctr:'1',vtx:'2',n:3},c:2},
+  {id:4,k:'solid',name:'S1',type:'piramide',v:{...DEF,pg:'3',h:9},c:3},
+  {id:5,k:'plane',name:'ω',type:'obliquo',v:{...DEF,x0:-6,ah:45,aho:'e',af:45,afo:'e'},c:4},
+  {id:6,k:'section',name:'T1',type:'seccao',v:{...DEF,so:'4',pl:'5',keep:'2'},c:5}]};
+const SEL0={ex:null,e24a:null,e24b:null};
+function fresh(p='ex'){const ents=PRESETS[p]();return{ents,nid:Math.max(...ents.map(e=>e.id))+1,sel:SEL0[p],preset:p,fold:0,lang:'pt',lay:'h',light:[-1,-1,-1],
+ show:{shv:true,pcol:false,space:true,proj:true,traces:true,inter:false,fill:true,shadow:false,hidden:true,planes:true,ppp:false,diedros:true,bis:false,grid:false,labels:true,calls:true,spaceOrtho:true}}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.ents)){S=fresh();try{const o=JSON.parse(localStorage.getItem('mongesuite-web-sketch-v3'));if(o&&Array.isArray(o.ents)){S.ents=o.ents;S.nid=o.nid;S.sel=null;S.light=o.light||S.light;S.lang=o.lang||'pt'}}catch(e){}}
+S.step=null;
+if(S.show&&S.show.shadow&&!S.ents.some(e=>e.k==='shadow')){S.ents.push(shadowEnt(S.nid++,S.light,S.show.rays,S.show.sep));S.show.shadow=false}if(!S.lay)S.lay=S.max||'h';delete S.max;
+S.show={...fresh().show,...S.show};if(!(S.lw>0))S.lw=1;if(!(S.fs>0))S.fs=12;if(!Array.isArray(S.light))S.light=[-1,-1,-1];
+const HIST=[],REDO=[];let lastSnap=null,snapT=0;const snap=()=>JSON.stringify({ents:S.ents,nid:S.nid,light:S.light});
+function track(full){const cur=snap();if(lastSnap==null){lastSnap=cur;return}if(cur===lastSnap)return;const now=performance.now();if(full||now-snapT>600){HIST.push(lastSnap);if(HIST.length>150)HIST.shift();REDO.length=0}snapT=now;lastSnap=cur}
+function restore(txt){const o=JSON.parse(txt);S.ents=o.ents;S.nid=o.nid;S.light=o.light||S.light;S.step=null;if(!S.ents.some(e=>e.id===S.sel))S.sel=null;lastSnap=txt;snapT=0}
+function undo(){if(!HIST.length)return false;REDO.push(snap());restore(HIST.pop());return true}
+function redo(){if(!REDO.length)return false;HIST.push(snap());restore(REDO.pop());return true}
+const save=f=>{track(f);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};lastSnap=snap();
+/* ---------- geometry ---------- */
+function clipLine(p,d,lim=L){let t0=-1e9,t1=1e9;
+ for(const k of['x','y','z']){if(Math.abs(d[k])<1e-12){if(p[k]<-lim-1e-9||p[k]>lim+1e-9)return null;continue}
+  let a=(-lim-p[k])/d[k],b=(lim-p[k])/d[k];if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b)}
+ if(t1-t0<1e-9)return null;return[p.clone().addScaledVector(d,t0),p.clone().addScaledVector(d,t1)]}
+const CORN=[];for(const x of[-L,L])for(const y of[-L,L])for(const z of[-L,L])CORN.push(new V(x,y,z));
+const EDG=[];for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const a=CORN[i],b=CORN[j];if((a.x!==b.x)+(a.y!==b.y)+(a.z!==b.z)===1)EDG.push([a,b])}
+function basis(n){let u=Math.abs(n.z)>.999?new V(1,0,0):new V().crossVectors(n,new V(0,0,1)).normalize();
+ if(u.x<-EPS||(Math.abs(u.x)<EPS&&u.y<0))u.negate();return[u,new V().crossVectors(n,u)]}
+function orderPlanar(P,n){if(P.length<3)return P;const c=P.reduce((s,q)=>s.add(q),new V()).divideScalar(P.length),[u,w]=basis(n);
+ const ang=A=>{const d=A.clone().sub(c);return Math.atan2(w.dot(d),u.dot(d))};return P.slice().sort((A,B)=>ang(A)-ang(B))}
+const dedupe=P=>{const R=[];for(const q of P)if(!R.some(o=>o.distanceTo(q)<1e-6))R.push(q);return R};
+function clipPlane(n,h){const P=[];
+ for(const[a,b]of EDG){const da=n.dot(a)-h,db=n.dot(b)-h;if(da*db>0||da===db)continue;P.push(a.clone().lerp(b,da/(da-db)))}
+ const Q=dedupe(P);return Q.length<3?null:orderPlanar(Q,n)}
+function pp(n1,h1,n2,h2){const d=new V().crossVectors(n1,n2);if(d.lengthSq()<1e-10)return null;
+ const a=n1.dot(n1),b=n1.dot(n2),c=n2.dot(n2),det=a*c-b*b;
+ return{p:n1.clone().multiplyScalar((h1*c-h2*b)/det).addScaledVector(n2,(h2*a-h1*b)/det),d:d.normalize()}}
+function lp(ln,pl){const k=pl.n.dot(ln.d);if(Math.abs(k)<1e-10)return null;return ln.p.clone().addScaledVector(ln.d,(pl.h-pl.n.dot(ln.p))/k)}
+const inBox=p=>Math.abs(p.x)<=L+1e-6&&Math.abs(p.y)<=L+1e-6&&Math.abs(p.z)<=L+1e-6;
+function orientN(n,h){if(n.z<-EPS||(Math.abs(n.z)<EPS&&(n.y<-EPS||(Math.abs(n.y)<EPS&&n.x<0)))){n.negate();h=-h}return{n,h}}
+function newell(P){const n=new V();for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];n.x+=(a.y-b.y)*(a.z+b.z);n.y+=(a.z-b.z)*(a.x+b.x);n.z+=(a.x-b.x)*(a.y+b.y)}return n.normalize()}
+const cen=P=>P.reduce((s,q)=>s.add(q),new V()).divideScalar(P.length);
+function hull2(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(p.length<3)return p;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ const lo=[],up=[];for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=1e-12)lo.pop();lo.push(q)}
+ for(const q of p.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=1e-12)up.pop();up.push(q)}
+ return lo.slice(0,-1).concat(up.slice(0,-1))}
+function clipHalf(P,f){const R=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],da=f(a),db=f(b);
+ if(da>=0)R.push(a);if((da>0&&db<0)||(da<0&&db>0)){const t=da/(da-db);R.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return R}
+
+/* angles: the exam's "abertura para a esquerda/direita"; positive abscissas are to the left */
+const ANGV=(v,k)=>{const a=+v[k];return(v[k+'o']||'e')==='d'?180-a:a};
+const cs=a=>[Math.cos(a*D2R),Math.sin(a*D2R)];
+const X_=new V(1,0,0),Y_=new V(0,1,0),Z_=new V(0,0,1);
+const rampDir=(v)=>{const[c,s]=cs(+v.aP);return new V(0,v.sobe==='t'?-c:c,s)};
+const plOf=(n,p)=>{if(n.lengthSq()<1e-12)return null;n.normalize();return{kind:'plane',...orientN(n,n.dot(p))}};
+const lnOf=(p,d)=>d.lengthSq()<1e-12?null:{kind:'line',p,d:d.normalize()};
+
+function rebatCore(v,pl){if(!pl)return null;const m=v.charn==='f'?new V(0,1,0):new V(0,0,1),hg=pp(pl.n,pl.h,m,0);if(!hg)return null;
+ const d=hg.d.clone().normalize(),w=new V().crossVectors(pl.n,d).normalize();let u=new V().crossVectors(m,d).normalize();if(u.dot(w)<0)u.negate();if(v.sent==='2')u.negate();
+ const foot=P=>hg.p.clone().addScaledVector(d,P.clone().sub(hg.p).dot(d));
+ const reb=P=>{const Q=foot(P);return Q.addScaledVector(u,P.clone().sub(Q).dot(w))},con=P=>{const Q=foot(P);return Q.addScaledVector(w,P.clone().sub(Q).dot(u))};
+ return{hinge:{p:hg.p,d},m,charn:v.charn,foot,reb,con,pl,constr:v.constr||'arco',onPl:P=>P.clone().addScaledVector(pl.n,pl.h-pl.n.dot(P)),flat:P=>P.clone().addScaledVector(m,-m.dot(P))}}
+const coreOf=id=>{const e=byId(id);if(!e||e.k!=='rebat')return null;const v={...DEF,...e.v};const pl=geo(String(v.pl));return pl&&pl.kind==='plane'?rebatCore(v,pl):null};
+function rebatCalc(v,R){const pl=R('pl','plane'),C=rebatCore(v,pl);if(!C)return null;const{hinge:hg,m,reb,con}=C;
+ // other trace, rebatted
+ let ot=null;const o2=pp(pl.n,pl.h,v.charn==='f'?new V(0,0,1):new V(0,1,0),0);if(o2){const a=o2.p.clone(),b=o2.p.clone().addScaledVector(o2.d,1);ot={p:reb(a),d:reb(b).sub(reb(a)).normalize()}}
+ let src=null,rb=null,fgId=null;if(v.fg){const f=geo(String(v.fg));const P=f&&(f.kind==='polygon'?f.pts:f.kind==='section'?f.fig:f.kind==='point'?[f.p]:null),one=f&&f.kind==='point';
+  if(P&&(one||P.length>=3)){fgId=String(v.fg);if(v.modo==='c'){rb=P.map(p=>p.clone().addScaledVector(m,-m.dot(p)));src=rb.map(con)}else{src=P.map(p=>p.clone().addScaledVector(pl.n,pl.h-pl.n.dot(p)));rb=src.map(reb)}}}
+ return{...C,kind:'rebat',ot,src,rb,pts:src,n:pl.n.clone(),circle:false,modo:v.modo,fgId,one:src&&src.length===1,fgName:(byId(v.fg)||{}).name}}
+function planeDir(n,ang){let h=Math.abs(n.z)>.999?new V(1,0,0):new V().crossVectors(n,new V(0,0,1)).normalize();if(h.x<-EPS||(Math.abs(h.x)<EPS&&h.y<0))h.negate();
+ let up=new V().crossVectors(n,h).normalize();if(Math.abs(n.z)>.999?up.y<0:up.z<-EPS||(Math.abs(up.z)<EPS&&up.y<0))up.negate();const[c_,s_]=cs(ang);return h.multiplyScalar(c_).addScaledVector(up,s_)}
+let MEMO=new Map();
+const byId=id=>S.ents.find(x=>String(x.id)===String(id));
+function geo(id,stack=new Set()){if(MEMO.has(id))return MEMO.get(id);const e=byId(id);if(!e||stack.has(e.id))return null;
+ stack.add(e.id);let g=null;try{g=calc(e,stack)}catch(err){g=null}stack.delete(e.id);MEMO.set(id,g);return g}
+function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const g=geo(String(v[k]),st);return g&&g.kind===kind?g:null};
+ if(e.k==='shadow'){const L0=e.type==='vetor'?new V(+v.lx,+v.ly,+v.lz):new V(-1,-1,-1),L=L0.lengthSq()<1e-9?new V(-1,-1,-1):L0.clone();return{kind:'shadow',L0,L:L.normalize(),ob:v.ob?String(v.ob):'',rays:v.rays==='1',sep:v.sepr==='1'}}
+ let P0;if(v.at){const a=R('at','point');if(!a)return null;P0=a.p.clone();v.x=P0.x;v.y=P0.y;v.z=P0.z}else P0=new V(+v.x,+v.y,+v.z);
+ const t=e.type;
+ if(e.k==='point'){let p;
+  if(t==='coords')p=P0;
+  else if(t==='bissetor'){const s=v.bis==='24'?-1:1,val=+v.val;p=v.giv==='y'?new V(+v.x,val,s*val):new V(+v.x,s*val,val)}
+  else if(t==='naReta'){const l=R('lA','line');if(!l||Math.abs(l.d[v.cv])<1e-9)return null;p=l.p.clone().addScaledVector(l.d,(+v.val-l.p[v.cv])/l.d[v.cv])}
+  else if(t==='noPlano'){const pl=R('pl','plane');if(!pl)return null;if(Math.abs(pl.n[v.unk])<1e-9){const k=['y','x','z'].find(q=>q!==v.unk&&Math.abs(pl.n[q])>1e-6);if(!k)return null;v.unk=k;e.v.unk=k}p=P0.clone();p[v.unk]=0;p[v.unk]=(pl.h-pl.n.dot(p))/pl.n[v.unk]}
+  else if(t==='interRetaPlano'){const l=R('lA','line'),pl=R('pl','plane');if(!l||!pl)return null;p=lp(l,pl)}
+  else if(t==='interRetas'){const a=R('lA','line'),b=R('lB','line');if(!a||!b)return null;const w=a.p.clone().sub(b.p),dd=a.d.dot(b.d),den=1-dd*dd;if(den<1e-9)return null;
+   const s=(dd*b.d.dot(w)-a.d.dot(w))/den,u=(b.d.dot(w)-dd*a.d.dot(w))/den,q1=a.p.clone().addScaledVector(a.d,s),q2=b.p.clone().addScaledVector(b.d,u);if(q1.distanceTo(q2)>1e-3)return null;p=q1}
+  else if(t==='traco'){const l=R('lA','line');if(!l)return null;p=traces(l)[v.tr]}
+  else if(t==='medio'){const a=R('pA','point'),b=R('pB','point');if(!a||!b)return null;p=a.p.clone().add(b.p).multiplyScalar(.5)}
+  else if(t==='distancia'){const l=R('lA','line'),a=R('pA','point');if(!l||!a)return null;const q=l.p.clone().addScaledVector(l.d,a.p.clone().sub(l.p).dot(l.d));p=q.addScaledVector(l.d,+v.d)}
+  else if(t==='rebatido'||t==='contraRebatido'){const C=coreOf(v.rb),a=R('pA','point');if(!C||!a)return null;
+   if(t==='rebatido'){const P=C.onPl(a.p);return{kind:'point',p:C.reb(P),rbc:{C,P,Pr:C.reb(P),only:true}}}
+   const Pr=C.flat(a.p),P=C.con(Pr);return{kind:'point',p:P,rbc:{C,P,Pr}}}
+  return p?{kind:'point',p}:null}
+ if(e.k==='line'){
+  switch(t){
+  case'horizontal':{const[c,s]=cs(ANGV(v,'a'));return lnOf(P0,new V(c,s,0))}
+  case'frontal':{const[c,s]=cs(ANGV(v,'a'));return lnOf(P0,new V(c,0,s))}
+  case'topo':return lnOf(new V(+v.x,0,+v.z),Y_.clone());
+  case'vertical':return lnOf(new V(+v.x,+v.y,0),Z_.clone());
+  case'fh':return lnOf(new V(0,+v.y,+v.z),X_.clone());
+  case'perfil':return lnOf(P0,new V(0,v.y2-v.y,v.z2-v.z));
+  case'perfilAng':return lnOf(P0,rampDir(v));
+  case'obliqua':return lnOf(P0,new V(v.x2-v.x,v.y2-v.y,v.z2-v.z));
+  case'angulos':{const[c1,s1]=cs(ANGV(v,'a1')),[c2,s2]=cs(ANGV(v,'a2'));return lnOf(P0,new V(c1*c2,s1*c2,c1*s2))}
+  case'passante':return lnOf(new V(+v.x0,0,0),new V(v.x2-v.x0,+v.y2,+v.z2));
+  case'pontos':{const a=R('pA','point'),b=R('pB','point');if(!a||!b)return null;return lnOf(a.p.clone(),b.p.clone().sub(a.p))}
+  case'paralela':{const l=R('lA','line');return l?lnOf(P0,l.d.clone()):null}
+  case'perpPlano':{const pl=R('pl','plane');return pl?lnOf(P0,pl.n.clone()):null}
+  case'maiorDeclive':case'maiorInclinacao':{const pl=R('pl','plane');if(!pl)return null;const ax=t==='maiorDeclive'?Z_:Y_;
+   const d=ax.clone().addScaledVector(pl.n,-pl.n.dot(ax));return lnOf(P0.clone().addScaledVector(pl.n,pl.h-pl.n.dot(P0)),d)}
+  case'interPlanos':{const a=R('pl','plane'),b=R('pl2','plane');if(!a||!b)return null;const q=pp(a.n,a.h,b.n,b.h);return q?lnOf(q.p,q.d):null}}
+  return null}
+ if(e.k==='plane'){const O=new V(+v.x0,0,0);
+  switch(t){
+  case'horizontal':return plOf(Z_.clone(),new V(0,0,+v.z));
+  case'frontal':return plOf(Y_.clone(),new V(0,+v.y,0));
+  case'perfil':return plOf(X_.clone(),new V(+v.x,0,0));
+  case'topo':{const[c,s]=cs(ANGV(v,'af'));return plOf(new V().crossVectors(Y_,new V(c,0,s)),O)}
+  case'vertical':{const[c,s]=cs(ANGV(v,'ah'));return plOf(new V().crossVectors(Z_,new V(c,s,0)),O)}
+  case'rampa':return plOf(new V().crossVectors(X_,new V(0,-v.yh,+v.zf)),new V(0,+v.yh,0));
+  case'rampaPonto':{const w=v.trc==='h'?new V(0,v.val-P0.y,-P0.z):new V(0,-P0.y,v.val-P0.z);return plOf(new V().crossVectors(X_,w),P0)}
+  case'rampaPontos':{const a=R('pA','point'),b=R('pB','point');if(!a||!b)return null;return plOf(new V().crossVectors(X_,b.p.clone().sub(a.p)),a.p)}
+  case'rampaAngulo':return plOf(new V().crossVectors(X_,rampDir(v)),P0);
+  case'passante':{const[c,s]=cs(+v.a);return plOf(new V().crossVectors(X_,new V(0,c,s)),new V())}
+  case'passantePonto':return plOf(new V().crossVectors(X_,P0),new V());
+  case'obliquo':{const[c1,s1]=cs(ANGV(v,'ah')),[c2,s2]=cs(ANGV(v,'af'));return plOf(new V().crossVectors(new V(c1,s1,0),new V(c2,0,s2)),O)}
+  case'obliquoTraco':{const[c,s]=cs(ANGV(v,'a')),d=v.trc==='h'?new V(c,s,0):new V(c,0,s);return plOf(new V().crossVectors(d,P0.clone().sub(O)),O)}
+  case'perpBissetor':{const a=ANGV(v,'ah'),[c1,s1]=cs(a),[c2,s2]=cs(v.bis==='24'?180-a:a);return plOf(new V().crossVectors(new V(c1,s1,0),new V(c2,0,s2)),O)}
+  case'tresPontos':{const a=R('pA','point'),b=R('pB','point'),c=R('pC','point');if(!a||!b||!c)return null;return plOf(new V().crossVectors(b.p.clone().sub(a.p),c.p.clone().sub(a.p)),a.p)}
+  case'retaPonto':{const l=R('lA','line'),a=R('pA','point');if(!l||!a)return null;return plOf(new V().crossVectors(l.d,a.p.clone().sub(l.p)),l.p)}
+  case'duasRetas':{const l1=R('lA','line'),l2=R('lB','line');if(!l1||!l2)return null;let n=new V().crossVectors(l1.d,l2.d);if(n.lengthSq()<1e-10)n=new V().crossVectors(l1.d,l2.p.clone().sub(l1.p));return plOf(n,l1.p)}
+  case'maiorDeclive':{const l=R('lA','line');if(!l)return null;return plOf(new V().crossVectors(l.d,new V(-l.d.y,l.d.x,0)),l.p)}
+  case'maiorInclinacao':{const l=R('lA','line');if(!l)return null;return plOf(new V().crossVectors(l.d,new V(-l.d.z,0,l.d.x)),l.p)}
+  case'paralelo':{const pl=R('pl','plane');return pl?plOf(pl.n.clone(),P0):null}
+  case'perpReta':{const l=R('lA','line');return l?plOf(l.d.clone(),P0):null}
+  case'bissetor':return plOf(v.bis==='24'?new V(0,1,1):new V(0,1,-1),new V())}
+  return null}
+ if(e.k==='polygon'){let pts,n,circle=false;
+  if(t==='pontos'){pts=['p1','p2','p3','p4','p5','p6'].map(k=>R(k,'point')).filter(Boolean).map(g=>g.p.clone());if(pts.length<3)return null;n=newell(pts);if(!isFinite(n.x))return null;return{kind:'polygon',pts,n:orientN(n,0).n,circle}}
+  const first=R(t==='regular'||t==='vertice'||t==='circulo'?'ctr':'pA','point');if(!first)return null;let pl;
+  if(String(v.pl).startsWith('@')){const k=v.pl[1],q=first.p;pl=k==='h'?{n:Z_.clone(),h:q.z}:k==='f'?{n:Y_.clone(),h:q.y}:{n:X_.clone(),h:q.x}}else pl=R('pl','plane');
+  if(!pl)return null;n=pl.n.clone();const pr=q=>q.clone().addScaledVector(n,pl.h-n.dot(q)),[u,w]=basis(n);
+  const ring=(c,R0,f0,N,sg=1)=>{const o=[];for(let i=0;i<N;i++){const f=f0+sg*i*2*Math.PI/N;o.push(c.clone().addScaledVector(u,R0*Math.cos(f)).addScaledVector(w,R0*Math.sin(f)))}return o};
+  const angOf=d=>Math.atan2(w.dot(d),u.dot(d)),N=Math.max(3,Math.round(+v.n));
+  if(t==='regular'||t==='vertice'||t==='circulo'){const c=pr(first.p);
+   if(t==='regular')pts=ring(c,v.s/(2*Math.sin(Math.PI/N)),(v.a-90-180/N)*D2R,N);
+   else if(t==='vertice'){const q=R('vtx','point');if(!q)return null;const d=pr(q.p).sub(c);if(d.length()<1e-6)return null;pts=ring(c,d.length(),angOf(d),N)}
+   else{if(+v.r<=0)return null;pts=ring(c,+v.r,0,72);circle=true}}
+  else if(t==='verticeRaio'){const A=pr(first.p);if(!(+v.r>0))return null;const c=A.clone().addScaledVector(planeDir(n,ANGV(v,'a')),+v.r);pts=ring(c,+v.r,angOf(A.clone().sub(c)),N)}
+  else{const A=pr(first.p);let q;if(t==='verticeLado'){let h=Math.abs(n.z)>.999?new V(1,0,0):new V().crossVectors(n,new V(0,0,1)).normalize();if(h.x<-EPS||(Math.abs(h.x)<EPS&&h.y<0))h.negate();
+    let up=new V().crossVectors(n,h).normalize();if(Math.abs(n.z)>.999?up.y<0:up.z<-EPS||(Math.abs(up.z)<EPS&&up.y<0))up.negate();const[c_,s_]=cs(ANGV(v,'a'));
+    q={p:A.clone().addScaledVector(h,+v.s*c_).addScaledVector(up,+v.s*s_)};if(!(+v.s>0))return null}else q=R(t==='lado'||t==='retangulo'?'pB':'pC','point');if(!q)return null;const B2=pr(q.p),e_=B2.clone().sub(A),Ls=e_.length();if(Ls<1e-6)return null;
+   const perp=new V().crossVectors(n,e_).normalize().multiplyScalar(v.side==='2'?-1:1);
+   if(t==='lado'||t==='verticeLado'){const c=A.clone().add(B2).multiplyScalar(.5).addScaledVector(perp,Ls/(2*Math.tan(Math.PI/N))),dA=A.clone().sub(c),dB=B2.clone().sub(c);
+    const sg=n.dot(new V().crossVectors(dA,dB))>=0?1:-1;pts=ring(c,dA.length(),angOf(dA),N,sg)}
+   else if(t==='diagonal'){const c=A.clone().add(B2).multiplyScalar(.5),dA=A.clone().sub(c);pts=ring(c,dA.length(),angOf(dA),N%2?N+1:N)}
+   else if(t==='retangulo'){pts=[A,B2,B2.clone().addScaledVector(perp,+v.s),A.clone().addScaledVector(perp,+v.s)]}
+   else{const m=A.clone().add(B2).multiplyScalar(.5),q2=new V().crossVectors(n,e_).normalize().multiplyScalar(v.s/2);pts=[A,m.clone().add(q2),B2,m.clone().sub(q2)]}}
+  return{kind:'polygon',pts,n:orientN(n.clone(),0).n,circle}}
+ if(e.k==='rebat')return rebatCalc(v,R);
+ if(e.k==='solid'){const b=R('pg','polygon')||R('pg','rebat');if(!b)return null;const B_=b.pts,c=cen(B_),F=[{pts:B_}];
+  if(t.startsWith('piramide')){let ap;if(t==='piramide')ap=c.clone().addScaledVector(b.n,+v.h);else{const q=R('apex','point');if(!q)return null;ap=q.p.clone()}
+   for(let i=0;i<B_.length;i++)F.push({pts:[B_[i],B_[(i+1)%B_.length],ap],sm:b.circle})}
+  else{let off;if(t==='prisma')off=b.n.clone().multiplyScalar(+v.h);else if(t==='cubo')off=b.n.clone().multiplyScalar(B_[0].distanceTo(B_[1]));
+   else if(t==='prismaAresta'){const q=R('ap','point');if(!q)return null;off=q.p.clone().sub(B_[0])}
+   else{const q=R('top','point');if(!q)return null;off=q.p.clone().sub(c)}
+   const Tp=B_.map(p=>p.clone().add(off));F.push({pts:Tp});for(let i=0;i<B_.length;i++){const j=(i+1)%B_.length;F.push({pts:[B_[i],B_[j],Tp[j],Tp[i]],sm:b.circle})}}
+  return poly3(F)}
+ if(e.k==='section'){const so=R('so','solid');if(!so)return null;
+  if(t==='retaSolido'){const l=R('lA','line');if(!l)return null;let t0=-1e9,t1=1e9;
+   for(let i=0;i<so.F.length;i++){const n=so.N[i],h=n.dot(so.V[so.F[i][0]]),den=n.dot(l.d),num=h-n.dot(l.p);
+    if(Math.abs(den)<1e-12){if(num<0)return{kind:'section',pts:[]};continue}const tt=num/den;if(den<0)t0=Math.max(t0,tt);else t1=Math.min(t1,tt)}
+   return{kind:'section',pts:t1-t0>1e-9?[l.p.clone().addScaledVector(l.d,t0),l.p.clone().addScaledVector(l.d,t1)]:[]}}
+  const pl=R('pl','plane');if(!pl)return null;const k=+v.keep||0;
+  const cut=clipSolid(so,pl,k===2?-1:1);return{kind:'section',fig:cut.fig,solid:k?cut.solid:null,src:so}}
+ return null}
+function poly3(faces){const V_=[],key=new Map(),F=[],sm=[];
+ const id=p=>{const k=p.toArray().map(x=>Math.round(x*1e5)).join(',');if(!key.has(k)){key.set(k,V_.length);V_.push(p.clone())}return key.get(k)};
+ for(const f of faces){const ix=[];for(const p of f.pts){const i=id(p);if(ix[ix.length-1]!==i)ix.push(i)}if(ix.length>1&&ix[0]===ix[ix.length-1])ix.pop();if(ix.length<3)continue;F.push(ix);sm.push(!!f.sm)}
+ if(F.length<4)return null;const C=cen(V_),N=[];
+ F.forEach((f,i)=>{let n=newell(f.map(j=>V_[j]));if(n.dot(cen(f.map(j=>V_[j])).sub(C))<0){f.reverse();n.negate()}N.push(n)});
+ const E=new Map();F.forEach((f,fi)=>f.forEach((a,i)=>{const b=f[(i+1)%f.length],k=a<b?a+'-'+b:b+'-'+a;if(!E.has(k))E.set(k,{a,b,f:[]});E.get(k).f.push(fi)}));
+ return{kind:'solid',V:V_,F,N,sm,E:[...E.values()]}}
+function clipSolid(so,pl,s){const out=[],cut=[],d=p=>s*(pl.n.dot(p)-pl.h);
+ so.F.forEach((f,fi)=>{const P=f.map(i=>so.V[i]),Rr=[];
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],da=d(a),db=d(b);
+   if(da>=-1e-9)Rr.push(a);if(Math.abs(da)<=1e-9)cut.push(a);
+   if((da>1e-9&&db<-1e-9)||(da<-1e-9&&db>1e-9)){const q=a.clone().lerp(b,da/(da-db));Rr.push(q);cut.push(q)}}
+  if(Rr.length>=3)out.push({pts:Rr,sm:so.sm[fi]})});
+ const cap=orderPlanar(dedupe(cut),pl.n);if(cap.length>=3)out.push({pts:cap});
+ return{solid:cap.length>=3?poly3(out):null,fig:cap.length>=3?cap:null}}
+
+/* fold: PFP turns about the LT towards -Y; PPP turns about Z onto PFP, then with it */
+let FA=0;
+const P1=p=>new V(p.x,p.y,0);
+const P2=p=>new V(p.x,-p.z*Math.sin(FA),p.z*Math.cos(FA));
+const P3=p=>{const x=-p.y*Math.sin(FA),y=p.y*Math.cos(FA);return new V(x,y*Math.cos(FA)-p.z*Math.sin(FA),y*Math.sin(FA)+p.z*Math.cos(FA))};
+const PM={1:P1,2:P2,3:P3};
+
+function where(p){const t=tr(),e=1e-9,y=p.y,z=p.z;
+ if(Math.abs(y)<e&&Math.abs(z)<e)return t.lt0;if(Math.abs(z)<e)return y>0?t.phpA:t.phpP;if(Math.abs(y)<e)return z>0?t.pfpS:t.pfpI;
+ let s=t.d(y>0?(z>0?1:4):(z>0?2:3));if(Math.abs(y-z)<e)s+=' · β1/3';if(Math.abs(y+z)<e)s+=' · β2/4';return s}
+const co=p=>`(${fmt(p.x)}; ${fmt(p.y)}; ${fmt(p.z)})`;
+function traces(ln){const r={};
+ if(Math.abs(ln.d.z)>1e-9)r.H=ln.p.clone().addScaledVector(ln.d,-ln.p.z/ln.d.z);
+ if(Math.abs(ln.d.y)>1e-9)r.F=ln.p.clone().addScaledVector(ln.d,-ln.p.y/ln.d.y);return r}
+function summary(e){const t=tr();MEMO=new Map();const g=geo(String(e.id));if(!g)return t.bad3;
+ if(e.k==='point')return co(g.p)+' · '+where(g.p);
+ if(e.k==='shadow')return 'L'+co(g.L0)+(g.ob?' · '+(byId(g.ob)?.name||''):'');
+ if(e.k==='line'){const r=traces(g);return(r.H?'H'+co(r.H):t.noH)+' · '+(r.F?'F'+co(r.F):t.noF)}
+ if(e.k==='polygon')return g.circle?t.ty.polygon.circulo:g.pts.length+' '+t.sides;
+ if(e.k==='solid')return g.V.length+' '+t.vtx;
+ if(e.k==='rebat')return g.one?t.f.charn+' '+(g.charn==='f'?'f':'h')+(byId(e.v.pl)?.name||'')+' · '+g.fgName+'ᵣ'+co(g.rb[0]):t.f.charn+' '+(g.charn==='f'?'f':'h')+(byId(e.v.pl)?.name||'')+' · '+(g.rb?g.rb.length+' '+t.vtx:t.noFig);
+ if(e.k==='section'){if(g.pts)return g.pts.length?g.pts.map((p,i)=>'XY'[i]+co(p)).join(' · '):t.noHit;return g.fig?g.fig.length+' '+t.vtx:t.noCut}
+ const tr_=(n2)=>{const q=pp(g.n,g.h,n2,0);return q};
+ return t.ty.plane[e.type]}
+/* ---------- three ---------- */
+const gl=$('#gl'),ov=$('#ov'),ctx=ov.getContext('2d'),views=$('#views');
+const R=new THREE.WebGLRenderer({canvas:gl,antialias:true,stencil:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0xffffff,1);
+const scene=new THREE.Scene();
+const G={ep:new THREE.Group(),persp:new THREE.Group()};for(const k in G){scene.add(G[k]);G[k].userData.lab=[]}
+scene.add(new THREE.AmbientLight(0xffffff,.62));const sun=new THREE.DirectionalLight(0xffffff,.5);scene.add(sun);scene.add(sun.target);
+const SOLIDMAT=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const MC={},PMC={};
+const LMS=[];const lmat=(c,o,d,w=1)=>{const k=c+'|'+o+'|'+d+'|'+w;if(MC[k])return MC[k];const x=new THREE.LineMaterial({color:new THREE.Color(c).getHex(),linewidth:S.lw*w,dashed:!!d,dashSize:.22,gapSize:.16,dashScale:1});x.transparent=o<1;x.opacity=o;x.userData.w=w;if(d)x.defines.USE_DASH='';LMS.push(x);return MC[k]=x};
+const mat=(c,o,d,w)=>lmat(c,o,d,w);
+function setLW(){for(const x of LMS)x.linewidth=S.lw*(x.userData.w||1)}
+const pmat=(c,s,o=1)=>{const k=c+'|'+s+'|'+o;return PMC[k]||(PMC[k]=new THREE.PointsMaterial({color:c,size:s,sizeAttenuation:false,transparent:o<1,opacity:o}))};
+let B;// current builder {g,lab,ep}
+const SMC={};const smat=(c,o,bit)=>{const k=c+'|'+o+'|'+bit;if(SMC[k])return SMC[k];const x=new THREE.LineMaterial({color:new THREE.Color(c).getHex(),linewidth:S.lw});x.transparent=o<1;x.opacity=o;x.userData.w=1;x.stencilWrite=true;x.stencilWriteMask=0;x.stencilFunc=THREE.NotEqualStencilFunc;x.stencilRef=bit;x.stencilFuncMask=bit;LMS.push(x);return SMC[k]=x};
+const MASKM={};const maskm=bit=>{if(MASKM[bit])return MASKM[bit];const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false,side:THREE.DoubleSide});m.stencilWrite=true;m.stencilRef=bit;m.stencilWriteMask=bit;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;return MASKM[bit]=m};
+function mask(P,bit){const H=hull2(P.map(p=>[p.x,p.y]));if(H.length<3)return;const pos=[];for(let i=1;i<H.length-1;i++)pos.push(H[0][0],H[0][1],0,H[i][0],H[i][1],0,H[i+1][0],H[i+1][1],0);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const o=new THREE.Mesh(g,maskm(bit));o.renderOrder=-10;B.g.add(o)}
+function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1}={}){if(pts.length<2)return;o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,st):mat(c,o,dash,w));if(dash)l.computeLineDistances();l.layers.set(layer);B.g.add(l)}
+function dot(p,c,layer=0,s=6){const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
+const PCOL={1:'#1f5fd6',2:'#d4302a',3:'#13965a'};const pc=(k,c)=>S.show.pcol?PCOL[k]:c;
+function call12(p,c,op,ext=0){const o=new V(p.x,0,0),p2=P2(p),d=p2.clone().sub(o);if(ext&&d.lengthSq()>1e-9)p2.addScaledVector(d.normalize(),ext);if(S.show.pcol){seg([P1(p),o],pc(1,c),{o:op});seg([o,p2],pc(2,c),{o:op})}else seg([P1(p),o,p2],c,{o:op})}
+function call23(p,c,op){const ax=P2(new V(0,0,p.z));seg([P2(p),ax],pc(2,c),{o:op});seg([ax,P3(p)],pc(3,c),{o:op});
+ if(B.ep){const y0=new V(0,p.y,0),lt=new V(-p.y,0,0);seg([P1(p),y0],pc(1,c),{o:op});const A=arc3(new V(0,0,0),y0,lt,new V(0,0,1));if(A)seg(A,pc(1,c),{o:op});seg([lt,P3(p)],pc(3,c),{o:op})}}
+function callV(P,c){if(!S.show.calls||!S.show.proj)return;for(const p of P){call12(p,c,.3);if(S.show.ppp)call23(p,c,.3)}}
+function tick(cen,pt,c){const r=pt.distanceTo(cen);if(r<1e-6)return;const a=Math.atan2(pt.y-cen.y,pt.x-cen.x),A=[],da=Math.min(.6,.5/r)/5;if(Math.abs(pt.z-cen.z)>1e-6)return;for(let k=-5;k<=5;k++){const t=a+k*da;A.push(new V(cen.x+r*Math.cos(t),cen.y+r*Math.sin(t),pt.z))}seg(A,c,{o:.6})}
+function lab(p,t,c,layer=0){if(S.show.labels)B.lab.push({p:p.clone(),t,c,layer,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
+function fill(poly,c,o,layer=2){o*=B.dim||1;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}));m.userData.own=1;m.layers.set(layer);m.renderOrder=-1;B.g.add(m)}
+const loop=pts=>[...pts,pts[0]];
+function hatch(P3s,c,step=.32,st=0){if(P3s.length<3)return;const H=hull2(P3s.map(p=>[p.x,p.y]));if(H.length<3)return;
+ const s=H.map(q=>q[0]+q[1]),lo=Math.min(...s),hi=Math.max(...s);
+ for(let k=Math.ceil(lo/step)*step;k<hi;k+=step){const X=[];
+  for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],da=a[0]+a[1]-k,db=b[0]+b[1]-k;if(da*db<0||da===0){const t=da/(da-db||1);X.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
+  if(X.length>=2){X.sort((a,b)=>a[0]-b[0]);seg([new V(X[0][0],X[0][1],.001),new V(X[X.length-1][0],X[X.length-1][1],.001)],c,{o:.55,st})}}}
+
+const VW={ep:{},persp:{}};
+function makeOrtho(pos,up){const c=new THREE.OrthographicCamera(-1,1,1,-1,-200,200);c.up.copy(up);c.position.copy(pos);c.lookAt(0,0,0);return c}
+function camsReset(){
+ VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));
+ const p=new THREE.PerspectiveCamera(35,1,.1,500);p.up.set(0,0,1);p.position.set(28,42,24);p.lookAt(0,0,0);VW.persp.cam=p;
+ for(const k in VW){const v=VW[k];v.el=views.querySelector(`.vp[data-v="${k}"]`);
+  if(v.ctl)v.ctl.dispose();const c=new THREE.OrbitControls(v.cam,v.el);c.target.set(0,0,0);
+  if(k!=='persp'){c.enableRotate=false;c.screenSpacePanning=true;c.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};c.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN}}
+  else{c.enableDamping=true;c.dampingFactor=.12}c.update();v.ctl=c}
+ setLayers()}
+function setLayers(){VW.ep.cam.layers.set(0);
+ const p=VW.persp.cam.layers;p.set(0);p.enable(1);p.enable(2)}
+
+/* ---------- build ---------- */
+function lightDir(){for(const e of S.ents)if(e.k==='shadow'&&!e.hide){const g=geo(String(e.id));if(g)return g.L.clone()}return new V(-1,-1,-1).normalize()}
+let STEPS=[];const stKey=(e,p)=>e*100+p;
+function ph(p){if(B&&B.tag)B.tag.p=(B.tag.b||0)+p}
+function tagged(g){g.add=function(...o){for(const x of o)x.userData.st=B.tag?stKey(B.tag.e,B.tag.p):-1;return THREE.Object3D.prototype.add.apply(this,o)};return g}
+function stepOK(st){if(S.step==null||st==null||st<0)return true;return S.step>0&&st<=STEPS[S.step-1]}
+function applyStep(){for(const k in G)for(const o of G[k].children)o.visible=stepOK(o.userData.st)}
+function build(){MEMO=new Map();
+ const Ld=lightDir();sun.position.copy(Ld).multiplyScalar(-30);
+ for(const k in G){const g=G[k];g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own)o.material.dispose()});g.clear();
+  tagged(g);B={g,lab:g.userData.lab=[],ep:k==='ep',tag:null};FA=(k==='ep'?90:k==='persp'?S.fold:0)*D2R;buildOne(k)}
+ const ks=new Set();for(const k in G){for(const o of G[k].children)if(o.userData.st>=0)ks.add(o.userData.st);for(const l of G[k].userData.lab)if(l.st>=0)ks.add(l.st)}
+ STEPS=[...ks].sort((a,b)=>a-b);if(S.step!=null&&S.step>STEPS.length)S.step=null;applyStep()}
+function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
+ // reference
+ if(!ep&&sh.planes){
+  const php=[new V(L,L,0),new V(-L,L,0),new V(-L,-L,0),new V(L,-L,0)];seg(loop(php),REF);fill(php,0x000000,.03);
+  const pfp=[new V(L,0,L),new V(-L,0,L),new V(-L,0,-L),new V(L,0,-L)].map(P2);seg(loop(pfp),REF);fill(pfp,0x000000,.03);
+  lab(new V(L-.6,L-.6,0),'PHP','#888888');lab(P2(new V(L-.6,0,L-.6)),'PFP','#888888')}
+ seg([new V(-L,0,0),new V(L,0,0)],0x000000);lab(new V(L+.5,0,0),'x','#000000');
+ if(sh.ppp){if(ep){seg([new V(0,-L,0),new V(0,L,0)],0x000000);lab(new V(0,L+.4,0),'y ≡ z','#000000')}
+  else{const q=[new V(0,L,L),new V(0,-L,L),new V(0,-L,-L),new V(0,L,-L)].map(P3);seg(loop(q),REF,{dash:true});fill(q,0x000000,.02);lab(P3(new V(0,L-.6,L-.6)),'PPP','#888888')}}
+ if(sh.grid)for(let i=-L;i<=L;i++){if(!i)continue;seg([new V(i,-L,0),new V(i,L,0)],0xececec);seg([new V(-L,i,0),new V(L,i,0)],0xececec)}
+ if(!ep&&sh.bis){for(const s of[1,-1]){const q=[new V(L,-L,-L*s),new V(-L,-L,-L*s),new V(-L,L,L*s),new V(L,L,L*s)];seg(loop(q),REF,{dash:true});fill(q,0x000000,.025)}
+  lab(new V(-L,L*.85,L*.85),'β1/3','#888888');lab(new V(-L,-L*.85,L*.85),'β2/4','#888888')}
+ if(!ep&&sh.diedros){const h=L*.5;[[h,h],[-h,h],[-h,-h],[h,-h]].forEach(([y,z],i)=>lab(new V(-L,y,z),t.dD[i],'#999999'))}
+ // entities
+ const vis=S.ents.filter(e=>!e.hide),used=new Set(),IDX=new Map(S.ents.map((e,i)=>[String(e.id),i]));
+ for(const e of vis){if(e.k==='solid')used.add(String(e.v.pg));if(e.k==='rebat'&&e.v.modo==='c'&&e.v.fg)used.add(String(e.v.fg));if(e.k==='section'&&e.type==='seccao'&&+e.v.keep)used.add(String(e.v.so))}
+ const multiL=vis.filter(e=>e.k==='line').length>1,lines=[],planes=[],casters=[],shadows=[];
+ for(const k of KORDER)for(const e of vis){if(e.k!==k)continue;const g=geo(String(e.id));if(!g)continue;const c=PAL[e.c%PAL.length];B.dim=S.sel!=null&&S.sel!==e.id?.5:1;
+  let ei=IDX.get(String(e.id));if(k==='rebat'&&e.v.fg&&IDX.has(String(e.v.fg)))ei=Math.max(ei,IDX.get(String(e.v.fg)));B.tag={e:ei,p:0,own:IDX.get(String(e.id))};
+  if(k==='point'){if(g.rbc){rebCon(g.rbc.C,g.rbc.P,g.rbc.Pr,c);if(g.rbc.only){const q=(g.rbc.C.charn==='f'?P2:P1)(g.rbc.Pr),cr=pc(g.rbc.C.charn==='f'?2:1,c);ph(10);dot(q,cr,0,6);lab(q,e.name,cr);continue}}drawPoint(g.p,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:[g.p],c,name:e.name,point:true})}
+  else if(k==='line'){lines.push(g);drawLine(g,e.name,c,multiL)}
+  else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c)}
+  else if(k==='polygon'){if(used.has(String(e.id)))continue;drawPolygon(g,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
+  else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
+  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,'XY'[i],c))}
+  else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
+  else if(k==='shadow')shadows.push({g,ei,dim:B.dim})}
+ B.dim=1;
+ B.tag={e:999,p:0};
+ if(sh.inter){let pi=0,li=0;const PN='IJKMNQ',LN='ijkmnq';
+  for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
+  for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}
+ if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=S_.g.ob?casters.filter(x=>x.id===S_.g.ob):casters.filter(x=>x.sh);
+  if(!S_.g.ob&&!cs.length)cs=casters.filter(x=>!x.point);
+  cs.forEach((s,i)=>{B.dim=S_.dim;B.tag={e:S_.ei,p:i*3};if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(i*3+1);if(S_.g.rays)drawLightAids([s],L_,{rays:1});ph(i*3+2);if(ep&&!s.point&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
+ B.dim=1;
+ B.tag=null}
+
+function drawPoint(p,n,c){const sh=S.show;
+ if(sh.space&&!B.ep){dot(p,c,1);lab(p,n,c,1)}
+ if(!sh.proj)return;
+ const a=P1(p),b=P2(p),o=new V(p.x,0,0);dot(a,pc(1,c),0,5);dot(b,pc(2,c),0,5);lab(a,n+'₁',pc(1,c));lab(b,n+'₂',pc(2,c));
+ if(sh.calls){ph(1);call12(p,c,.45);if(sh.space&&!B.ep){seg([p,a],pc(1,c),{dash:true,layer:1,o:.8});seg([p,new V(p.x,0,p.z)],pc(2,c),{dash:true,layer:1,o:.8})}}
+ if(sh.ppp){const q=P3(p);dot(q,pc(3,c),0,5);lab(q,n+'₃',pc(3,c));
+  if(sh.calls){call23(p,c,.45);if(sh.space&&!B.ep)seg([p,new V(0,p.y,p.z)],c,{dash:true,layer:1,o:.8})}}}
+function projSeg(a,b,n,c){if(a.distanceTo(b)<1e-6){dot(a,c,0,5);lab(a,n,c)}else{seg([a,b],c);lab(a.clone().lerp(b,.9),n,c)}}
+function drawLine(ln,n,c,multi,derived){const sh=S.show,s=clipLine(ln.p,ln.d);if(!s)return;const[a,b]=s;
+ if(sh.space&&!B.ep){seg([a,b],c,{layer:1});lab(a.clone().lerp(b,.9),n,c,1)}
+ if(sh.proj){projSeg(P1(a),P1(b),n+'₁',pc(1,c));projSeg(P2(a),P2(b),n+'₂',pc(2,c));if(sh.ppp)projSeg(P3(a),P3(b),n+'₃',pc(3,c))}
+ if(sh.traces&&!derived){ph(1);const r=traces(ln),sfx=multi?n:'';
+  if(r.H&&inBox(r.H)){const h2=P2(new V(r.H.x,0,0));dot(r.H,c,0,7);dot(h2,c,0,5);lab(r.H,'H'+sfx+'₁',c);lab(h2,'H'+sfx+'₂',c);if(sh.calls)seg([r.H,new V(r.H.x,0,0),h2],c,{o:.45})}
+  if(r.F&&inBox(r.F)){const f2=P2(r.F),f1=new V(r.F.x,0,0);dot(f2,c,0,7);dot(f1,c,0,5);lab(f2,'F'+sfx+'₂',c);lab(f1,'F'+sfx+'₁',c);if(sh.calls)seg([f1,f2],c,{o:.45})}}}
+function drawPlane(pl,n,c){const sh=S.show;
+ if(sh.space&&!B.ep){const poly=clipPlane(pl.n,pl.h);if(poly){seg(loop(poly),c,{layer:1,o:.55});if(sh.fill)fill(poly,c,.08)}}
+ if(!sh.traces)return;
+ const tr_=(n2,map,name,k)=>{const q=pp(pl.n,pl.h,n2,0);if(!q)return;const s=clipLine(q.p,q.d);if(!s)return;const a=map(s[0]),b=map(s[1]),cc=pc(k,c);seg([a,b],cc);lab(a.clone().lerp(b,.93),name,cc)};
+ tr_(new V(0,0,1),P1,'h'+n,1);tr_(new V(0,1,0),P2,'f'+n,2);if(sh.ppp)tr_(new V(1,0,0),P3,'p'+n,3)}
+function drawPolygon(g,n,c){const sh=S.show,P=g.pts;
+ if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});if(sh.fill)fill(P,c,.12);lab(P[0],n,c,1)}
+ if(sh.proj){for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=P.map(PM[k]);seg(loop(M),pc(k,c));lab(M[0],n+'₁₂₃'[k-1],pc(k,c))}if(!g.circle){ph(1);callV(P,c)}}}
+function drawSolid(so,n,c){const sh=S.show;
+ if(sh.space&&!B.ep){const pos=[];so.F.forEach(f=>{for(let i=1;i<f.length-1;i++)pos.push(...so.V[f[0]].toArray(),...so.V[f[i]].toArray(),...so.V[f[i+1]].toArray())});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const m=new THREE.Mesh(g,SOLIDMAT);m.layers.set(1);B.g.add(m);
+  for(const e of so.E)if(!(so.sm[e.f[0]]&&so.sm[e.f[1]]))seg([so.V[e.a],so.V[e.b]],c,{layer:1});
+  const top=so.V.reduce((a,b)=>b.z>a.z?b:a);lab(top,n,c,1)}
+ if(!sh.proj)return;
+ for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],ax=k===1?'z':k===2?'y':'x',seen=f=>f!==undefined&&so.N[f][ax]>1e-6,vis=[],hid=[];
+  for(const e of so.E){const[f1,f2]=e.f,v1=seen(f1),v2=f2===undefined?v1:seen(f2);
+   if(so.sm[f1]&&so.sm[f2]&&v1===v2)continue;(v1||v2?vis:hid).push(e)}
+  ph(1);if(sh.hidden)for(const e of hid)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c),{dash:true,o:.8});ph(0);
+  for(const e of vis)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c))}
+ if(so.V.length<40){ph(2);callV(so.V,c)}}
+function drawRebat(g,n,c0){const c=pc(g.charn==='f'?2:1,c0),sh=S.show,M=g.charn==='f'?P2:P1,sub=g.charn==='f'?'₂':'₁',hn=(g.charn==='f'?'f':'h')+n,ee=B.tag.e;B.tag.e=B.tag.own;ph(0);
+ const s=clipLine(g.hinge.p,g.hinge.d);if(s){const a=M(s[0]),b=M(s[1]),hc=c;seg([a,b],hc,{o:.9});lab(a.clone().lerp(b,.06),'e'+sub+' ≡ '+hn+sub,hc)}
+ if(g.ot){const s2=clipLine(g.ot.p,g.ot.d);if(s2){const a=M(s2[0]),b=M(s2[1]);seg([a,b],c,{dash:true,o:.8});lab(a.clone().lerp(b,.9),(g.charn==='f'?'h':'f')+n+'ᵣ',c)}}
+ B.tag.e=ee;if(!g.rb)return;const R_=g.rb.map(M),pr0=g.modo==='c'?1:8;
+ if(g.one){ph(pr0);dot(R_[0],c,0,6);lab(R_[0],g.fgName+'ᵣ',c);if(g.modo==='c'){B.tag.b=10;ph(0);drawPoint(g.src[0],g.fgName,c0);B.tag.b=0}rebCon(g,g.src[0],g.rb[0],c0);return}
+ ph(pr0);seg(loop(R_),c);if(sh.fill&&!B.ep)fill(R_,c,.14);
+ R_.forEach((q,i)=>{dot(q,c,0,5);lab(q,String.fromCharCode(65+i)+'ᵣ',c)});
+ g.src.forEach((P,i)=>rebCon(g,P,g.rb[i],c0));ph(6)}
+function arc3(Qc,A,Bp,ref){const a=A.clone().sub(Qc),r=a.length();if(r<1e-6)return null;a.divideScalar(r);const cc=Bp.clone().sub(Qc).normalize();
+ let b=cc.clone().addScaledVector(a,-a.dot(cc));if(b.lengthSq()<1e-9)b=new V().crossVectors(ref,a);b.normalize();const ph=Math.acos(Math.max(-1,Math.min(1,a.dot(cc)))),o=[];
+ for(let k=0;k<=32;k++){const t=ph*k/32;o.push(Qc.clone().addScaledVector(a,r*Math.cos(t)).addScaledVector(b,r*Math.sin(t)))}return o}
+function rebCon(C,P,Pr,c0){const sh=S.show,F=C.charn==='f',M=F?P2:P1,mode=C.constr||'arco',cg=sh.pcol?'#777777':c0,c=pc(F?2:1,c0),co=pc(F?1:2,c0),ct=C.modo==='c';if(mode==='nada')return;
+ const Q=C.foot(P),pr=C.flat(P),h=Math.abs(C.m.dot(P)),Mq=M(Q),Mpr=M(pr),Mr=M(Pr),nrm=F?new V(0,Math.cos(FA),Math.sin(FA)):new V(0,0,1),
+  proj=F?Math.abs(C.pl.n.z)<1e-6:Math.abs(C.pl.n.y)<1e-6,perp=F?Math.abs(C.pl.n.y)<1e-6:Math.abs(C.pl.n.z)<1e-6,Mo=F?P1:P2;
+ const pp0=B.tag?B.tag.p-(B.tag.b||0):0;
+ ph(2);seg([Mpr,Mr],c,{o:.45});
+ if((mode==='arco'||mode==='ambos')&&proj){const no=F?new V(0,0,1):new V(0,Math.cos(FA),Math.sin(FA)),K=new V(Q.x,0,0),L=new V(Pr.x,0,0);
+  const arc=()=>{const A=arc3(Mo(K),Mo(P),Mo(L),no);if(A)seg(A,co,{o:.6})};
+  if(ct){ph(3);seg([Mr,Mo(L)],c,{o:.45});ph(4);arc();ph(5);call12(P,c0,.35)}
+  else{ph(3);arc();ph(4);seg([Mo(L),Mr],c,{o:.45})}}
+ else if(mode==='arco'||mode==='ambos'){const tm=()=>tick(Mq,Mr,c),to=()=>{if(perp&&B.ep)tick(Mo(new V(P.x,0,0)),Mo(P),co)};
+  if(ct){ph(3);tm();if(perp&&B.ep){ph(4);call12(P,c0,.35,1.2);ph(5);to()}}else{ph(4);to();ph(perp?5:3);tm()}}
+ if(mode==='tri'||mode==='ambos'){const P0=pr.clone().addScaledVector(C.hinge.d,h),M0=M(P0),A=arc3(Mq,M0,Mr,nrm),
+  arc=()=>{if(A)seg(A,c,{o:.5,dash:true})},tri=()=>{seg([Mpr,M0],c,{o:.6});seg([Mq,M0],c,{o:.6})};
+  
+  if(ct){ph(3);arc();ph(4);tri();if(B.ep){ph(5);tick(Mpr,M0,c);ph(6);call12(P,c0,.35,1.2);ph(7);tick(Mo(new V(P.x,0,0)),Mo(P),co)}}else{ph(4);if(B.ep)tick(Mo(new V(P.x,0,0)),Mo(P),co);ph(5);if(B.ep)tick(Mpr,M0,c);tri();ph(6);arc()}}
+ if(sh.space&&!B.ep&&(C.charn==='h'||FA<1e-6)){ph(3);const A=arc3(Q,P,Pr,C.hinge.d);if(A)seg(A,cg,{dash:true,layer:1,o:.7});
+  if(mode==='tri'||mode==='ambos'){seg([P,pr],cg,{dash:true,layer:1,o:.6});seg([pr,Q],cg,{dash:true,layer:1,o:.6});seg([Q,P],cg,{layer:1,o:.6})}}
+ ph(pp0)}
+function drawFigure(P,c){const sh=S.show;
+ if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});fill(P,c,.35,2)}
+ if(sh.proj){for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=P.map(PM[k]);ph(0);seg(loop(M),pc(k,c));ph(1);if(B.ep)hatch(M,pc(k,c),.22)}ph(2);callV(P,c)}}
+function shadowPt(p,L_){const tz=L_.z<-1e-9&&p.z>-1e-9?Math.max(0,-p.z/L_.z):Infinity,ty=L_.y<-1e-9&&p.y>-1e-9?Math.max(0,-p.y/L_.y):Infinity,t=Math.min(tz,ty);return isFinite(t)?p.clone().addScaledVector(L_,t):null}
+function drawLightAids(casters,L_,fl){const sh=S.show;
+ if(fl.rays)for(const s of casters){const P=dedupe(s.pts.map(p=>p.clone()));if(P.length>40)continue;for(const p of P){const q=shadowPt(p,L_);if(!q)continue;
+  if(sh.space&&!B.ep)seg([p,q],s.c,{dash:true,layer:1,o:.55});if(sh.proj){seg([P1(p),P1(q)],pc(1,s.c),{dash:true,o:.45});seg([P2(p),P2(q)],pc(2,s.c),{dash:true,o:.45})}}}
+ if(!fl.sep)return;const Ln=L_.clone().negate();
+ for(const s of casters){if(!s.so)continue;const so=s.so,lit=f=>f!==undefined&&so.N[f].dot(Ln)>1e-6,E=[];
+  for(const e of so.E){const[f1,f2]=e.f;if(f2===undefined||lit(f1)!==lit(f2))E.push(e)}
+  for(const e of E){const a=so.V[e.a],b=so.V[e.b];
+   if(sh.space&&!B.ep){seg([a,b],s.c,{layer:1,w:2.6});const qa=shadowPt(a,L_),qb=shadowPt(b,L_);if(qa&&qb){const quad=[a,b,qb,qa];seg(loop(quad),s.c,{layer:1,o:.35,dash:true});fill(quad,s.c,.07,2)}}
+   if(sh.proj){seg([P1(a),P1(b)],pc(1,s.c),{w:2.6,o:.9});seg([P2(a),P2(b)],pc(2,s.c),{w:2.6,o:.9})}}}}
+function drawShadow(s,L_){const sh=S.show;if(L_.z>-1e-6&&L_.y>-1e-6)return;
+ if(s.point){const p=s.pts[0],tz=L_.z<-1e-9&&p.z>-1e-9?Math.max(0,-p.z/L_.z):Infinity,ty=L_.y<-1e-9&&p.y>-1e-9?Math.max(0,-p.y/L_.y):Infinity;if(!isFinite(Math.min(tz,ty)))return;
+  const t=Math.min(tz,ty),q=p.clone().addScaledVector(L_,t),onH=tz<=ty;
+  const q1=onH?q:new V(q.x,q.y,0),q2=onH?new V(q.x,0,0):q;
+  if(sh.space&&!B.ep)seg([p,q],s.c,{dash:true,layer:1,o:.7});
+  if(sh.proj){const a=P1(q1),b=P2(q2);dot(a,s.c,0,5);dot(b,s.c,0,5);lab(a,s.name+'s₁',s.c);lab(b,s.name+'s₂',s.c);seg([P1(p),a],s.c,{o:.4});seg([P2(p),b],s.c,{o:.4})}
+  return}
+ const out=[];
+ if(L_.z<-1e-9){let H=hull2(s.pts.map(p=>{const t=-p.z/L_.z;return[p.x+t*L_.x,p.y+t*L_.y]}));H=clipHalf(H,q=>q[1]);if(H.length>=3)out.push(H.map(q=>new V(q[0],q[1],0)))}
+ if(L_.y<-1e-9){let H=hull2(s.pts.map(p=>{const t=-p.y/L_.y;return[p.x+t*L_.x,p.z+t*L_.z]}));H=clipHalf(H,q=>q[1]);if(H.length>=3)out.push(H.map(q=>new V(q[0],0,q[1])))}
+ for(const poly of out){const onF=Math.abs(poly[0].y)<1e-9&&poly.some(q=>Math.abs(q.z)>1e-9),M=poly.map(onF?P2:P1);
+  const st=B.ep?(onF?2:1):0;seg(loop(M),s.c,{o:.9,st});if(B.ep)hatch(M,s.c,.18,st);else fill(M,0x000000,.18,2)}}
+
+/* ---------- render ---------- */
+let W=0,H=0;
+function frame(){requestAnimationFrame(frame);
+ const r=views.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);
+ if(r.width!==W||r.height!==H){W=r.width;H=r.height;R.setSize(W,H,false);ov.width=W*dpr;ov.height=H*dpr}
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);R.setScissorTest(true);R.setScissor(0,0,W,H);R.clear();
+ ctx.font=`300 ${S.fs}px "JetBrains Mono", monospace`;ctx.textBaseline='bottom';
+ for(const k in VW){const v=VW[k];if(v.el.offsetParent===null)continue;
+  const e=v.el.getBoundingClientRect(),x=e.left-r.left,y=e.top-r.top,w=e.width,h=e.height;if(w<2||h<2)continue;
+  const asp=w/h,cam=v.cam;
+  if(cam.isOrthographicCamera){const H0=k==='ep'?12.5:12;cam.left=-H0*asp;cam.right=H0*asp;cam.top=H0;cam.bottom=-H0}else cam.aspect=asp;
+  cam.updateProjectionMatrix();if(v.ctl.enableDamping)v.ctl.update();
+  for(const g in G)G[g].visible=g===k;
+  for(const q of LMS)q.resolution.set(w,h);R.setViewport(x,H-y-h,w,h);R.setScissor(x,H-y-h,w,h);R.render(scene,cam);
+  drawLabels(k,cam,x,y,w,h)}}
+function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
+ for(const l of G[k].userData.lab){if(l.layer===1&&!sp)continue;if(!stepOK(l.st))continue;const q=l.p.clone().project(cam);
+  if(q.z>1||q.x<-1.05||q.x>1.05||q.y<-1.05||q.y>1.05)continue;items.push({x:x+(q.x+1)/2*w,y:y+(1-q.y)/2*h,z:q.z,t:l.t,c:l.c,a:l.a||1})}
+ items.sort((a,b)=>a.z-b.z);const grp=[];
+ for(const it of items){const g=grp.find(g=>Math.hypot(g.x-it.x,g.y-it.y)<3);if(g){if(!g.t.includes(it.t))g.t.push(it.t)}else grp.push({...it,t:[it.t]})}
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+ for(const g of grp){const s=g.t.join(' ≡ ');ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,g.x+5.6,g.y-2.6);ctx.fillStyle=g.c;ctx.fillText(s,g.x+5,g.y-3)}ctx.globalAlpha=1;ctx.restore()}
+
+/* ---------- panel ---------- */
+const POOL={point:'ABCDEGKLMNPQRSTUVWXYZ',line:'rstuvwmnabcde',plane:'αβγδπρσθωλμν'};
+const PREF={polygon:'pg',solid:'S',section:'C',rebat:'Rb',shadow:'Sb'};
+function newName(k){const used=new Set(S.ents.map(e=>e.name));if(POOL[k])return[...POOL[k]].find(c=>!used.has(c))||k[0]+S.nid;let i=1;while(used.has(PREF[k]+i))i++;return PREF[k]+i}
+const refOk=(x,k)=>{const K=REFK[k];if(K==='caster')return['point','polygon','solid','section','rebat'].includes(x.k);if(K==='figure')return x.k==='point'||x.k==='polygon'||x.k==='section'&&x.type==='seccao';if(K==='polygon')return x.k==='polygon'||x.k==='rebat'&&x.v.modo==='c';return x.k===K};
+function fillRefs(e){const F=TYPES[e.k][e.type];let taken=new Set();
+ for(const k of F){if(!REFK[k])continue;if(e.v[k]!=null&&e.v[k]!==''&&(String(e.v[k])[0]==='@'||byId(e.v[k]))){taken.add(String(e.v[k]));continue}
+  if(k==='pl'&&e.k==='polygon'){e.v.pl='@h';continue}if(OPTIONAL.has(k)){e.v[k]='';continue}
+  const c=S.ents.filter(x=>refOk(x,k)&&x.id!==e.id&&!taken.has(String(x.id))).pop();e.v[k]=c?String(c.id):'';if(c)taken.add(String(c.id))}}
+function addEnt(k,v={},name){const cnt=S.ents.filter(e=>e.k===k).length;
+ const e={id:S.nid++,k,name:name||newName(k),type:DEFTYPE[k],v:{...DEF,...(k==='plane'?{af:40}:{}),...(k==='point'?{x:4-3*(cnt%4),y:2+cnt%3,z:3+cnt%4}:{}),...v},c:S.ents.length%PAL.length};
+ fillRefs(e);S.ents.push(e);S.step=null;S.sel=e.id;commit(true)}
+const tog=keys=>keys.map(k=>`<button data-show="${k}" class="${S.show[k]?'on':''}">${k==='pcol'?`<span class="pcs"><i style="background:${PCOL[1]}"></i><i style="background:${PCOL[2]}"></i>${S.show.ppp?`<i style="background:${PCOL[3]}"></i>`:''}</span>`:''}${tr().show[k]}</button>`).join('');
+const F_VAL={naReta:'cv',bissetor:'giv'};
+const opts=(k,o,cur)=>`<select data-r="${k}">${o.map(([v,n])=>`<option value="${esc(v)}"${String(cur??'')===String(v)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
+function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]):null,lb=vk?t.f[vk]:(t.f[k]||T.pt.f[k]||k);
+ if(REFK[k]){const o=[['','—']];if(k==='pl'&&e.k==='polygon')o.push(['@h',t.atH],['@f',t.atF],['@p',t.atP]);
+  S.ents.filter(x=>refOk(x,k)&&x.id!==e.id).forEach(x=>o.push([String(x.id),x.name]));
+  return`<label>${lb}${opts(k,o,e.v[k])}</label>`}
+ if(SELK.has(k)){const O=t.sel[k];return`<label${k==='keep'?' style="grid-column:span 3"':''}>${lb}${opts(k,Object.entries(O),e.v[k]??DEF[k])}</label>`}
+ const inp=`<input type="number" step="${ANG.has(k)||ANG90.has(k)?5:k==='n'?1:.5}" data-k="${k}" value="${fmt(e.v[k]??DEF[k])}" aria-label="${esc(lb)}">`;
+ if(ANG.has(k))return`<label class="ang">${lb}<div>${inp}${opts(k+'o',Object.entries(t.sel.o),e.v[k+'o']??DEF[k+'o']??'e')}</div></label>`;
+ return`<label>${lb}${inp}</label>`}
+let cmdOpen=false,colOpen=null,greekOpen=false,caret=null;const GREEK=[...'αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΠΣΦΨΩᵣ₁₂₃′″'];
+function card(e){const t=tr(),sel=S.sel===e.id,kind=e.k==='point'?t.K.point:Object.keys(TYPES[e.k]).length>1?t.K[e.k]+' '+t.ty[e.k][e.type]:t.ty[e.k][e.type];let body='';
+ if(sel){const TY=TYPES[e.k],F=TY[e.type];
+  body=`<div class="eb"><div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><label>${t.name}<span class="nmr"><input data-f="name" value="${esc(e.name)}" maxlength="8"><button class="ic gk${greekOpen?' on':''}" data-greek title="${t.greek}" aria-label="${t.greek}" aria-expanded="${greekOpen}">αβ</button></span></label>
+  ${Object.keys(TY).length>1?`<label>${t.type}<select data-f="type">${Object.keys(TY).map(k=>`<option value="${k}"${k===e.type?' selected':''}>${t.ty[e.k][k]}</option>`).join('')}</select></label>`:'<span></span>'}</div>
+  ${greekOpen?`<div class="pal gkp">${GREEK.map(l=>`<button data-gl="${l}" aria-label="${l}">${l}</button>`).join('')}</div>`:''}
+  <div class="grid">${F.filter(k=>!(k.length===1&&'xyz'.includes(k)&&(e.v.at||e.type==='noPlano'&&e.v.unk===k))).map(k=>field(e,k)).join('')}</div>
+  ${(t.hint[e.k][e.type]||T.pt.hint[e.k][e.type])?`<div class="sub">${t.hint[e.k][e.type]||T.pt.hint[e.k][e.type]}</div>`:''}
+  ${S.ents.some(x=>x.k==='shadow')&&!['line','plane','shadow'].includes(e.k)?`<div class="row"><button data-cast class="${e.sh?'on':''}">${t.castSh}</button></div>`:''}</div>`}
+ return`<div class="ent${sel?' sel':''}${e.hide?' off':''}" data-id="${e.id}"><div class="eh" data-pick><button class="hd" data-hd title="${t.reorder}" aria-label="${t.reorder} ${esc(e.name)}">⋮⋮</button><button class="sw" data-sw style="background:${PAL[e.c%PAL.length]}" title="${t.color}" aria-label="${t.color} ${esc(e.name)}" aria-expanded="${colOpen===e.id}"></button>${icon(e.k)}<span class="nm">${esc(e.name)}</span><span class="sub">${esc(kind)}</span><span class="sm">${esc(summary(e))}</span><button class="ic${e.hide?'':' on0'}" data-hide title="${t.visible}" aria-label="${t.visible} ${esc(e.name)}" aria-pressed="${!e.hide}">${e.hide?EYEX:EYE}</button><button class="ic" data-del title="${t.del}" aria-label="${t.del} ${esc(e.name)}">${TRASH}</button></div>${colOpen===e.id?`<div class="pal">${PAL.map((c,i)=>`<button data-col="${i}" style="background:${c}" class="${e.c%PAL.length===i?'on':''}" aria-label="${t.color} ${i+1}"></button>`).join('')}</div>`:''}${body}</div>`}
+const stepTxt=k=>{const t=tr(),n=STEPS.length,st=k>0?STEPS[k-1]:null,e=st!=null?S.ents[Math.floor(st/100)]:null;return`${t.stepOf} ${k}/${n}${e?' · '+e.name+' · '+(st%100+1):''}`};
+function timeline(){const t=tr(),n=STEPS.length,k=S.step==null?n:S.step;
+ return`<input type="range" id="step" min="0" max="${n}" step="1" value="${k}" aria-label="${t.build_}"><div class="row"><button data-play class="${playing?'on':''}">${playing?t.pause:t.play}</button><button data-stepback aria-label="${t.prev}">◀</button><button data-stepfwd aria-label="${t.next}">▶</button><button data-stepall class="${S.step==null?'on':''}">${t.allSteps}</button><span class="sub" id="stepv">${esc(stepTxt(k))}</span></div><p class="sub">${t.buildHint}</p>`}
+function setStep(k){const n=STEPS.length;S.step=k>=n?null:Math.max(0,k);applyStep();const kk=S.step==null?n:S.step;
+ const r=$('#step');if(r){r.max=n;r.value=kk}const sv=$('#stepv');if(sv)sv.textContent=stepTxt(kk);
+ const a=P.querySelector('[data-stepall]');if(a)a.classList.toggle('on',S.step==null)}
+let playing=false,playT=0;
+function play(on){playing=on;clearTimeout(playT);if(on){if(S.step==null)setStep(0);const tick=()=>{if(!playing)return;const n=STEPS.length,k=(S.step==null?n:S.step)+1;setStep(k);if(k>=n){playing=false;panel();return}playT=setTimeout(tick,matchMedia('(prefers-reduced-motion: reduce)').matches?300:650)};playT=setTimeout(tick,400)}panel()}
+function panel(){const t=tr();document.documentElement.lang=S.lang;const pn0=$('#panel'),sc=pn0.scrollTop,fa=document.activeElement,fk=fa&&pn0.contains(fa)?[...fa.attributes].filter(x=>x.name.startsWith('data-')).map(x=>'['+x.name+'="'+CSS.escape(x.value)+'"]').join(''):'';
+ $('#panel').innerHTML=`<h1>MongeSuite web <span class="sub">v${VERSION}</span></h1><p class="sub">${t.sketch}</p><div class="row ur"><button data-undo ${HIST.length?'':'disabled'} title="Ctrl+Z">↶ ${t.undo}</button><button data-redo ${REDO.length?'':'disabled'} title="Ctrl+Shift+Z">↷ ${t.redo}</button></div>
+ <details id="cmdd"${cmdOpen?" open":""}><summary><h2 style="display:inline">${t.cmd}</h2></summary><input id="cmd" placeholder="P(3; 2; 4)" autocomplete="off"><p class="sub" id="msg">${t.cmdHint}</p></details>
+ <h2>${t.add}</h2><div class="row">${KORDER.map(k=>`<button data-add="${k}" class="addb">${icon(k)}${t.K[k]}</button>`).join('')}</div>
+ <h2>${t.entities}</h2><div id="ents">${S.ents.map(card).join('')||`<p class="sub">${t.none}</p>`}</div>
+ <h2>${t.build_}</h2>${timeline()}
+ <h2>${t.geo}</h2><div class="row">${tog(SHOWG.geo)}</div>
+ <h2>${t.ref}</h2><div class="row">${tog(SHOWG.ref)}</div>
+ <h2>${t.fold}</h2><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}">
+ <div class="row"><button data-fold="0" class="${S.fold===0?'on':''}">${t.space3d}</button><button data-fold="90" class="${S.fold===90?'on':''}">${t.epura}</button><span class="sub" id="foldv">${Math.round(S.fold)}°</span></div><p class="sub">${t.foldHint}</p>
+ <h2>${t.views}</h2><div class="row">${Object.keys(t.lay).map(k=>`<button data-lay="${k}" class="${S.lay===k?'on':''}">${t.lay[k]}</button>`).join('')}</div><div class="row" style="margin-top:4px">${tog(['ppp'])}<button data-reset>${t.reset}</button></div>
+ <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:6px"><label>${t.lw} <span id="lwv">${fmt(S.lw)}</span><input type="range" id="lw" min=".5" max="5" step=".25" value="${S.lw}"></label><label>${t.fs} <span id="fsv">${S.fs}</span><input type="range" id="fs" min="8" max="32" step="1" value="${S.fs}"></label></div>
+ <p class="sub">${t.tips}</p>
+ <h2>${t.file}</h2><div class="row"><select id="preset" aria-label="${t.file}" style="flex:1;min-width:0">${Object.keys(PRESETS).map(k=>`<option value="${k}"${S.preset===k?' selected':''}>${t.presets[k]}</option>`).join('')}</select><button data-preset>${t.load}</button><button data-clear>${t.clear}</button></div>
+ <h3>${t.dna}</h3><textarea id="dna" rows="3" spellcheck="false" aria-label="${t.dna}" placeholder="MS1.…"></textarea><div class="row" style="margin-top:4px"><button data-dna>${t.copy}</button><button data-undna>${t.open_}</button></div><p class="sub" id="dnamsg">${t.dnaHint}</p>
+ <h2>${t.lang}</h2><div class="row"><button data-lang="pt" class="${S.lang==='pt'?'on':''}">PT</button><button data-lang="en" class="${S.lang==='en'?'on':''}">EN</button></div>
+ <p class="sub">${t.conv}</p>
+ <div class="foot"><h2></h2><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></div>`;
+ for(const k in VW)VW[k].el.querySelector('.t').innerHTML=`${t['v_'+k]} <span>${t['vt_'+k]}</span>`;
+ layout();const pn=$('#panel');pn.scrollTop=sc;if(fk){const el=pn.querySelector(fk);if(el)el.focus({preventScroll:true})}}
+function layout(){const mx=S.lay==='ep'||S.lay==='persp';views.classList.toggle('max',mx);views.classList.toggle('tb',S.lay==='v');for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
+function commit(full){save(full);build();if(full)panel()}
+const ent=el=>byId(el.closest('.ent')?.dataset.id);
+const P=$('#panel');
+P.addEventListener('mousedown',ev=>{if(ev.target.closest('[data-greek],[data-gl]'))ev.preventDefault()});
+P.addEventListener('toggle',ev=>{if(ev.target.id==='cmdd')cmdOpen=ev.target.open},true);
+P.addEventListener('focusout',ev=>{const el=ev.target;if(el.dataset&&el.dataset.f==='name'){const e=ent(el);if(e)caret={id:e.id,s:el.selectionStart,e:el.selectionEnd}}});
+P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');if(!b)return;const d=b.dataset;
+ if('sw'in d){ev.stopPropagation();const e=ent(b);colOpen=colOpen===e.id?null:e.id;return panel()}
+ if(d.col!==undefined){const e=ent(b);e.c=+d.col;colOpen=null;return commit(true)}
+ if('hd'in d){ev.stopPropagation();return}
+ if('undo'in d){if(undo())commit(true);return}
+ if('redo'in d){if(redo())commit(true);return}
+ if('play'in d)return play(!playing);
+ if('greek'in d){greekOpen=!greekOpen;return panel()}
+ if(d.gl){const e=ent(b),inp=P.querySelector('.ent.sel [data-f="name"]');let nm=inp&&inp.value===''?'':e.name,s=nm.length,en=nm.length;if(inp&&document.activeElement===inp){s=inp.selectionStart;en=inp.selectionEnd}else if(caret&&caret.id===e.id){s=caret.s;en=caret.e}
+  nm=(nm.slice(0,s)+d.gl+nm.slice(en)).slice(0,8);e.name=nm;caret={id:e.id,s:s+1,e:s+1};commit(true);const i2=P.querySelector('.ent.sel [data-f="name"]');if(i2){i2.focus({preventScroll:true});i2.setSelectionRange(s+1,s+1)}return}
+ if('stepall'in d){playing=false;clearTimeout(playT);setStep(STEPS.length);return panel()}
+ if('stepback'in d){playing=false;clearTimeout(playT);return setStep((S.step==null?STEPS.length:S.step)-1)}
+ if('stepfwd'in d){playing=false;clearTimeout(playT);return setStep((S.step==null?STEPS.length:S.step)+1)}
+ if('pick'in d){const e=ent(b);S.sel=S.sel===e.id?null:e.id;return commit(true)}
+ if(d.add)return addEnt(d.add);
+ if(d.show){S.show[d.show]=!S.show[d.show];setLayers();return commit(true)}
+ if(d.fold!==undefined)return animFold(+d.fold);
+ if(d.lay!==undefined){S.lay=d.lay;save();return panel()}
+ if('reset'in d)return camsReset();
+ if('preset'in d){const f=fresh($('#preset').value);S.ents=f.ents;S.nid=f.nid;S.sel=f.sel;S.preset=f.preset;S.step=null;return commit(true)}
+ if('dna'in d)return toDNA();if('undna'in d)return fromDNA($('#dna').value);
+ if('clear'in d){S.step=null;S.ents=[];S.sel=null;return commit(true)}
+ if(d.lang){S.lang=d.lang;return commit(true)}
+ if('cast'in d){const e=ent(b);e.sh=!e.sh;return commit(true)}
+ if('hide'in d){const e=ent(b);e.hide=!e.hide;return commit(true)}
+ if('del'in d){const e=ent(b);S.ents=S.ents.filter(x=>x!==e);S.step=null;S.sel=null;return commit(true)}});
+const refreshSums=()=>P.querySelectorAll('.ent').forEach(el=>{const e=byId(el.dataset.id);if(e)el.querySelector('.sm').textContent=summary(e)});
+P.addEventListener('input',ev=>{const el=ev.target;
+ if(el.id==='lw'){S.lw=+el.value;$('#lwv').textContent=fmt(S.lw);setLW();return save()}
+ if(el.id==='fs'){S.fs=+el.value;$('#fsv').textContent=S.fs;return save()}
+ if(el.id==='step'){playing=false;clearTimeout(playT);return setStep(+el.value)}
+ if(el.id==='fold'){S.fold=+el.value;$('#foldv').textContent=S.fold+'°';P.querySelectorAll('[data-fold]').forEach(b=>b.classList.toggle('on',+b.dataset.fold===S.fold));return commit()}
+ const e=el.closest('.ent')&&ent(el);if(!e)return;
+ if(el.dataset.k){const n=parseFloat(el.value);if(!isFinite(n))return;e.v[el.dataset.k]=n}
+ else if(el.dataset.f==='name'){e.name=el.value;el.closest('.ent').querySelector('.nm').textContent=e.name}
+ else return;
+ commit();refreshSums()});
+P.addEventListener('change',ev=>{const el=ev.target,e=el.closest('.ent')&&ent(el);if(!e)return;
+ if(el.dataset.f==='type'){e.type=el.value;fillRefs(e);commit(true)}
+ else if(el.dataset.r){e.v[el.dataset.r]=el.value;if(['at','unk','cv','giv','modo','pl','ob'].includes(el.dataset.r))commit(true);else{commit();refreshSums()}}
+ else if(el.dataset.f==='name'){if(!e.name){e.name='?';el.value='?'}commit();P.querySelectorAll(`option[value="${e.id}"]`).forEach(o=>o.textContent=e.name);refreshSums()}});
+function moveEnt(id,to){const i=S.ents.findIndex(e=>String(e.id)===String(id));if(i<0)return;const[e]=S.ents.splice(i,1);S.ents.splice(Math.max(0,Math.min(S.ents.length,to)),0,e);S.step=null;commit(true)}
+let dragId=null;
+P.addEventListener('mousedown',ev=>{const h=ev.target.closest('[data-hd]');if(h)h.closest('.ent').draggable=true});
+P.addEventListener('dragstart',ev=>{const el=ev.target.closest&&ev.target.closest('.ent');if(!el)return;dragId=el.dataset.id;el.classList.add('dragging');ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',dragId)});
+P.addEventListener('dragover',ev=>{const el=ev.target.closest('.ent');if(!el||dragId==null)return;ev.preventDefault();P.querySelectorAll('.dropA,.dropB').forEach(x=>x.classList.remove('dropA','dropB'));const r=el.getBoundingClientRect();el.classList.add(ev.clientY<r.top+r.height/2?'dropB':'dropA')});
+P.addEventListener('drop',ev=>{const el=ev.target.closest('.ent');if(!el||dragId==null)return;ev.preventDefault();const r=el.getBoundingClientRect(),after=ev.clientY>=r.top+r.height/2;
+ const ids=S.ents.map(e=>String(e.id)).filter(x=>x!==dragId);let j=ids.indexOf(el.dataset.id);if(j<0)j=ids.length;const id=dragId;dragId=null;moveEnt(id,j+(after?1:0))});
+P.addEventListener('dragend',()=>{dragId=null;P.querySelectorAll('.ent').forEach(x=>{x.draggable=false;x.classList.remove('dragging','dropA','dropB')})});
+addEventListener('keydown',ev=>{const tg=ev.target,typing=tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT');
+ if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'&&!typing){ev.preventDefault();if(ev.shiftKey?redo():undo())commit(true);return}
+ if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='y'&&!typing){ev.preventDefault();if(redo())commit(true);return}
+ const h=tg&&tg.closest&&tg.closest('[data-hd]');if(h&&(ev.key==='ArrowUp'||ev.key==='ArrowDown')){ev.preventDefault();const id=h.closest('.ent').dataset.id,i=S.ents.findIndex(e=>String(e.id)===id);moveEnt(id,i+(ev.key==='ArrowUp'?-1:1));P.querySelector(`.ent[data-id="${id}"] [data-hd]`)?.focus()}});
+P.addEventListener('keydown',ev=>{if(ev.target.id!=='cmd'||ev.key!=='Enter')return;
+ const m=ev.target.value.trim().replace(/,/g,'.').match(/^([^\s(;]{1,8})\s*\(\s*(-?[\d.]+)\s*;\s*(-?[\d.]+)\s*;\s*(-?[\d.]+)\s*\)$/);
+ if(!m){$('#msg').textContent=tr().bad;return}
+ addEnt('point',{x:+m[2],y:+m[3],z:+m[4]},m[1]);setTimeout(()=>$('#cmd')?.focus(),0)});
+
+/* ---------- exercise code ---------- */
+const b64u={enc:u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const b=atob(s+'==='.slice((s.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))}};
+const pipe=async(u,T)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(T)).arrayBuffer());
+function packEnts(){return{v:1,l:S.light,e:S.ents.map(e=>{const d={};for(const k in e.v){const x=e.v[k];if(x===''||x==null||x===DEF[k])continue;d[k]=x}
+ const r=[e.id,KORDER.indexOf(e.k),e.name,e.type,d,e.c];r.push(e.hide?1:0);if(e.sh)r.push(1);return r})}}
+async function toDNA(){const t=tr(),u=new TextEncoder().encode(JSON.stringify(packEnts()));let code;
+ try{code='MS1.'+b64u.enc(await pipe(u,new CompressionStream('deflate-raw')))}catch(_){code='MS0.'+b64u.enc(u)}
+ const ta=$('#dna');ta.value=code;ta.select();let ok=false;try{await navigator.clipboard.writeText(code);ok=true}catch(_){try{ok=document.execCommand('copy')}catch(__){}}
+ $('#dnamsg').textContent=ok?t.copied:t.made}
+async function fromDNA(txt){const t=tr(),msg=s=>{const m=$('#dnamsg');if(m)m.textContent=s};
+ try{const m=String(txt).replace(/\s+/g,'').match(/^MS([01])\.([A-Za-z0-9_-]+)$/);if(!m)throw 0;
+  let u=b64u.dec(m[2]);if(m[1]==='1')u=await pipe(u,new DecompressionStream('deflate-raw'));
+  const o=JSON.parse(new TextDecoder().decode(u));if(!o||!Array.isArray(o.e))throw 0;
+  const ents=o.e.map(r=>{const k=KORDER[r[1]];if(!k||!TYPES[k][r[3]])throw 0;const v={...DEF};
+   for(const[a,b]of Object.entries(r[4]||{}))if(typeof b==='number'&&isFinite(b)||typeof b==='string'&&b.length<12)v[a]=b;
+   return{id:+r[0]|0,k,name:String(r[2]).slice(0,8)||'?',type:r[3],v,c:(+r[5]|0)%PAL.length,hide:!!r[6],sh:!!r[7]}});
+  if(new Set(ents.map(e=>e.id)).size!==ents.length)throw 0;
+  if(ents.some(e=>e.sh)&&!ents.some(e=>e.k==='shadow'))ents.push(shadowEnt(Math.max(0,...ents.map(e=>e.id))+1,Array.isArray(o.l)?o.l:null,0,0));
+  S.step=null;S.ents=ents;S.nid=Math.max(0,...ents.map(e=>e.id))+1;S.sel=null;
+  if(Array.isArray(o.l)&&o.l.length===3&&o.l.every(n=>typeof n==='number'&&isFinite(n)))S.light=o.l;
+  commit(true);const ta=$('#dna');if(ta)ta.value=txt;msg(t.opened)}catch(_){msg(t.badCode)}}
+let anim=0;
+function animFold(to){cancelAnimationFrame(anim);const from=S.fold,t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:900;
+ const step=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;S.fold=Math.round((from+(to-from)*e)*10)/10;
+  const f=$('#fold');if(f)f.value=S.fold;const fv=$('#foldv');if(fv)fv.textContent=Math.round(S.fold)+'°';build();
+  if(k<1)anim=requestAnimationFrame(step);else{S.fold=to;commit(true)}};anim=requestAnimationFrame(step)}
+views.addEventListener('dblclick',ev=>{const t=ev.target.closest('.t');if(!t)return;const k=t.parentNode.dataset.v;S.lay=S.lay===k?'h':k;save();panel()});
+
+camsReset();build();panel();frame();
+}
+</script>
+</body></html>
