@@ -47,15 +47,16 @@ function axoSet(){const v=VW.persp,c=v.cam,D=60;
  else if(S.pm==='mil'){const t=S.mil*D2R,tg=v.ctl?v.ctl.target:new V();c.up.set(Math.sin(t),-Math.cos(t),0);c.lookAt(tg);v.shear=new THREE.Matrix4().set(1,0,0,0,0,1,1,D,0,0,1,0,0,0,0,1)}
  const sp=v.el&&v.el.querySelector('.t span');if(sp&&(S.pm==='cav'||S.pm==='mil'))sp.textContent=axoT()}
 const axoT=()=>{const t=tr().pm[S.pm];return S.pm==='cav'?`${t} ${Math.round(S.cav.a)}° · ${fmt(Math.round(S.cav.k*100)/100)}`:S.pm==='mil'?`${t} ${Math.round(S.mil)}°`:t};
+const AXS={cav:1,mil:-1};
 function axoDrag(el){let p0=null;el.addEventListener('pointerdown',ev=>{if(ev.button!==0||!['cav','mil'].includes(S.pm)||ev.target.closest('.vb'))return;p0={x:ev.clientX,y:ev.clientY};el.setPointerCapture(ev.pointerId)});
  el.addEventListener('pointermove',ev=>{if(!p0)return;const dx=ev.clientX-p0.x,dy=ev.clientY-p0.y;p0={x:ev.clientX,y:ev.clientY};
-  if(S.pm==='cav'){S.cav.a=((S.cav.a-dx*.4)%360+360)%360;S.cav.k=Math.min(1,Math.max(.1,S.cav.k-dy*.004))}else S.mil=((S.mil+dx*.4)%360+360)%360;axoSet()});
+  if(S.pm==='cav'){S.cav.a=((S.cav.a+AXS.cav*dx*.4)%360+360)%360;S.cav.k=Math.min(1,Math.max(.1,S.cav.k-dy*.004))}else S.mil=((S.mil+AXS.mil*dx*.4)%360+360)%360;axoSet()});
  const up=()=>{if(p0){p0=null;save()}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 function ctlFor(k){const v=VW[k];if(v.ctl)v.ctl.dispose();const c=new THREE.OrbitControls(v.cam,v.el);c.target.set(0,0,0);
  if(k==='persp'&&S.pm==='iso')c.addEventListener('change',()=>{const d=v.cam.position.clone().normalize(),rot=d.dot(new V(1,1,1).normalize())<.9998;if(rot!==v.rot){v.rot=rot;const sp=v.el.querySelector('.t span');if(sp)sp.textContent=rot?tr().orto:tr().pm.iso}});
  if(!(k==='persp'&&['con','iso'].includes(S.pm||'con'))){c.enableRotate=false;c.screenSpacePanning=true;const ax=k==='persp'&&['cav','mil'].includes(S.pm);c.mouseButtons={LEFT:ax?null:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};c.touches={ONE:ax?null:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};if(ax&&!v.axoL){v.axoL=1;axoDrag(v.el)}}
  else{c.enableDamping=true;c.dampingFactor=.12}c.update();v.ctl=c}
-function setPM(m){S.pm=m;perspCam();ctlFor('persp');setLayers();save()}
+function setPM(m){const oc=VW.persp.cam,z=oc&&oc.isOrthographicCamera?oc.zoom:null;S.pm=m;perspCam();const nc=VW.persp.cam;if(z&&nc.isOrthographicCamera)nc.zoom=z;ctlFor('persp');setLayers();save()}
 function camsReset(){
  VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));perspCam();
  for(const k in VW){const v=VW[k];v.el=views.querySelector(`.vp[data-v="${k}"]`);
@@ -110,7 +111,6 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
   for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}
  B.shd=1;if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=(S_.g.ob?casters.filter(x=>x.id===S_.g.ob||x.alias===S_.g.ob):casters.filter(x=>x.sh)).map(x=>({...x,c:S_.c}));
-  if(!S_.g.ob&&!cs.length)cs=casters.filter(x=>!x.point).map(x=>({...x,c:S_.c}));
   let ti=0;cs.forEach((s,i)=>{B.dim=S_.dim;B.tag={e:S_.ei,p:i*5};if(S_.g.rays)drawLightAids([s],L_,{rays:1});ph(i*5+1);if(S_.g.tg&&s.so)ti=drawTangent(s,L_,S_.g.tg,ti);ph(i*5+2);if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(i*5+3);if(S_.g.own&&s.so)drawOwn(s,L_);ph(i*5+4);if(ep&&!s.point&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
  B.shd=0;B.dim=1;
  B.tag=null}
@@ -259,3 +259,4 @@ function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
  for(const g of grp){const s=g.t.join(' ≡ ');ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,g.x+5.6,g.y-2.6);ctx.fillStyle=g.c;ctx.fillText(s,g.x+5,g.y-3)}ctx.globalAlpha=1;ctx.restore()}
 
+window.MSDBG={VW};
