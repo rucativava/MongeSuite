@@ -208,7 +208,7 @@ function interAny(a,b){const RK={line:0,plane:1,solid:2};if(!a||!b||!(a.kind in 
  if(a.kind==='line'&&b.kind==='solid'){let t0=-1e9,t1=1e9;
   for(let i=0;i<b.F.length;i++){const n=b.N[i],h=n.dot(b.V[b.F[i][0]]),den=n.dot(a.d),num=h-n.dot(a.p);
    if(Math.abs(den)<1e-12){if(num<0)return out({pts:[]});continue}const tt=num/den;if(den<0)t0=Math.max(t0,tt);else t1=Math.min(t1,tt)}
-  return out({pts:t1-t0>1e-9?[a.p.clone().addScaledVector(a.d,t0),a.p.clone().addScaledVector(a.d,t1)]:[]})}
+  return out(t1-t0>1e-9?{pts:[a.p.clone().addScaledVector(a.d,t0),a.p.clone().addScaledVector(a.d,t1)],meth:{l:a,so:b}}:{pts:[]})}
  if(a.kind==='plane'&&b.kind==='plane'){const q=pp(a.n,a.h,b.n,b.h);return out({line:q?lnOf(q.p,q.d):null})}
  if(a.kind==='plane'&&b.kind==='solid'){const c=clipSolid(b,a,1);return out({fig:c.fig})}
  // sólido × sólido: A ∩ B (convexos) e as arestas que ficam numa face de cada um

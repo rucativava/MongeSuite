@@ -12,6 +12,7 @@ Há também um esboço web, sem Rhino, em [`web/`](web/README.md).
 |---|---|
 | MongeSuite > Projection | Monge Projection, Monge Fold |
 | MongeSuite > Shadows | Monge Tangent Planes, Monge Shadows |
+- 0.12.2: passos pela ordem de GD (projeção em VG, chamadas, outra projeção) em pontos, traços, polígonos, sólidos e figuras; reta × sólido mostra a construção com plano auxiliar π projetante.
 | MongeSuite > Solids | Monge Section |
 | Tools > Preview | Monge Rotation |
 | Tools > Dimensions | Screen Text+, ScreenText, ScreenTextStyle |
