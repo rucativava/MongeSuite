@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.9.8: arestas invisíveis a tracejado na perspetiva (calculadas pela profundidade); PHP e PFP só no 1.º diedro por defeito (opção "planos nos 2.º, 3.º e 4.º diedros"); hover numa entidade mostra os valores declarados; eixo x com origem e +x / −x sempre visíveis.
 - 0.9.7: na cavaleira, arrastar para baixo aumenta o coeficiente de redução.
 - 0.9.6: arrastar na cavaleira e na militar com a frente do objeto a seguir o rato; voltar a clicar repõe a vista sem perder o zoom (e mudar de axonometria mantém o zoom); a sombra só se faz do objeto escolhido ou das entidades com "projeta sombra".
 - 0.9.5: cavaleira roda no sentido do arrasto; voltar a clicar no botão da vista repõe-na; letras da figura da base ficam visíveis com o sólido; com opacidade < 100 % a sombra escondida pelo sólido aparece na épura, esbatida.

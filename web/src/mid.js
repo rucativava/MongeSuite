@@ -15,15 +15,15 @@ const SMC={};const smat=(c,o,bit,inv=false)=>{const k=c+'|'+o+'|'+bit+'|'+inv;if
 const MASKM={};const maskm=bit=>{if(MASKM[bit])return MASKM[bit];const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false,side:THREE.DoubleSide});m.stencilWrite=true;m.stencilRef=bit;m.stencilWriteMask=bit;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;return MASKM[bit]=m};
 function mask(P,bit){const H=hull2(P.map(p=>[p.x,p.y]));if(H.length<3)return;const pos=[];for(let i=1;i<H.length-1;i++)pos.push(H[0][0],H[0][1],0,H[i][0],H[i][1],0,H[i+1][0],H[i+1][1],0);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const o=new THREE.Mesh(g,maskm(bit));o.renderOrder=-10;B.g.add(o)}
-function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1,nd=false}={}){if(pts.length<2)return;o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,Math.abs(st),st<0):mat(c,o,dash,w,nd));if(dash)l.computeLineDistances();l.layers.set(layer);B.g.add(l)}
-function dot(p,c,layer=0,s=6){const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
+function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1,nd=false}={}){if(pts.length<2)return;if(B.hov&&B.tag&&B.tag.e<999&&!dash&&o>=.5&&!st)B.hov.push({P:pts.map(q=>q.clone()),e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p)});o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,Math.abs(st),st<0):mat(c,o,dash,w,nd));if(dash)l.computeLineDistances();l.layers.set(layer);B.g.add(l)}
+function dot(p,c,layer=0,s=6){if(B.hov&&B.tag&&B.tag.e<999)B.hov.push({P:[p.clone()],e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p),pt:1});const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
 const PCOL={1:'#1f5fd6',2:'#d4302a',3:'#13965a'};const pc=(k,c)=>S.show.pcol?PCOL[k]:c;
 function call12(p,c,op,ext=0){const o=new V(p.x,0,0),p2=P2(p),d=p2.clone().sub(o);if(ext&&d.lengthSq()>1e-9)p2.addScaledVector(d.normalize(),ext);if(S.show.pcol){seg([P1(p),o],pc(1,c),{o:op});seg([o,p2],pc(2,c),{o:op})}else seg([P1(p),o,p2],c,{o:op})}
 function call23(p,c,op){const X0=S.px||0,ax=P2(new V(X0,0,p.z));seg([P2(p),ax],pc(2,c),{o:op});seg([ax,P3(p)],pc(3,c),{o:op});
  if(B.ep){const y0=new V(X0,p.y,0),lt=new V(X0-p.y,0,0);seg([P1(p),y0],pc(1,c),{o:op});const A=arc3(new V(X0,0,0),y0,lt,new V(0,0,1));if(A)seg(A,pc(1,c),{o:op});seg([lt,P3(p)],pc(3,c),{o:op})}}
 function callV(P,c){if(!S.show.calls||!S.show.proj)return;for(const p of P){call12(p,c,.3);if(S.show.ppp)call23(p,c,.3)}}
 function tick(cen,pt,c){const r=pt.distanceTo(cen);if(r<1e-6)return;const a=Math.atan2(pt.y-cen.y,pt.x-cen.x),A=[],da=Math.min(.6,.5/r)/5;if(Math.abs(pt.z-cen.z)>1e-6)return;for(let k=-5;k<=5;k++){const t=a+k*da;A.push(new V(cen.x+r*Math.cos(t),cen.y+r*Math.sin(t),pt.z))}seg(A,c,{o:.6})}
-function lab(p,t,c,layer=0){if(S.show.labels)B.lab.push({p:p.clone(),t,c,layer,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
+function lab(p,t,c,layer=0,edge=0){if(S.show.labels||edge)B.lab.push({p:p.clone(),t,c,layer,edge,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
 function fill(poly,c,o,layer=2){o*=B.dim||1;if(B.tag&&B.tag.e<999&&!B.shd)o=o*(S.opa??100)/100;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}));m.userData.own=1;m.layers.set(layer);m.renderOrder=-1;B.g.add(m)}
@@ -75,16 +75,16 @@ function applyStep(){for(const k in G)for(const o of G[k].children)o.visible=ste
 function build(){MEMO=new Map();
  const Ld=lightDir();sun.position.copy(Ld).multiplyScalar(-30);
  for(const k in G){const g=G[k];g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own)o.material.dispose()});g.clear();
-  tagged(g);B={g,lab:g.userData.lab=[],ep:k==='ep',tag:null};FA=(k==='ep'?90:k==='persp'?S.fold:0)*D2R;buildOne(k)}
+  tagged(g);B={g,lab:g.userData.lab=[],hov:g.userData.hov=[],ep:k==='ep',tag:null};FA=(k==='ep'?90:k==='persp'?S.fold:0)*D2R;buildOne(k)}
  const ks=new Set();for(const k in G){for(const o of G[k].children)if(o.userData.st>=0)ks.add(o.userData.st);for(const l of G[k].userData.lab)if(l.st>=0)ks.add(l.st)}
  STEPS=[...ks].sort((a,b)=>a-b);if(S.step!=null&&S.step>STEPS.length)S.step=null;applyStep()}
 function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
  // reference
  if(!ep&&sh.planes){
-  const php=[new V(L,L,0),new V(-L,L,0),new V(-L,-L,0),new V(L,-L,0)];seg(loop(php),REF);fill(php,0x000000,.03);
-  const pfp=[new V(L,0,L),new V(-L,0,L),new V(-L,0,-L),new V(L,0,-L)].map(P2);seg(loop(pfp),REF);fill(pfp,0x000000,.03);
+  const m1=sh.pl234?-L:0;const php=[new V(L,L,0),new V(-L,L,0),new V(-L,m1,0),new V(L,m1,0)];seg(loop(php),REF);fill(php,0x000000,.03);
+  const pfp=[new V(L,0,L),new V(-L,0,L),new V(-L,0,m1),new V(L,0,m1)].map(P2);seg(loop(pfp),REF);fill(pfp,0x000000,.03);
   lab(new V(L-.6,L-.6,0),'PHP','#888888');lab(P2(new V(L-.6,0,L-.6)),'PFP','#888888')}
- seg([new V(-L,0,0),new V(L,0,0)],0x000000);lab(new V(L+.5,0,0),'x','#000000');
+ seg([new V(-L,0,0),new V(L,0,0)],0x000000);lab(new V(L+.3,0,0),'+x','#000000',0,1);lab(new V(-L-.3,0,0),'−x','#000000',0,-1);seg([new V(0,-.3,0),new V(0,.3,0)],0x000000,{w:1.4});if(!ep)seg([new V(0,0,-.3),new V(0,0,.3)],0x000000,{w:1.4});lab(new V(0,0,0),'x = 0','#000000');
  if(sh.ppp){const X0=S.px||0;if(ep){seg([new V(X0,-L,0),new V(X0,L,0)],0x000000);lab(new V(X0,L+.4,0),'y ≡ z','#000000')}
   else{const q=[new V(0,L,L),new V(0,-L,L),new V(0,-L,-L),new V(0,L,-L)].map(P3);seg(loop(q),REF,{dash:true});fill(q,0x000000,.02);lab(P3(new V(0,L-.6,L-.6)),'PPP','#888888')}}
  if(sh.grid)for(let i=-L;i<=L;i++){if(!i)continue;seg([new V(i,-L,0),new V(i,L,0)],0xececec);seg([new V(-L,i,0),new V(L,i,0)],0xececec)}
@@ -152,7 +152,7 @@ function drawSolid(so,n,c,vl){const sh=S.show;
  if(sh.space&&!B.ep){const pos=[];so.F.forEach(f=>{for(let i=1;i<f.length-1;i++)pos.push(...so.V[f[0]].toArray(),...so.V[f[i]].toArray(),...so.V[f[i+1]].toArray())});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,SOLIDMAT);m.layers.set(1);B.g.add(m);
-  const oa=(S.opa??100)/100;for(const e of so.E)if(!(so.sm[e.f[0]]&&so.sm[e.f[1]])){seg([so.V[e.a],so.V[e.b]],c,{layer:1});if(oa<.99)seg([so.V[e.a],so.V[e.b]],c,{layer:1,dash:true,nd:true,o:Math.max(.05,(1-oa)*.85)})}
+  const oa=(S.opa??100)/100;for(const e of so.E)if(!(so.sm[e.f[0]]&&so.sm[e.f[1]])){seg([so.V[e.a],so.V[e.b]],c,{layer:1});if(sh.hidden)seg([so.V[e.a],so.V[e.b]],c,{layer:1,dash:true,nd:true,o:.8})}
   if(vl)vlLab(so.V,vl,c,0);else{const top=so.V.reduce((a,b)=>b.z>a.z?b:a);lab(top,n,c,1)}}
  if(!sh.proj)return;
  for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],ax=k===1?'z':k===2?'y':'x',seen=f=>f!==undefined&&so.N[f][ax]>1e-6,vis=[],hid=[];
@@ -253,10 +253,32 @@ function frame(){requestAnimationFrame(frame);
   drawLabels(k,cam,x,y,w,h)}}
 function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
  for(const l of G[k].userData.lab){if(l.layer===1&&!sp)continue;if(!stepOK(l.st))continue;const q=l.p.clone().project(cam);
+  if(l.edge){let X=x+(q.x+1)/2*w,Y=y+(1-q.y)/2*h;if(Y<y||Y>y+h)continue;X=Math.max(x+6,Math.min(x+w-30,X));items.push({x:X,y:Y,z:-2,t:l.t,c:l.c,a:1});continue}
   if(q.z>1||q.x<-1.05||q.x>1.05||q.y<-1.05||q.y>1.05)continue;items.push({x:x+(q.x+1)/2*w,y:y+(1-q.y)/2*h,z:q.z,t:l.t,c:l.c,a:l.a||1})}
  items.sort((a,b)=>a.z-b.z);const grp=[];
  for(const it of items){const g=grp.find(g=>Math.hypot(g.x-it.x,g.y-it.y)<3);if(g){if(!g.t.includes(it.t))g.t.push(it.t)}else grp.push({...it,t:[it.t]})}
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
  for(const g of grp){const s=g.t.join(' ≡ ');ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,g.x+5.6,g.y-2.6);ctx.fillStyle=g.c;ctx.fillText(s,g.x+5,g.y-3)}ctx.globalAlpha=1;ctx.restore()}
 
-window.MSDBG={VW};
+window.MSDBG={VW,G};
+
+/* ---------- hover: valores declarados ---------- */
+function hovText(e){const t=tr(),F=(TYPES[e.k]||{})[e.type]||[],v={...DEF,...e.v},out=[];
+ for(const k of F){if(k.length===1&&'xyz'.includes(k)&&(e.v.at||e.type==='noPlano'&&v.unk===k))continue;const lb=(t.f&&t.f[k])||k;let x=v[k];
+  if(REFK[k]){if(x===''||x==null)continue;x=String(x).startsWith('@')?x.slice(1):(byId(x)?.name||x)}
+  else if(SELK.has(k))x=(t.sel[k]&&t.sel[k][x])||x;
+  else if(typeof x==='number'||!isNaN(+x)){x=fmt(+x)+(ANG.has(k)||ANG90.has(k)?'°':'')}
+  out.push(lb+': '+x)}
+ return{h:e.name+' · '+(e.k==='point'?t.K.point:t.ty[e.k][e.type]),b:out}}
+{const tip=document.createElement('div');tip.id='hovtip';views.appendChild(tip);let raf=0,last=null;
+ const segD=(px,py,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((px-a.x)*dx+(py-a.y)*dy)/l)):0;return Math.hypot(px-a.x-u*dx,py-a.y-u*dy)};
+ const run=()=>{raf=0;const ev=last;if(!ev)return;const vp=ev.target.closest&&ev.target.closest('.vp');if(!vp||ev.buttons){tip.style.display='none';return}
+  const k=vp.dataset.v,cam=VW[k]&&VW[k].cam,H=G[k]&&G[k].userData.hov;if(!cam||!H){tip.style.display='none';return}
+  const r=vp.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,sc=q=>{const v=q.clone().project(cam);return{x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height,z:v.z}};
+  let best=null,bd=7;for(const h of H){if(h.layer!==0&&k!=='persp')continue;if(!stepOK(h.st))continue;const e=S.ents[h.e];if(!e||e.hide)continue;
+   const Q=h.P.map(sc);let d;if(Q.length===1)d=Math.hypot(px-Q[0].x,py-Q[0].y)-3;else{d=1e9;for(let i=0;i<Q.length-1;i++)d=Math.min(d,segD(px,py,Q[i],Q[i+1]))}
+   if(d<bd||(h.pt&&d<bd+3)){bd=d;best=e}}
+  if(!best){tip.style.display='none';return}const T_=hovText(best),vr=views.getBoundingClientRect();
+  tip.innerHTML=`<div>${esc(T_.h)}</div>${T_.b.map(x=>`<div class="sub">${esc(x)}</div>`).join('')}`;tip.style.display='block';
+  let x=ev.clientX-vr.left+14,y=ev.clientY-vr.top+14;if(x+tip.offsetWidth>vr.width-4)x=ev.clientX-vr.left-14-tip.offsetWidth;if(y+tip.offsetHeight>vr.height-4)y=ev.clientY-vr.top-14-tip.offsetHeight;tip.style.left=x+'px';tip.style.top=y+'px'};
+ views.addEventListener('pointermove',ev=>{last=ev;if(!raf)raf=requestAnimationFrame(run)});views.addEventListener('pointerleave',()=>{last=null;tip.style.display='none'})}

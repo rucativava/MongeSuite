@@ -16,7 +16,7 @@ presets:{ex:'exemplo (pirâmide com secção e sombras)',e24a:'2024, 2.ª fase: 
 conv:'X = linha de terra (abcissa), Y = afastamento, Z = cota. PHP: Z = 0; PFP: Y = 0; PPP: X = 0. 1.º diedro: Y ≥ 0, Z ≥ 0. Abcissas positivas à esquerda do observador. Unidades em cm.',
 v_ep:'Épura',v_persp:'Perspetiva',v_axo:'Axonometria',pm:{con:'cónica',iso:'isométrica',cav:'cavaleira',mil:'militar'},pxl:'abcissa do PPP',orto:'ortogonal',op:'opacidade das superfícies',toStack:'trocar para vistas empilhadas',toSide:'trocar para vistas lado a lado',splitT:'arrastar para redimensionar as vistas',v_lat:'Lateral',vt_ep:'dupla projeção ortogonal',vt_persp:'',vt_lat:'PPP',
 tips:'Perspetiva: arrastar para rodar, botão direito para deslocar, roda para zoom. Duplo clique no título de uma vista para a maximizar.',
-show:{shv:'sombras',pcol:'cores por projeção',rays:'raios luminosos',sep:'separatriz e planos tangentes',space:'objetos no espaço',proj:'projeções',traces:'traços',inter:'interseções',fill:'planos preenchidos',shadow:'sombras',hidden:'invisíveis',
+show:{pl234:'planos nos 2.º, 3.º e 4.º diedros',shv:'sombras',pcol:'cores por projeção',rays:'raios luminosos',sep:'separatriz e planos tangentes',space:'objetos no espaço',proj:'projeções',traces:'traços',inter:'interseções',fill:'planos preenchidos',shadow:'sombras',hidden:'invisíveis',
  planes:'planos de projeção',ppp:'PPP e 3.ª projeção',diedros:'diedros',bis:'bissetores',grid:'grelha',
  labels:'legendas',calls:'linhas de chamada',spaceOrtho:'espaço na vista lateral'},
 f:{lx:'luz x',ly:'luz y',lz:'luz z',ob:'objeto (opcional)',rays:'raios luminosos',sepr:'separatriz',tg:'planos tangentes',own:'sombra própria',constr:'construção',rb:'rebatimento',charn:'charneira',sent:'sentido',fg:'ponto ou figura (opcional)',modo:'operação',x:'abcissa',y:'afastamento',z:'cota',x2:'abcissa B',y2:'afastamento B',z2:'cota B',x0:'abcissa na LT',at:'pelo ponto (opcional)',
@@ -69,7 +69,7 @@ presets:{ex:'example (pyramid with section and shadows)',e24a:'2024, 2nd phase: 
 conv:'X = ground line (abscissa), Y = distance from PFP, Z = height. PHP: Z = 0; PFP: Y = 0; PPP: X = 0. First dihedron: Y ≥ 0, Z ≥ 0. Positive abscissas to the observer\'s left. Units in cm.',
 v_ep:'Two-view drawing',v_persp:'Perspective',v_axo:'Axonometry',pm:{con:'conic',iso:'isometric',cav:'cavalier',mil:'military'},pxl:'PPP abscissa',orto:'orthographic',op:'surface opacity',toStack:'switch to stacked views',toSide:'switch to side-by-side views',splitT:'drag to resize the views',v_lat:'Profile',vt_ep:'PHP + PFP',vt_persp:'',vt_lat:'PPP',
 tips:'Perspective: drag to orbit, right button to pan, wheel to zoom. Double-click a view title to maximise it.',
-show:{shv:'shadows',pcol:'colours by projection',rays:'light rays',sep:'separatrix and tangent planes',space:'objects in space',proj:'projections',traces:'traces',inter:'intersections',fill:'filled planes',shadow:'shadows',hidden:'hidden lines',
+show:{pl234:'planes in quadrants II–IV',shv:'shadows',pcol:'colours by projection',rays:'light rays',sep:'separatrix and tangent planes',space:'objects in space',proj:'projections',traces:'traces',inter:'intersections',fill:'filled planes',shadow:'shadows',hidden:'hidden lines',
  planes:'projection planes',ppp:'PPP and 3rd projection',diedros:'dihedra',bis:'bisector planes',grid:'grid',labels:'labels',calls:'projection lines',spaceOrtho:'space in profile view'},
 f:{lx:'light x',ly:'light y',lz:'light z',ob:'object (optional)',rays:'light rays',sepr:'separatrix',tg:'tangent planes',own:'own shadow',constr:'construction',rb:'rebatment',charn:'hinge',sent:'direction',fg:'point or figure (optional)',modo:'operation',x:'abscissa',y:'distance PFP',z:'height',x2:'abscissa B',y2:'distance B',z2:'height B',x0:'abscissa on LT',at:'through point (optional)',
  a:'angle (°)',ah:'hα to LT (°)',af:'fα to LT (°)',a1:'r₁ to LT (°)',a2:'r₂ to LT (°)',aP:'angle with PHP (°)',aF:'angle with PFP (°)',
@@ -115,12 +115,12 @@ const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
 const DEF={x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
  ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0',tg:'0',own:'0',vlon:'0',vl:''};
 const OPTIONAL=new Set(['at','p4','p5','p6','fg','ob']);
-const SHOWG={geo:['space','proj','pcol','fill','hidden'],ref:['traces','inter','shv','calls','labels','planes','diedros','bis','grid']};
+const SHOWG={geo:['space','proj','pcol','fill','hidden'],ref:['traces','inter','shv','calls','labels','planes','pl234','diedros','bis','grid']};
 const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow'];
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.9.7',VDATE='15 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.9.8',VDATE='15 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(1,'A',8,2,5,0),P_(2,'O',1,4,1,1),
@@ -144,7 +144,7 @@ const PRESETS={
   {id:6,k:'section',name:'T1',type:'seccao',v:{...DEF,so:'4',pl:'5',keep:'2'},c:5}]};
 const SEL0={ex:null,e24a:null,e24b:null};
 function fresh(p='ex'){const ents=PRESETS[p]();return{ents,nid:Math.max(...ents.map(e=>e.id))+1,sel:SEL0[p],preset:p,fold:0,lang:sysLang(),lay:'h',light:[-1,-1,-1],cav:{a:45,k:.5},mil:30,
- show:{shv:true,pcol:false,space:true,proj:true,traces:true,inter:false,fill:true,shadow:false,hidden:true,planes:true,ppp:false,diedros:true,bis:false,grid:false,labels:true,calls:true,spaceOrtho:true}}}
+ show:{shv:true,pcol:false,space:true,proj:true,traces:true,inter:false,fill:true,shadow:false,hidden:true,planes:true,pl234:false,ppp:false,diedros:true,bis:false,grid:false,labels:true,calls:true,spaceOrtho:true}}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.ents)){S=fresh();try{const o=JSON.parse(localStorage.getItem('mongesuite-web-sketch-v3'));if(o&&Array.isArray(o.ents)){S.ents=o.ents;S.nid=o.nid;S.sel=null;S.light=o.light||S.light;S.lang=o.lang||'pt'}}catch(e){}}
 S.step=null;
