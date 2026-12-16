@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.9.5: cavaleira roda no sentido do arrasto; voltar a clicar no botão da vista repõe-na; letras da figura da base ficam visíveis com o sólido; com opacidade < 100 % a sombra escondida pelo sólido aparece na épura, esbatida.
 - 0.9.4: letras nos vértices de figuras e sólidos (à escolha, com ≡ nos coincidentes); arrastar na cavaleira muda ângulo e coeficiente, na militar roda a planta; a sombra não perde intensidade com a opacidade e vê-se através do sólido.
 - 0.9.3: a opacidade também pinta as projeções dos sólidos (e das figuras, com planos preenchidos) na épura; o valor da abcissa do PPP tem largura fixa e mostra sempre uma casa decimal.
 - 0.9.2: 18 línguas (PT, EN, ES, IT, FR, DE, CS, HR, SL, SR latino, HU, PL, EL, RU, TR, AR, ZH, JA), no menu pelo nome original, primeiro as escritas latinas por ordem alfabética e depois as outras; traduções assistidas, por rever.

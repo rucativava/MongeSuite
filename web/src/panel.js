@@ -72,7 +72,7 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
  for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
 views.querySelectorAll('.vb').forEach(b=>['pointerdown','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button');if(!b)return;
- if(b.dataset.pm){setPM(b.dataset.pm);return panel()}
+ if(b.dataset.pm){if(b.dataset.pm===S.pm){if(S.pm==='cav')S.cav={a:45,k:.5};if(S.pm==='mil')S.mil=30}setPM(b.dataset.pm);return panel()}
  if('pppv'in b.dataset){S.show.ppp=!S.show.ppp;return commit(true)}});
 views.addEventListener('input',ev=>{if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=(+S.px||0).toFixed(1);commit()});
 {const SP=$('#split');SP.addEventListener('pointerdown',ev=>{if(ev.target.closest('#spbtn'))return;ev.preventDefault();SP.setPointerCapture(ev.pointerId);
