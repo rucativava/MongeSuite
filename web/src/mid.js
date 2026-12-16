@@ -50,7 +50,7 @@ const axoT=()=>{const t=tr().pm[S.pm];return S.pm==='cav'?`${t} ${Math.round(S.c
 const AXS={cav:1,mil:-1};
 function axoDrag(el){let p0=null;el.addEventListener('pointerdown',ev=>{if(ev.button!==0||!['cav','mil'].includes(S.pm)||ev.target.closest('.vb'))return;p0={x:ev.clientX,y:ev.clientY};el.setPointerCapture(ev.pointerId)});
  el.addEventListener('pointermove',ev=>{if(!p0)return;const dx=ev.clientX-p0.x,dy=ev.clientY-p0.y;p0={x:ev.clientX,y:ev.clientY};
-  if(S.pm==='cav'){S.cav.a=((S.cav.a+AXS.cav*dx*.4)%360+360)%360;S.cav.k=Math.min(1,Math.max(.1,S.cav.k-dy*.004))}else S.mil=((S.mil+AXS.mil*dx*.4)%360+360)%360;axoSet()});
+  if(S.pm==='cav'){S.cav.a=((S.cav.a+AXS.cav*dx*.4)%360+360)%360;S.cav.k=Math.min(1,Math.max(.1,S.cav.k+dy*.004))}else S.mil=((S.mil+AXS.mil*dx*.4)%360+360)%360;axoSet()});
  const up=()=>{if(p0){p0=null;save()}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 function ctlFor(k){const v=VW[k];if(v.ctl)v.ctl.dispose();const c=new THREE.OrbitControls(v.cam,v.el);c.target.set(0,0,0);
  if(k==='persp'&&S.pm==='iso')c.addEventListener('change',()=>{const d=v.cam.position.clone().normalize(),rot=d.dot(new V(1,1,1).normalize())<.9998;if(rot!==v.rot){v.rot=rot;const sp=v.el.querySelector('.t span');if(sp)sp.textContent=rot?tr().orto:tr().pm.iso}});
