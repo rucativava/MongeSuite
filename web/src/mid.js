@@ -97,12 +97,12 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
  const multiL=vis.filter(e=>e.k==='line').length>1,lines=[],planes=[],casters=[],shadows=[];
  for(const k of KORDER)for(const e of vis){if(e.k!==k)continue;const g=geo(String(e.id));if(!g)continue;const c=PAL[e.c%PAL.length];B.dim=S.sel!=null&&S.sel!==e.id?.5:1;
   let ei=IDX.get(String(e.id));if(k==='rebat'&&e.v.fg&&IDX.has(String(e.v.fg)))ei=Math.max(ei,IDX.get(String(e.v.fg)));B.tag={e:ei,p:0,own:IDX.get(String(e.id))};
-  if(k==='point'){if(g.rbc){rebCon(g.rbc.C,g.rbc.P,g.rbc.Pr,c);if(g.rbc.only){const q=(g.rbc.C.charn==='f'?P2:P1)(g.rbc.Pr),cr=pc(g.rbc.C.charn==='f'?2:1,c);ph(10);dot(q,cr,0,6);lab(q,e.name,cr);continue}}drawPoint(g.p,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:[g.p],c,name:e.name,point:true})}
+  if(k==='point'){if(g.rbc){rebCon(g.rbc.C,g.rbc.P,g.rbc.Pr,c);if(g.rbc.only){const q=(g.rbc.C.charn==='f'?P2:P1)(g.rbc.Pr),cr=pc(g.rbc.C.charn==='f'?2:1,c);ph(10);dot(q,cr,0,6);lab(q,e.name,cr);continue}}if(g.meth){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}drawPoint(g.p,e.name,c);B.tag.b=0;casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:[g.p],c,name:e.name,point:true})}
   else if(k==='line'){lines.push(g);drawLine(g,e.name,c,multiL)}
   else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c)}
   else if(k==='polygon'){if(used.has(String(e.id))){const vl=vlNames(e,g);if(vl){if(S.show.space&&!B.ep)vlLab(g.pts,vl,c,0);if(S.show.proj)for(const k3 of(S.show.ppp?[1,2,3]:[1,2]))vlLab(g.pts.map(PM[k3]),vl,pc(k3,c),k3)}continue}drawPolygon(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
   else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
-  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,g.pts.length===1?e.name:'XY'[i],c));if(g.line){lines.push(g.line);drawLine(g.line,e.name,c,multiL)}if(g.curve)drawCurve(g.curve,c)}
+  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.meth&&g.pts&&g.pts.length===1){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,g.pts.length===1?e.name:'XY'[i],c));B.tag.b=0;if(g.line){lines.push(g.line);drawLine(g.line,e.name,c,multiL)}if(g.curve)drawCurve(g.curve,c)}
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
   else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
  B.dim=1;
@@ -111,7 +111,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
   for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}
  B.shd=1;if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=(S_.g.ob?casters.filter(x=>x.id===S_.g.ob||x.alias===S_.g.ob):casters.filter(x=>x.sh)).map(x=>({...x,c:S_.c}));
-  let ti=0;cs.forEach((s,i)=>{B.dim=S_.dim;B.tag={e:S_.ei,p:i*5};if(S_.g.rays)drawLightAids([s],L_,{rays:1});ph(i*5+1);if(S_.g.tg&&s.so)ti=drawTangent(s,L_,S_.g.tg,ti);ph(i*5+2);if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(i*5+3);if(S_.g.own&&s.so)drawOwn(s,L_);ph(i*5+4);if(ep&&!s.point&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
+  let ti=0;cs.forEach((s,i)=>{B.dim=S_.dim;const b0=i*20;B.tag={e:S_.ei,p:b0};if(S_.g.rays)drawLightAids([s],L_,{rays:1});if(S_.g.tg&&s.so){B.tag.b=b0+1;ti=drawTangent(s,L_,S_.g.tg,ti);B.tag.b=0}ph(b0+10);if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(b0+11);if(S_.g.own&&s.so)drawOwn(s,L_);ph(b0+12);if(ep&&!s.point&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
  B.shd=0;B.dim=1;
  B.tag=null}
 
@@ -213,11 +213,29 @@ function drawLightAids(casters,L_,fl){const sh=S.show;
    if(sh.space&&!B.ep)seg([a,b],s.c,{layer:1,w:2.6});
    if(sh.proj){seg([P1(a),P1(b)],pc(1,s.c),{w:2.6,o:.9});seg([P2(a),P2(b)],pc(2,s.c),{w:2.6,o:.9})}}}}
 function sepEdges(so,L_){const Ln=L_.clone().negate(),lit=f=>f!==undefined&&so.N[f].dot(Ln)>1e-6;return so.E.filter(e=>{const[f1,f2]=e.f;return f2===undefined||lit(f1)!==lit(f2)})}
-function drawTangent(s,L_,mode,ti){const sh=S.show,so=s.so,z0=p=>Math.abs(p.z)<1e-6,y0=p=>Math.abs(p.y)<1e-6;
- for(const e of sepEdges(so,L_)){const a=so.V[e.a],b=so.V[e.b];if(z0(a)&&z0(b)||y0(a)&&y0(b))continue;const n=new V().subVectors(b,a).cross(L_);if(n.lengthSq()<1e-10)continue;n.normalize();const h=n.dot(a);ti++;const nm='τ'+ti;
+function drawTangent(s,L_,mode,ti){const sh=S.show,so=s.so,c=s.c,z0=p=>Math.abs(p.z)<1e-6,y0=p=>Math.abs(p.y)<1e-6;
+ const pt=(p,nm)=>{if(sh.space&&!B.ep){dot(p,c,1,5);lab(p,nm,c,1)}if(sh.proj){dot(P1(p),pc(1,c),0,5);dot(P2(p),pc(2,c),0,5);lab(P1(p),nm+'₁',pc(1,c));lab(P2(p),nm+'₂',pc(2,c))}};
+ const ln=(a,b,nm,o=.7,dash=false)=>{if(sh.space&&!B.ep)seg([a,b],c,{layer:1,o,dash});if(sh.proj)for(const[k,M]of[[1,P1],[2,P2]]){const A=M(a),Bq=M(b);if(A.distanceTo(Bq)<1e-6)continue;seg([A,Bq],pc(k,c),{o,dash});if(nm)lab(A.clone().lerp(Bq,.9),nm+'₁₂'[k-1],pc(k,c))}};
+ const g=so.gd;
+ if(g){const n=g.n,h=g.h,bp=g.base,cn=cen(bp),inB=p=>p.clone().sub(n.clone().multiplyScalar(n.dot(p)-h));
+  // tangentes à base a partir de um ponto T do plano da base (pirâmide/cone) ou numa direção d (prisma/cilindro)
+  const side=(o,d)=>{const w=new V().crossVectors(n,d);return bp.map(p=>w.dot(p.clone().sub(o)))};
+  let tans=[];
+  if(g.apex){const V0=g.apex,ray={p:V0,d:L_.clone()},T=lp(ray,{n,h});if(!T)return ti;
+   ph(1);ln(V0,T,'l');ph(2);pt(T,'Vs');
+   for(let i=0;i<bp.length;i++){const d=bp[i].clone().sub(T);if(d.lengthSq()<1e-9)continue;const sd=side(T,d);if(sd.every(x=>x>=-1e-7)||sd.every(x=>x<=1e-7))tans.push([T,bp[i]])}
+   ph(3);tans.forEach(([a,b],j)=>{const e=b.clone().add(b.clone().sub(a).multiplyScalar(.25));ln(a,e,j?'t′':'t',.75)})}
+  else if(g.top){const A=bp[0],A1=g.top[0],ray={p:A1,d:L_.clone()},T=lp(ray,{n,h});if(!T)return ti;const d=T.clone().sub(A);if(d.lengthSq()<1e-9)return ti;
+   ph(1);ln(A1,T,'l');ph(2);pt(T,'A′s');ln(A,T,'',.6,true);
+   const w=new V().crossVectors(n,d).normalize(),vals=bp.map(p=>w.dot(p)),iMin=vals.indexOf(Math.min(...vals)),iMax=vals.indexOf(Math.max(...vals));
+   ph(3);for(const[j,ix]of[iMin,iMax].entries()){const p0=bp[ix],dn=d.clone().normalize(),L2=Math.max(3,d.length()*1.2);tans.push([p0,p0.clone().add(dn.clone().multiplyScalar(L2))]);ln(p0.clone().addScaledVector(dn,-1),p0.clone().addScaledVector(dn,L2),j?'t′':'t',.75)}}
+ }
+ ph(4);
+ for(const e of sepEdges(so,L_)){const a=so.V[e.a],b=so.V[e.b];if(z0(a)&&z0(b)||y0(a)&&y0(b))continue;const nn=new V().subVectors(b,a).cross(L_);if(nn.lengthSq()<1e-10)continue;nn.normalize();
+  if(g&&Math.abs(g.n.dot(a)-g.h)<1e-6&&Math.abs(g.n.dot(b)-g.h)<1e-6)continue;const hh=nn.dot(a);ti++;const nm='τ'+ti;
   const qa=shadowPt(a,L_),qb=shadowPt(b,L_);
-  if(mode>1&&sh.space&&!B.ep&&qa&&qb){const quad=[a,b,qb,qa];seg(loop(quad),s.c,{layer:1,o:.35,dash:true});fill(quad,s.c,.08,2)}
-  for(const[k,n2,M]of[[1,new V(0,0,1),P1],[2,new V(0,1,0),P2]]){const q=pp(n,h,n2,0);if(!q)continue;const c2=clipLine(q.p,q.d);if(!c2)continue;const cc=pc(k,s.c),A=M(c2[0]),Bq=M(c2[1]);
+  if(mode>1&&sh.space&&!B.ep&&qa&&qb){const quad=[a,b,qb,qa];seg(loop(quad),c,{layer:1,o:.35,dash:true});fill(quad,c,.08,2)}
+  for(const[k,n2,M]of[[1,new V(0,0,1),P1],[2,new V(0,1,0),P2]]){const q=pp(nn,hh,n2,0);if(!q)continue;const c2=clipLine(q.p,q.d);if(!c2)continue;const cc=pc(k,c),A=M(c2[0]),Bq=M(c2[1]);
    if(B.ep||sh.space){seg([A,Bq],cc,{dash:true,o:.6});lab(A.clone().lerp(Bq,.08),(k===1?'h':'f')+nm,cc)}}}
  return ti}
 function drawOwn(s,L_){const sh=S.show,so=s.so,Ln=L_.clone().negate();
@@ -292,3 +310,18 @@ function updSV(cam){const L_=G.persp.userData.sv;if(!L_||!L_.length)return;let d
  for(const r of L_){const fr=r.so.N.map((n,i)=>n.dot(dir||r.C[i].clone().sub(cam.position))<0);
   for(const x of r.ed){const f1=x.e.f[0],f2=x.e.f[1],v1=fr[f1],v2=f2===undefined?v1:fr[f2],vis=x.smo?v1!==v2:(v1||v2);
    x.a.visible=vis&&stepOK(x.a.userData.st);if(x.b)x.b.visible=!vis&&stepOK(x.b.userData.st)}}}
+
+/* reta × plano pelo método geral: plano auxiliar α que contém a reta, reta i = α ∩ θ, ponto I = i ∩ r */
+function auxTraces(n,h,nm,c,o=.75){for(const[k,n2,M,t]of[[1,new V(0,0,1),P1,'h'],[2,new V(0,1,0),P2,'f']]){const q=pp(n,h,n2,0);if(!q)continue;const s2=clipLine(q.p,q.d);if(!s2)continue;const A=M(s2[0]),Bq=M(s2[1]),cc=pc(k,c);seg([A,Bq],cc,{o});lab(A.clone().lerp(Bq,.92),t+nm,cc)}}
+function drawRP(m,c,nm='I'){const sh=S.show,{l,pl}=m;if(!l||!pl||!sh.proj)return;const I=lp(l,pl);if(!I)return;
+ const vert=Math.abs(pl.n.z)<1e-6,topo=Math.abs(pl.n.y)<1e-6;
+ if(vert||topo){// plano projetante: I lê-se diretamente no traço
+  const k=vert?1:2,M=vert?P1:P2,cc=pc(k,c);ph(1);dot(M(I),cc,0,6);lab(M(I),nm+'₁₂'[k-1],cc);ph(2);call12(I,c,.6);return}
+ let an=new V().crossVectors(l.d,new V(0,0,1));if(an.lengthSq()<1e-9)an=new V(0,1,0);an.normalize();const ah=an.dot(l.p);
+ ph(1);auxTraces(an,ah,'π',c);if(sh.space&&!B.ep){const poly=clipPlane(an,ah);if(poly)seg(loop(poly),c,{layer:1,o:.35,dash:true})}
+ const q=pp(an,ah,pl.n,pl.h);if(!q)return;const i=lnOf(q.p.clone(),q.d.clone());if(!i)return;const T_=traces(i);
+ ph(2);for(const[nm,P]of[['H',T_.H],['F',T_.F]]){if(!P)continue;dot(P1(P),pc(1,c),0,5);dot(P2(P),pc(2,c),0,5);lab(P1(P),nm+'₁',pc(1,c));lab(P2(P),nm+'₂',pc(2,c));if(sh.calls)call12(P,c,.45)}
+ ph(3);const s2=clipLine(i.p,i.d);if(s2){const[a,b]=s2;for(const[k,M]of[[1,P1],[2,P2]]){const A=M(a),Bq=M(b),cc=pc(k,c);seg([A,Bq],cc,{o:.8});lab(A.clone().lerp(Bq,.08),'i'+'₁₂'[k-1],cc)}if(sh.space&&!B.ep)seg([a,b],c,{layer:1,o:.7})}
+ const kI=2;// α é projetante horizontal (ou frontal): i₁ ≡ r₁, I₂ = i₂ ∩ r₂
+ ph(4);const M=kI===1?P1:P2,cc=pc(kI,c);dot(M(I),cc,0,6);lab(M(I),nm+'₁₂'[kI-1],cc);
+ ph(5);if(sh.calls)call12(I,c,.6)}

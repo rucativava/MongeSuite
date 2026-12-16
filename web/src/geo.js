@@ -72,6 +72,7 @@ function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const[id,ix]=String(v[k
   else if(t==='rebatido'||t==='contraRebatido'){const C=coreOf(v.rb),a=R('pA','point');if(!C||!a)return null;
    if(t==='rebatido'){const P=C.onPl(a.p);return{kind:'point',p:C.reb(P),rbc:{C,P,Pr:C.reb(P),only:true}}}
    const Pr=C.flat(a.p),P=C.con(Pr);return{kind:'point',p:P,rbc:{C,P,Pr}}}
+  if(p&&t==='interRetaPlano')return{kind:'point',p,meth:{l:R('lA','line'),pl:R('pl','plane')}};
   return p?{kind:'point',p}:null}
  if(e.k==='line'){
   switch(t){
@@ -140,14 +141,14 @@ function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const[id,ix]=String(v[k
    else{const m=A.clone().add(B2).multiplyScalar(.5),q2=new V().crossVectors(n,e_).normalize().multiplyScalar(v.s/2);pts=[A,m.clone().add(q2),B2,m.clone().sub(q2)]}}
   return{kind:'polygon',pts,n:orientN(n.clone(),0).n,circle}}
  if(e.k==='rebat')return rebatCalc(v,R);
- if(e.k==='solid'){const b=R('pg','polygon')||R('pg','rebat');if(!b)return null;const B_=b.pts,c=cen(B_),F=[{pts:B_}];
+ if(e.k==='solid'){const b=R('pg','polygon')||R('pg','rebat');if(!b)return null;const B_=b.pts,c=cen(B_),F=[{pts:B_}];let gd=null;
   if(t.startsWith('piramide')){let ap;if(t==='piramide')ap=c.clone().addScaledVector(b.n,+v.h);else{const q=R('apex','point');if(!q)return null;ap=q.p.clone()}
-   for(let i=0;i<B_.length;i++)F.push({pts:[B_[i],B_[(i+1)%B_.length],ap],sm:b.circle})}
+   for(let i=0;i<B_.length;i++)F.push({pts:[B_[i],B_[(i+1)%B_.length],ap],sm:b.circle});gd={base:B_,apex:ap}}
   else{let off;if(t==='prisma')off=b.n.clone().multiplyScalar(+v.h);else if(t==='cubo')off=b.n.clone().multiplyScalar(B_[0].distanceTo(B_[1]));
    else if(t==='prismaAresta'){const q=R('ap','point');if(!q)return null;off=q.p.clone().sub(B_[0])}
    else{const q=R('top','point');if(!q)return null;off=q.p.clone().sub(c)}
-   const Tp=B_.map(p=>p.clone().add(off));F.push({pts:Tp});for(let i=0;i<B_.length;i++){const j=(i+1)%B_.length;F.push({pts:[B_[i],B_[j],Tp[j],Tp[i]],sm:b.circle})}}
-  return poly3(F)}
+   const Tp=B_.map(p=>p.clone().add(off));gd={base:B_,top:Tp};F.push({pts:Tp});for(let i=0;i<B_.length;i++){const j=(i+1)%B_.length;F.push({pts:[B_[i],B_[j],Tp[j],Tp[i]],sm:b.circle})}}
+  {const r=poly3(F);if(r&&gd)r.gd={...gd,n:b.n.clone().normalize(),h:b.n.clone().normalize().dot(B_[0])};return r}}
  if(e.k==='section'&&t==='inter'){const ga=k=>{const g=geo(String(v[k]),st);if(!g)return null;if(g.kind==='section'){if(g.line)return g.line;if(g.solid)return g.solid;if(g.pts&&g.pts.length===1)return{kind:'point',p:g.pts[0]};return null}return g};return interAny(ga('oA'),ga('oB'))}
  if(e.k==='section'){const so=R('so','solid');if(!so)return null;
   if(t==='retaSolido'){const l=R('lA','line');if(!l)return null;let t0=-1e9,t1=1e9;
@@ -203,7 +204,7 @@ function interAny(a,b){const RK={line:0,plane:1,solid:2};if(!a||!b||!(a.kind in 
  const out=x=>({kind:'section',...x});
  if(a.kind==='line'&&b.kind==='line'){const w=a.p.clone().sub(b.p),dd=a.d.dot(b.d),den=1-dd*dd;if(den<1e-9)return out({pts:[]});
   const s=(dd*b.d.dot(w)-a.d.dot(w))/den,u=(b.d.dot(w)-dd*a.d.dot(w))/den,q1=a.p.clone().addScaledVector(a.d,s),q2=b.p.clone().addScaledVector(b.d,u);return out({pts:q1.distanceTo(q2)>1e-3?[]:[q1]})}
- if(a.kind==='line'&&b.kind==='plane'){const p=lp(a,b);return out({pts:p?[p]:[]})}
+ if(a.kind==='line'&&b.kind==='plane'){const p=lp(a,b);return out({pts:p?[p]:[],meth:p?{l:a,pl:b}:null})}
  if(a.kind==='line'&&b.kind==='solid'){let t0=-1e9,t1=1e9;
   for(let i=0;i<b.F.length;i++){const n=b.N[i],h=n.dot(b.V[b.F[i][0]]),den=n.dot(a.d),num=h-n.dot(a.p);
    if(Math.abs(den)<1e-12){if(num<0)return out({pts:[]});continue}const tt=num/den;if(den<0)t0=Math.max(t0,tt);else t1=Math.min(t1,tt)}
