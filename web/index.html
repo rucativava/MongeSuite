@@ -221,7 +221,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.12.2',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.12.3',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(1,'A',8,2,5,0),P_(2,'O',1,4,1,1),
@@ -1084,7 +1084,7 @@ function frame(){requestAnimationFrame(frame);
   if(cam.isOrthographicCamera){const H0=k==='ep'?12.5:12;cam.left=-H0*asp;cam.right=H0*asp;cam.top=H0;cam.bottom=-H0}else cam.aspect=asp;
   cam.updateProjectionMatrix();if(v.shear){cam.projectionMatrix.multiply(v.shear);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}if(v.ctl.enableDamping)v.ctl.update();
   if(k==='persp')updSV(cam);
-  SOLIDMAT.opacity=(S.opa??100)/100;SOLIDMAT.transparent=SOLIDMAT.opacity<1;SOLIDMAT.depthWrite=true;
+  SOLIDMAT.opacity=(S.opa??100)/100;SOLIDMAT.transparent=SOLIDMAT.opacity<1;SOLIDMAT.depthWrite=!SOLIDMAT.transparent;
   for(const g in G)G[g].visible=g===k;
   for(const q of LMS)q.resolution.set(w,h);R.setViewport(x,H-y-h,w,h);R.setScissor(x,H-y-h,w,h);R.render(scene,cam);
   drawLabels(k,cam,x,y,w,h)}}
