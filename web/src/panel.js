@@ -4,7 +4,7 @@ const PREF={polygon:'pg',solid:'S',section:'C',rebat:'Rb',shadow:'Sb'};
 function newName(k){const used=new Set(S.ents.map(e=>e.name));if(POOL[k])return[...POOL[k]].find(c=>!used.has(c))||k[0]+S.nid;let i=1;while(used.has(PREF[k]+i))i++;return PREF[k]+i}
 const refOk=(x,k)=>{const K=REFK[k];if(K==='any')return['line','plane','solid'].includes(x.k)||x.k==='section'&&(x.type==='inter'||x.type==='seccao'&&+x.v.keep>0);if(K==='caster')return['point','polygon','solid','section','rebat'].includes(x.k);if(K==='figure')return x.k==='point'||x.k==='polygon'||x.k==='section'&&x.type==='seccao';if(K==='polygon')return x.k==='polygon'||x.k==='rebat'&&x.v.modo==='c';return x.k===K};
 function fillRefs(e){const F=TYPES[e.k][e.type];let taken=new Set();
- for(const k of F){if(!REFK[k])continue;if(e.v[k]!=null&&e.v[k]!==''&&(String(e.v[k])[0]==='@'||byId(e.v[k]))){taken.add(String(e.v[k]));continue}
+ for(const k of F){if(!REFK[k])continue;if(e.v[k]!=null&&e.v[k]!==''&&(String(e.v[k])[0]==='@'||byId(String(e.v[k]).split('#')[0]))){taken.add(String(e.v[k]));continue}
   if(k==='pl'&&e.k==='polygon'){e.v.pl='@h';continue}if(OPTIONAL.has(k)){e.v[k]='';continue}
   const c=S.ents.filter(x=>refOk(x,k)&&x.id!==e.id&&!taken.has(String(x.id))).pop();e.v[k]=c?String(c.id):'';if(c)taken.add(String(c.id))}}
 function addEnt(k,v={},name){const cnt=S.ents.filter(e=>e.k===k).length;
@@ -16,6 +16,7 @@ const opts=(k,o,cur)=>`<select data-r="${k}">${o.map(([v,n])=>`<option value="${
 function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]):null,lb=vk?t.f[vk]:(t.f[k]||T.pt.f[k]||k);
  if(REFK[k]){const o=[['','—']];if(k==='pl'&&e.k==='polygon')o.push(['@h',t.atH],['@f',t.atF],['@p',t.atP]);
   S.ents.filter(x=>refOk(x,k)&&x.id!==e.id).forEach(x=>o.push([String(x.id),x.name]));
+  for(const q of interOpts(k,e.id))if(!o.some(z=>z[0]===q[0]))o.push(q);
   return`<label>${lb}${opts(k,o,e.v[k])}</label>`}
  if(SELK.has(k)){const O=t.sel[k];return`<label${k==='keep'?' style="grid-column:span 3"':''}>${lb}${opts(k,Object.entries(O),e.v[k]??DEF[k])}</label>`}
  const inp=`<input type="number" step="${ANG.has(k)||ANG90.has(k)?5:k==='n'?1:.5}" data-k="${k}" value="${fmt(e.v[k]??DEF[k])}" aria-label="${esc(lb)}">`;
@@ -25,7 +26,7 @@ let cmdOpen=false,colOpen=null,greekOpen=false,caret=null;const GREEK=[...'αβ�
 function card(e){const t=tr(),sel=S.sel===e.id,kind=e.k==='point'?t.K.point:Object.keys(TYPES[e.k]).length>1?t.K[e.k]+' '+t.ty[e.k][e.type]:t.ty[e.k][e.type];let body='';
  if(sel){const TY=TYPES[e.k],F=TY[e.type];
   body=`<div class="eb"><div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><label>${t.name}<span class="nmr"><input data-f="name" value="${esc(e.name)}" maxlength="40"><button class="ic gk${greekOpen?' on':''}" data-greek title="${t.greek}" aria-label="${t.greek}" aria-expanded="${greekOpen}">αβ</button></span></label>
-  ${Object.keys(TY).length>1?`<label>${t.type}<select data-f="type">${Object.keys(TY).map(k=>`<option value="${k}"${k===e.type?' selected':''}>${t.ty[e.k][k]}</option>`).join('')}</select></label>`:'<span></span>'}</div>
+  ${Object.keys(TY).length>1?`<label>${t.type}<select data-f="type">${Object.keys(TY).filter(k=>!(e.k==='section'&&k==='retaSolido'&&e.type!==k)).map(k=>`<option value="${k}"${k===e.type?' selected':''}>${t.ty[e.k][k]}</option>`).join('')}</select></label>`:'<span></span>'}</div>
   ${greekOpen?`<div class="pal gkp">${GREEK.map(l=>`<button data-gl="${l}" aria-label="${l}">${l}</button>`).join('')}</div>`:''}
   <div class="grid">${F.filter(k=>!(k.length===1&&'xyz'.includes(k)&&(e.v.at||e.type==='noPlano'&&e.v.unk===k))).map(k=>field(e,k)).join('')}</div>
   ${(()=>{const h=t.hint[e.k][e.type]||(S.lang==='pt'||S.lang==='en'?T.pt.hint[e.k][e.type]:'');return h?`<div class="sub">${h}</div>`:''})()}

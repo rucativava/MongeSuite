@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.10.1: "reta × sólido" sai da lista (continua a abrir em exercícios antigos); os resultados de uma interseção (pontos X e Y, reta, figura, sólido) podem ser escolhidos noutras entidades.
 - 0.10.0: novo tipo "interseção de dois objetos" (por defeito em secção / interseção): reta, plano ou sólido com reta, plano ou sólido, incluindo resultados de outras interseções; sólido × sólido dá a linha de interseção (sólidos convexos).
 - 0.9.10: a origem mostra só o traço; (0; 0; 0) aparece ao passar o rato.
 - 0.9.9: arestas invisíveis calculadas pelas faces (qualquer opacidade, silhuetas de cones e cilindros); nomes até 40 caracteres; origem marcada com (0; 0; 0) e traço em pontos, proporcional ao texto.

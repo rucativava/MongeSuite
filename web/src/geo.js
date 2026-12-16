@@ -54,7 +54,7 @@ let MEMO=new Map();
 const byId=id=>S.ents.find(x=>String(x.id)===String(id));
 function geo(id,stack=new Set()){if(MEMO.has(id))return MEMO.get(id);const e=byId(id);if(!e||stack.has(e.id))return null;
  stack.add(e.id);let g=null;try{g=calc(e,stack)}catch(err){g=null}stack.delete(e.id);MEMO.set(id,g);return g}
-function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const g=geo(String(v[k]),st);return g&&g.kind===kind?g:null};
+function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const[id,ix]=String(v[k]??'').split('#');let g=geo(id,st);if(g&&g.kind==='section'&&kind!=='section')g=fromInter(g,kind,ix);return g&&g.kind===kind?g:null};
  if(e.k==='shadow'){const L0=e.type==='vetor'?new V(+v.lx,+v.ly,+v.lz):new V(-1,-1,-1),L=L0.lengthSq()<1e-9?new V(-1,-1,-1):L0.clone();return{kind:'shadow',L0,L:L.normalize(),ob:v.ob?String(v.ob):'',rays:v.rays==='1',sep:v.sepr==='1',tg:+v.tg||0,own:v.own==='1'}}
  let P0;if(v.at){const a=R('at','point');if(!a)return null;P0=a.p.clone();v.x=P0.x;v.y=P0.y;v.z=P0.z}else P0=new V(+v.x,+v.y,+v.z);
  const t=e.type;
@@ -216,3 +216,18 @@ function interAny(a,b){const RK={line:0,plane:1,solid:2};if(!a||!b||!(a.kind in 
  if(!C)return out({curve:[]});const on=(P,p)=>P.map((q,i)=>Math.abs(q.n.dot(p)-q.h)<1e-5?i:-1).filter(i=>i>=0);
  const curve=[];for(const e of C.E){const p=C.V[e.a],q=C.V[e.b],fa=on(PA,p).filter(i=>on(PA,q).includes(i)),fb=on(PB,p).filter(i=>on(PB,q).includes(i));if(fa.length&&fb.length&&p.distanceTo(q)>1e-6)curve.push([p,q])}
  return out({curve,inter:C})}
+
+/* resultado de uma interseção usado como ponto, reta, figura ou sólido */
+function fromInter(g,kind,ix){
+ if(kind==='point'&&g.pts&&g.pts.length){const p=g.pts[+ix||0];return p?{kind:'point',p:p.clone()}:null}
+ if(kind==='line'&&g.line)return g.line;
+ if(kind==='solid'&&g.solid)return g.solid;
+ if(kind==='polygon'&&g.fig&&g.fig.length>=3)return{kind:'polygon',pts:g.fig.map(q=>q.clone()),n:newell(g.fig).normalize(),circle:false};
+ return null}
+function interOpts(k,selfId){const K=REFK[k],o=[];if(!['point','line','solid','polygon'].includes(K))return o;
+ for(const x of S.ents){if(x.k!=='section'||x.id===selfId)continue;const g=geo(String(x.id));if(!g)continue;
+  if(K==='point'&&g.pts)g.pts.forEach((_,i)=>o.push([g.pts.length===1?String(x.id):x.id+'#'+i,g.pts.length===1?x.name:x.name+' · '+'XY'[i]]));
+  if(K==='line'&&g.line)o.push([String(x.id),x.name]);
+  if(K==='solid'&&g.solid)o.push([String(x.id),x.name]);
+  if(K==='polygon'&&g.fig)o.push([String(x.id),x.name])}
+ return o}

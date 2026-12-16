@@ -268,7 +268,7 @@ window.MSDBG={VW,G};
 /* ---------- hover: valores declarados ---------- */
 function hovText(e){const t=tr(),F=(TYPES[e.k]||{})[e.type]||[],v={...DEF,...e.v},out=[];
  for(const k of F){if(k.length===1&&'xyz'.includes(k)&&(e.v.at||e.type==='noPlano'&&v.unk===k))continue;const lb=(t.f&&t.f[k])||k;let x=v[k];
-  if(REFK[k]){if(x===''||x==null)continue;x=String(x).startsWith('@')?x.slice(1):(byId(x)?.name||x)}
+  if(REFK[k]){if(x===''||x==null)continue;x=String(x).startsWith('@')?x.slice(1):(()=>{const[id,ix]=String(x).split('#');const n=byId(id)?.name;return n?(ix!=null?n+' · '+'XY'[+ix]:n):x})()}
   else if(SELK.has(k))x=(t.sel[k]&&t.sel[k][x])||x;
   else if(typeof x==='number'||!isNaN(+x)){x=fmt(+x)+(ANG.has(k)||ANG90.has(k)?'°':'')}
   out.push(lb+': '+x)}
