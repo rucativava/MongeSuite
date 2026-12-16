@@ -127,7 +127,11 @@ function drawPlane(pl,n,c){const sh=S.show;
  tr_(new V(0,0,1),P1,'h'+n,1);tr_(new V(0,1,0),P2,'f'+n,2);if(sh.ppp)tr_(new V(1,0,0),P3,'p'+n,3,S.px||0)}
 function drawPolygon(g,n,c){const sh=S.show,P=g.pts;
  if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});if(sh.fill)fill(P,c,.12);lab(P[0],n,c,1)}
- if(sh.proj){for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=P.map(PM[k]);seg(loop(M),pc(k,c));lab(M[0],n+'₁₂₃'[k-1],pc(k,c))}if(!g.circle){ph(1);callV(P,c)}}}
+ if(sh.proj){for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=P.map(PM[k]);seg(loop(M),pc(k,c));if(sh.fill)fill(M,pc(k,c),.1,0);lab(M[0],n+'₁₂₃'[k-1],pc(k,c))}if(!g.circle){ph(1);callV(P,c)}}}
+function epFill(M,c,a){if(M.length<3)return;const o=M[0];let n=new V();for(let i=1;i<M.length-1;i++){const t=M[i].clone().sub(o).cross(M[i+1].clone().sub(o));if(t.dot(n)<0)t.negate();n.add(t)}if(n.length()<1e-9)return;n.normalize();const u=(Math.abs(n.x)<.9?new V(1,0,0):new V(0,1,0)).cross(n).normalize(),w=n.clone().cross(u);
+ const P=M.map(p=>({p,x:p.clone().sub(o).dot(u),y:p.clone().sub(o).dot(w)})).sort((a,b)=>a.x-b.x||a.y-b.y),cr=(a,b,q)=>(b.x-a.x)*(q.y-a.y)-(b.y-a.y)*(q.x-a.x),lo=[],hi=[];
+ for(const q of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=1e-9)lo.pop();lo.push(q)}for(const q of P.slice().reverse()){while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],q)<=1e-9)hi.pop();hi.push(q)}
+ const H=lo.slice(0,-1).concat(hi.slice(0,-1)).map(q=>q.p);if(H.length>2)fill(H,c,a,0)}
 function drawSolid(so,n,c){const sh=S.show;
  if(sh.space&&!B.ep){const pos=[];so.F.forEach(f=>{for(let i=1;i<f.length-1;i++)pos.push(...so.V[f[0]].toArray(),...so.V[f[i]].toArray(),...so.V[f[i+1]].toArray())});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
@@ -138,7 +142,7 @@ function drawSolid(so,n,c){const sh=S.show;
  for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],ax=k===1?'z':k===2?'y':'x',seen=f=>f!==undefined&&so.N[f][ax]>1e-6,vis=[],hid=[];
   for(const e of so.E){const[f1,f2]=e.f,v1=seen(f1),v2=f2===undefined?v1:seen(f2);
    if(so.sm[f1]&&so.sm[f2]&&v1===v2)continue;(v1||v2?vis:hid).push(e)}
-  ph(1);if(sh.hidden)for(const e of hid)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c),{dash:true,o:.8});ph(0);
+  ph(0);epFill(so.V.map(M),pc(k,c),.16);ph(1);if(sh.hidden)for(const e of hid)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c),{dash:true,o:.8});ph(0);
   for(const e of vis)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c))}
  if(so.V.length<40){ph(2);callV(so.V,c)}}
 function drawRebat(g,n,c0){const c=pc(g.charn==='f'?2:1,c0),sh=S.show,M=g.charn==='f'?P2:P1,sub=g.charn==='f'?'₂':'₁',hn=(g.charn==='f'?'f':'h')+n,ee=B.tag.e;B.tag.e=B.tag.own;ph(0);

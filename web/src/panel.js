@@ -60,7 +60,7 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  <div class="foot"><h2></h2><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></div>`;
  VW.ep.el.querySelector('.t').innerHTML=`${t.v_ep} <span>${t.vt_ep}</span>`;
  VW.persp.el.querySelector('.t').innerHTML=S.pm==='con'?t.v_persp:`${t.v_axo} <span>${t.pm[S.pm]}</span>`;
- VW.ep.el.querySelector('.vb').innerHTML=`${S.show.ppp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv">${fmt(S.px)}</span>`:''}<button data-pppv class="${S.show.ppp?'on':''}" title="${t.show.ppp}">PPP</button>`;
+ VW.ep.el.querySelector('.vb').innerHTML=`${S.show.ppp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}<button data-pppv class="${S.show.ppp?'on':''}" title="${t.show.ppp}">PPP</button>`;
  VW.persp.el.querySelector('.vb').innerHTML=Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}">${t.pm[m]}</button>`).join('');
  const sb=$('#spbtn');sb.title=S.lay==='v'?t.toSide:t.toStack;sb.setAttribute('aria-label',sb.title);$('#split').title=t.splitT;
  sb.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13"/>${S.lay==='v'?'<path d="M8 1.5v13"/>':'<path d="M1.5 8h13"/>'}</svg>`;
@@ -73,7 +73,7 @@ views.querySelectorAll('.vb').forEach(b=>['pointerdown','wheel','dblclick'].forE
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button');if(!b)return;
  if(b.dataset.pm){setPM(b.dataset.pm);return panel()}
  if('pppv'in b.dataset){S.show.ppp=!S.show.ppp;return commit(true)}});
-views.addEventListener('input',ev=>{if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=fmt(S.px);commit()});
+views.addEventListener('input',ev=>{if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=(+S.px||0).toFixed(1);commit()});
 {const SP=$('#split');SP.addEventListener('pointerdown',ev=>{if(ev.target.closest('#spbtn'))return;ev.preventDefault();SP.setPointerCapture(ev.pointerId);
  const mv=e=>{const r=views.getBoundingClientRect();S.split=Math.max(.15,Math.min(.85,S.lay==='v'?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width));layout()},
   up=()=>{SP.removeEventListener('pointermove',mv);SP.removeEventListener('pointerup',up);save()};SP.addEventListener('pointermove',mv);SP.addEventListener('pointerup',up)});

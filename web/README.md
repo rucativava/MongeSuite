@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.9.3: a opacidade também pinta as projeções dos sólidos (e das figuras, com planos preenchidos) na épura; o valor da abcissa do PPP tem largura fixa e mostra sempre uma casa decimal.
 - 0.9.2: 18 línguas (PT, EN, ES, IT, FR, DE, CS, HR, SL, SR latino, HU, PL, EL, RU, TR, AR, ZH, JA), no menu pelo nome original, primeiro as escritas latinas por ordem alfabética e depois as outras; traduções assistidas, por rever.
 - 0.9.1: botão do separador num canto (sem piscar); cursor do PPP contínuo e no sentido do PPP; órbita na isométrica (passa a axonometria ortogonal); a sombra usa a cor da entidade sombra e a truncagem também faz sombra; opacidade linear com arestas ocultas a aparecer aos poucos.
 - 0.9.0: PPP ligada na própria épura, com cursor para a abcissa; perspetiva cónica, isométrica, cavaleira e militar; separador arrastável entre as vistas, com botão para empilhar ou pôr lado a lado; reordenar entidades com as outras a acomodar-se; sombras com planos tangentes (traços e superfície), separatriz e sombra própria, nas cores das projeções; rebatimento dinâmico na entidade rebatimento; opacidade das superfícies; 16 línguas (por defeito a do sistema).
