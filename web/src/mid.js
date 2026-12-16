@@ -102,7 +102,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c)}
   else if(k==='polygon'){if(used.has(String(e.id))){const vl=vlNames(e,g);if(vl){if(S.show.space&&!B.ep)vlLab(g.pts,vl,c,0);if(S.show.proj)for(const k3 of(S.show.ppp?[1,2,3]:[1,2]))vlLab(g.pts.map(PM[k3]),vl,pc(k3,c),k3)}continue}drawPolygon(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
   else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
-  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.meth&&g.pts&&g.pts.length===1){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,g.pts.length===1?e.name:'XY'[i],c));B.tag.b=0;if(g.line){lines.push(g.line);drawLine(g.line,e.name,c,multiL)}if(g.curve)drawCurve(g.curve,c)}
+  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.meth&&g.pts&&g.pts.length===1){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,g.pts.length===1?e.name:'XY'[i],c));B.tag.b=0;if(g.line){lines.push(g.line);if(S.show.proj){const T_=traces(g.line);let q=1;for(const[nm,P]of[['H',T_.H],['F',T_.F]]){if(!P)continue;ph(q++);dot(P1(P),pc(1,c),0,5);dot(P2(P),pc(2,c),0,5);lab(P1(P),nm+'₁',pc(1,c));lab(P2(P),nm+'₂',pc(2,c));ph(q++);if(S.show.calls)call12(P,c,.45)}ph(q)}drawLine(g.line,e.name,c,multiL)}if(g.curve)drawCurve(g.curve,c)}
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
   else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
  B.dim=1;
@@ -281,7 +281,7 @@ function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
  for(const g of grp){if(g.tk){const r_=S.fs*.45;ctx.save();ctx.strokeStyle=g.c;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(g.x-g.tk[0]*r_,g.y-g.tk[1]*r_);ctx.lineTo(g.x+g.tk[0]*r_,g.y+g.tk[1]*r_);ctx.stroke();ctx.restore()}const s=g.t.join(' ≡ ');ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,g.x+5.6,g.y-2.6);ctx.fillStyle=g.c;ctx.fillText(s,g.x+5,g.y-3)}ctx.globalAlpha=1;ctx.restore()}
 
-window.MSDBG={VW,G};
+window.MSDBG={VW,G,geo:id=>{MEMO=new Map();return geo(String(id))}};
 
 /* ---------- hover: valores declarados ---------- */
 function hovText(e){const t=tr(),F=(TYPES[e.k]||{})[e.type]||[],v={...DEF,...e.v},out=[];

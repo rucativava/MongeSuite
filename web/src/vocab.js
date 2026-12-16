@@ -12,7 +12,7 @@ showH:'Mostrar',objH:'objetos',refH:'referência',lookH:'Aparência',geo:'Visual
 fold:'Rebatimento na perspetiva',foldHint:'A épura está sempre rebatida; este cursor só move o PFP (e o PPP) na perspetiva.',space3d:'espaço',epura:'rebatido',
 light:'Luz',lightHint:'Direção dos raios luminosos. A convencional é (-1; -1; -1): da esquerda, de cima e da frente.',conv_:'convencional',
 views:'Vistas',all:'todas',reset:'repor câmaras',file:'Exercício',prev:'passo anterior',next:'passo seguinte',lw:'espessura das linhas',fs:'tamanho das letras',vl:'letras nos vértices',castSh:'projeta sombra',dyn:'rebatimento dinâmico (na perspetiva)',undo:'desfazer',redo:'refazer',reorder:'arrastar para reordenar (ou setas ↑ ↓)',shHint:'Só as entidades com “projeta sombra” ativo fazem sombra. A separatriz aparece mais grossa e os planos tangentes luminosos ligam-na à sombra.',greek:'letras gregas',build_:'Construção',play:'▶ reproduzir',pause:'❚❚ pausa',allSteps:'tudo',stepOf:'passo',buildHint:'Mostra a construção em micro-passos, pela ordem da lista de entidades (arrastar ⋮⋮ para reordenar): projeções, linhas de chamada, arcos, medidas transportadas, resultado.',color:'cor',dna:'Código do exercício',copy:'gerar e copiar',open_:'abrir código',dnaHint:'Todo o exercício num só texto: copia-o para guardar ou partilhar, cola-o aqui e carrega em abrir.',copied:'Código copiado.',made:'Código gerado: seleciona e copia.',badCode:'Este código não é válido.',opened:'Exercício aberto.',load:'carregar',clear:'limpar tudo',lang:'Língua',
-presets:{ex:'exemplo (pirâmide com secção e sombras)',e24a:'2024, 2.ª fase: reta a no plano δ',e24b:'2024, 2.ª fase: truncagem da pirâmide'},
+presets:{ex:'exemplo (pirâmide com secção e sombras)',e24a:'2024, 2.ª fase: reta a no plano δ',e24b:'2024, 2.ª fase: truncagem da pirâmide',t1:'tutorial: reta × plano oblíquo (método geral)',t2:'tutorial: reta × plano projetante',t3:'tutorial: plano × plano',t4:'tutorial: reta × sólido',t5:'tutorial: plano × sólido (secção)',t6:'tutorial: sólido × sólido',t7:'tutorial: separatriz na pirâmide (planos tangentes)',t8:'tutorial: separatriz no prisma (planos tangentes)'},
 conv:'X = linha de terra (abcissa), Y = afastamento, Z = cota. PHP: Z = 0; PFP: Y = 0; PPP: X = 0. 1.º diedro: Y ≥ 0, Z ≥ 0. Abcissas positivas à esquerda do observador. Unidades em cm.',
 v_ep:'Épura',v_persp:'Perspetiva',v_axo:'Axonometria',pm:{con:'cónica',iso:'isométrica',cav:'cavaleira',mil:'militar'},pxl:'abcissa do PPP',orto:'ortogonal',op:'opacidade das superfícies',toStack:'trocar para vistas empilhadas',toSide:'trocar para vistas lado a lado',splitT:'arrastar para redimensionar as vistas',v_lat:'Lateral',vt_ep:'dupla projeção ortogonal',vt_persp:'',vt_lat:'PPP',
 tips:'Perspetiva: arrastar para rodar, botão direito para deslocar, roda para zoom. Duplo clique no título de uma vista para a maximizar.',
@@ -65,7 +65,7 @@ showH:'Show',objH:'objects',refH:'reference',lookH:'Appearance',geo:'Display',re
 fold:'Fold in the perspective',foldHint:'The two-view drawing is always folded; this slider only moves PFP (and PPP) in the perspective.',space3d:'space',epura:'folded',
 light:'Light',lightHint:'Direction of the light rays. The conventional one is (-1; -1; -1).',conv_:'conventional',
 views:'Views',all:'all',reset:'reset cameras',file:'Exercise',prev:'previous step',next:'next step',lw:'line weight',fs:'label size',vl:'vertex letters',castSh:'casts shadow',dyn:'dynamic rebatment (in the perspective)',undo:'undo',redo:'redo',reorder:'drag to reorder (or ↑ ↓ keys)',shHint:'Only entities with “casts shadow” on cast a shadow. The separatrix is drawn thicker and the tangent light planes join it to the shadow.',greek:'Greek letters',build_:'Construction',play:'▶ play',pause:'❚❚ pause',allSteps:'all',stepOf:'step',buildHint:'Shows the construction in micro-steps, in the order of the entity list (drag ⋮⋮ to reorder).',color:'colour',dna:'Exercise code',copy:'make and copy',open_:'open code',dnaHint:'The whole exercise as one text: copy it to save or share, paste it here and press open.',copied:'Code copied.',made:'Code made: select and copy it.',badCode:'This code is not valid.',opened:'Exercise opened.',load:'load',clear:'clear all',lang:'Language',
-presets:{ex:'example (pyramid with section and shadows)',e24a:'2024, 2nd phase: line a in plane δ',e24b:'2024, 2nd phase: truncated pyramid'},
+presets:{ex:'example (pyramid with section and shadows)',e24a:'2024, 2nd phase: line a in plane δ',e24b:'2024, 2nd phase: truncated pyramid',t1:'tutorial: line × oblique plane (general method)',t2:'tutorial: line × projecting plane',t3:'tutorial: plane × plane',t4:'tutorial: line × solid',t5:'tutorial: plane × solid (section)',t6:'tutorial: solid × solid',t7:'tutorial: pyramid light/shade line (tangent planes)',t8:'tutorial: prism light/shade line (tangent planes)'},
 conv:'X = ground line (abscissa), Y = distance from PFP, Z = height. PHP: Z = 0; PFP: Y = 0; PPP: X = 0. First dihedron: Y ≥ 0, Z ≥ 0. Positive abscissas to the observer\'s left. Units in cm.',
 v_ep:'Two-view drawing',v_persp:'Perspective',v_axo:'Axonometry',pm:{con:'conic',iso:'isometric',cav:'cavalier',mil:'military'},pxl:'PPP abscissa',orto:'orthographic',op:'surface opacity',toStack:'switch to stacked views',toSide:'switch to side-by-side views',splitT:'drag to resize the views',v_lat:'Profile',vt_ep:'PHP + PFP',vt_persp:'',vt_lat:'PPP',
 tips:'Perspective: drag to orbit, right button to pan, wheel to zoom. Double-click a view title to maximise it.',
@@ -120,7 +120,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.12.0',VDATE='15 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.12.1',VDATE='15 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(1,'A',8,2,5,0),P_(2,'O',1,4,1,1),
@@ -141,8 +141,36 @@ const PRESETS={
   {id:3,k:'polygon',name:'ABC',type:'vertice',v:{...DEF,pl:'@h',ctr:'1',vtx:'2',n:3},c:2},
   {id:4,k:'solid',name:'S1',type:'piramide',v:{...DEF,pg:'3',h:9},c:3},
   {id:5,k:'plane',name:'ω',type:'obliquo',v:{...DEF,x0:-6,ah:45,aho:'e',af:45,afo:'e'},c:4},
-  {id:6,k:'section',name:'T1',type:'seccao',v:{...DEF,so:'4',pl:'5',keep:'2'},c:5}]};
-const SEL0={ex:null,e24a:null,e24b:null};
+  {id:6,k:'section',name:'T1',type:'seccao',v:{...DEF,so:'4',pl:'5',keep:'2'},c:5}],
+ t1:()=>[{id:1,k:'plane',name:'α',type:'obliquo',v:{...DEF,x0:-7,ah:25,aho:'e',af:30,afo:'e'},c:4},
+  {id:2,k:'line',name:'r',type:'obliqua',v:{...DEF,x:5,y:1,z:2,x2:-4,y2:6,z2:6},c:2},
+  {id:3,k:'point',name:'I',type:'interRetaPlano',v:{...DEF,lA:'2',pl:'1'},c:0}],
+ t2:()=>[{id:1,k:'plane',name:'α',type:'vertical',v:{...DEF,x0:5,ah:50,aho:'d'},c:4},
+  {id:2,k:'line',name:'r',type:'obliqua',v:{...DEF,x:5,y:1,z:2,x2:-4,y2:6,z2:6},c:2},
+  {id:3,k:'point',name:'I',type:'interRetaPlano',v:{...DEF,lA:'2',pl:'1'},c:0}],
+ t3:()=>[{id:1,k:'plane',name:'α',type:'obliquo',v:{...DEF,x0:8,ah:40,aho:'d',af:50,afo:'d'},c:4},
+  {id:2,k:'plane',name:'β',type:'obliquo',v:{...DEF,x0:-6,ah:45,aho:'e',af:40,afo:'e'},c:2},
+  {id:3,k:'section',name:'i',type:'inter',v:{...DEF,oA:'1',oB:'2'},c:0}],
+ t4:()=>[P_(1,'O',0,4,0,1),{id:2,k:'polygon',name:'ABCD',type:'regular',v:{...DEF,pl:'@h',ctr:'1',n:4,s:5,a:15},c:3},
+  {id:3,k:'solid',name:'S',type:'piramide',v:{...DEF,pg:'2',h:7},c:3},
+  {id:4,k:'line',name:'r',type:'obliqua',v:{...DEF,x:6,y:1,z:1,x2:-5,y2:7,z2:5},c:2},
+  {id:5,k:'section',name:'I',type:'inter',v:{...DEF,oA:'4',oB:'3'},c:0}],
+ t5:()=>[P_(1,'O',0,4,0,1),{id:2,k:'polygon',name:'ABCD',type:'regular',v:{...DEF,pl:'@h',ctr:'1',n:4,s:5,a:15},c:3},
+  {id:3,k:'solid',name:'S',type:'piramide',v:{...DEF,pg:'2',h:7},c:3},
+  {id:4,k:'plane',name:'θ',type:'topo',v:{...DEF,x0:4,af:40,afo:'d'},c:4},
+  {id:5,k:'section',name:'C',type:'inter',v:{...DEF,oA:'4',oB:'3'},c:0}],
+ t6:()=>[P_(1,'O',0,4,0,1),{id:2,k:'polygon',name:'ABCD',type:'regular',v:{...DEF,pl:'@h',ctr:'1',n:4,s:5,a:15},c:3},
+  {id:3,k:'solid',name:'S1',type:'piramide',v:{...DEF,pg:'2',h:8},c:3},
+  P_(4,'Q',0,1,2,5),{id:5,k:'polygon',name:'EFGH',type:'regular',v:{...DEF,pl:'@f',ctr:'4',n:4,s:3,a:0},c:2},
+  {id:6,k:'solid',name:'S2',type:'prisma',v:{...DEF,pg:'5',h:6},c:2},
+  {id:7,k:'section',name:'i',type:'inter',v:{...DEF,oA:'3',oB:'6'},c:0}],
+ t7:()=>[P_(1,'O',0,5,0,1),{id:2,k:'polygon',name:'ABCDE',type:'regular',v:{...DEF,pl:'@h',ctr:'1',n:5,s:4,a:10},c:3},
+  {id:3,k:'solid',name:'S',type:'piramide',v:{...DEF,pg:'2',h:7},c:3},
+  {id:4,k:'shadow',name:'Sb',type:'conv',v:{...DEF,ob:'3',tg:'1',sepr:'1'},c:7}],
+ t8:()=>[P_(1,'O',0,5,0,1),{id:2,k:'polygon',name:'ABCD',type:'regular',v:{...DEF,pl:'@h',ctr:'1',n:4,s:4,a:20},c:3},
+  {id:3,k:'solid',name:'S',type:'prisma',v:{...DEF,pg:'2',h:5},c:3},
+  {id:4,k:'shadow',name:'Sb',type:'conv',v:{...DEF,ob:'3',tg:'1',sepr:'1'},c:7}],};
+const SEL0={ex:null,e24a:null,e24b:null,t1:null,t2:null,t3:null,t4:null,t5:null,t6:null,t7:null,t8:null};
 function fresh(p='ex'){const ents=PRESETS[p]();return{ents,nid:Math.max(...ents.map(e=>e.id))+1,sel:SEL0[p],preset:p,fold:0,lang:sysLang(),lay:'h',light:[-1,-1,-1],cav:{a:45,k:.5},mil:30,
  show:{shv:true,pcol:false,space:true,proj:true,traces:true,inter:false,fill:true,shadow:false,hidden:true,planes:true,pl234:false,ppp:false,diedros:true,bis:false,grid:false,labels:true,calls:true,spaceOrtho:true}}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}

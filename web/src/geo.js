@@ -195,7 +195,7 @@ function summary(e){const t=tr();MEMO=new Map();const g=geo(String(e.id));if(!g)
  if(e.k==='polygon')return g.circle?t.ty.polygon.circulo:g.pts.length+' '+t.sides;
  if(e.k==='solid')return g.V.length+' '+t.vtx;
  if(e.k==='rebat')return g.one?t.f.charn+' '+(g.charn==='f'?'f':'h')+(byId(e.v.pl)?.name||'')+' · '+g.fgName+'ᵣ'+co(g.rb[0]):t.f.charn+' '+(g.charn==='f'?'f':'h')+(byId(e.v.pl)?.name||'')+' · '+(g.rb?g.rb.length+' '+t.vtx:t.noFig);
- if(e.k==='section'){if(g.pts)return g.pts.length?g.pts.map((p,i)=>'XY'[i]+co(p)).join(' · '):t.noHit;return g.fig?g.fig.length+' '+t.vtx:t.noCut}
+ if(e.k==='section'){if(g.line){const r=traces(g.line);return(r.H?'H'+co(r.H):t.noH)+' · '+(r.F?'F'+co(r.F):t.noF)}if(g.curve)return g.curve.length?g.curve.length+' '+t.sides:t.noCut;if(g.pts)return g.pts.length?(g.pts.length===1?co(g.pts[0])+' · '+where(g.pts[0]):g.pts.map((p,i)=>'XY'[i]+co(p)).join(' · ')):t.noHit;return g.fig?g.fig.length+' '+t.vtx:t.noCut}
  const tr_=(n2)=>{const q=pp(g.n,g.h,n2,0);return q};
  return t.ty.plane[e.type]}
 
