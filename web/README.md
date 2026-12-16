@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.13.1: paleta em grelha de 12 colunas que se ajusta à largura do painel (12 cores numa fila, neutros na seguinte); sem barra de deslocamento horizontal no painel.
 - 0.13.0: paleta de cores com 12 cores, fila de neutros (preto, três cinzentos, castanho), "outra cor…" pelo seletor nativo do sistema e fila de recentes; cores livres guardadas em hex no código do exercício (códigos antigos abrem iguais).
 - 0.12.4: opacidade contínua até 100 % (a superfície do sólido é desenhada por último; arestas invisíveis por cima).
 - 0.12.3: superfícies dos sólidos com opacidade abaixo de 100 % deixam de tapar o que está atrás (projeções nos planos, outras linhas); só a 100 % escondem.
