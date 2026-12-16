@@ -30,6 +30,7 @@ function card(e){const t=tr(),sel=S.sel===e.id,kind=e.k==='point'?t.K.point:Obje
   <div class="grid">${F.filter(k=>!(k.length===1&&'xyz'.includes(k)&&(e.v.at||e.type==='noPlano'&&e.v.unk===k))).map(k=>field(e,k)).join('')}</div>
   ${(()=>{const h=t.hint[e.k][e.type]||(S.lang==='pt'||S.lang==='en'?T.pt.hint[e.k][e.type]:'');return h?`<div class="sub">${h}</div>`:''})()}
   ${e.k==='rebat'?`<div class="row dyn"><label style="flex:1">${t.dyn} <span class="dv">${Math.round(e.v.din??100)}%</span><input type="range" data-din min="0" max="100" step="1" value="${e.v.din??100}"></label><button data-dinplay>${t.play}</button></div>`:''}
+  ${['polygon','solid'].includes(e.k)?`<div class="row vlr"><button data-vlon class="${e.v.vlon==='1'?'on':''}">${t.vl}</button>${e.v.vlon==='1'?`<input data-vl value="${esc(e.v.vl||'')}" placeholder="${esc((vlNames(e,geo(String(e.id)))||[]).join(' '))}" aria-label="${t.vl}" style="flex:1;min-width:0">`:''}</div>`:''}
   ${S.ents.some(x=>x.k==='shadow')&&!['line','plane','shadow'].includes(e.k)&&!(e.k==='rebat'&&!(e.v.modo==='c'&&e.v.fg))?`<div class="row"><button data-cast class="${e.sh?'on':''}">${t.castSh}</button></div>`:''}</div>`}
  return`<div class="ent${sel?' sel':''}${e.hide?' off':''}" data-id="${e.id}"><div class="eh" data-pick><button class="hd" data-hd title="${t.reorder}" aria-label="${t.reorder} ${esc(e.name)}">⋮⋮</button><button class="sw" data-sw style="background:${PAL[e.c%PAL.length]}" title="${t.color}" aria-label="${t.color} ${esc(e.name)}" aria-expanded="${colOpen===e.id}"></button>${icon(e.k)}<span class="nm">${esc(e.name)}</span><span class="sub">${esc(kind)}</span><span class="sm">${esc(summary(e))}</span><button class="ic${e.hide?'':' on0'}" data-hide title="${t.visible}" aria-label="${t.visible} ${esc(e.name)}" aria-pressed="${!e.hide}">${e.hide?EYEX:EYE}</button><button class="ic" data-del title="${t.del}" aria-label="${t.del} ${esc(e.name)}">${TRASH}</button></div>${colOpen===e.id?`<div class="pal">${PAL.map((c,i)=>`<button data-col="${i}" style="background:${c}" class="${e.c%PAL.length===i?'on':''}" aria-label="${t.color} ${i+1}"></button>`).join('')}</div>`:''}${body}</div>`}
 const stepTxt=k=>{const t=tr(),n=STEPS.length,st=k>0?STEPS[k-1]:null,e=st!=null?S.ents[Math.floor(st/100)]:null;return`${t.stepOf} ${k}/${n}${e?' · '+e.name+' · '+(st%100+1):''}`};
@@ -59,7 +60,7 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  <p class="sub">${t.conv}</p>
  <div class="foot"><h2></h2><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></div>`;
  VW.ep.el.querySelector('.t').innerHTML=`${t.v_ep} <span>${t.vt_ep}</span>`;
- VW.persp.el.querySelector('.t').innerHTML=S.pm==='con'?t.v_persp:`${t.v_axo} <span>${t.pm[S.pm]}</span>`;
+ VW.persp.el.querySelector('.t').innerHTML=S.pm==='con'?t.v_persp:`${t.v_axo} <span>${axoT()}</span>`;
  VW.ep.el.querySelector('.vb').innerHTML=`${S.show.ppp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}<button data-pppv class="${S.show.ppp?'on':''}" title="${t.show.ppp}">PPP</button>`;
  VW.persp.el.querySelector('.vb').innerHTML=Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}">${t.pm[m]}</button>`).join('');
  const sb=$('#spbtn');sb.title=S.lay==='v'?t.toSide:t.toStack;sb.setAttribute('aria-label',sb.title);$('#split').title=t.splitT;
@@ -109,6 +110,7 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if('dna'in d)return toDNA();if('undna'in d)return fromDNA($('#dna').value);
  if('clear'in d){S.step=null;S.ents=[];S.sel=null;return commit(true)}
  if(d.lang){S.lang=d.lang;return commit(true)}
+ if('vlon'in d){const e=ent(b);e.v.vlon=e.v.vlon==='1'?'0':'1';return commit(true)}
  if('cast'in d){const e=ent(b);e.sh=!e.sh;return commit(true)}
  if('hide'in d){const e=ent(b);e.hide=!e.hide;return commit(true)}
  if('del'in d){const e=ent(b);S.ents=S.ents.filter(x=>x!==e);S.step=null;S.sel=null;return commit(true)}});
@@ -122,6 +124,7 @@ P.addEventListener('input',ev=>{const el=ev.target;
  const e=el.closest('.ent')&&ent(el);if(!e)return;
  if(el.dataset.din!==undefined){e.v.din=+el.value;el.previousElementSibling.textContent=Math.round(e.v.din)+'%'}
  else if(el.dataset.k){const n=parseFloat(el.value);if(!isFinite(n))return;e.v[el.dataset.k]=n}
+ else if(el.dataset.vl!==undefined){e.v.vl=el.value}
  else if(el.dataset.f==='name'){e.name=el.value;el.closest('.ent').querySelector('.nm').textContent=e.name}
  else return;
  commit();refreshSums()});

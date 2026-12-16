@@ -24,7 +24,7 @@ function call23(p,c,op){const X0=S.px||0,ax=P2(new V(X0,0,p.z));seg([P2(p),ax],p
 function callV(P,c){if(!S.show.calls||!S.show.proj)return;for(const p of P){call12(p,c,.3);if(S.show.ppp)call23(p,c,.3)}}
 function tick(cen,pt,c){const r=pt.distanceTo(cen);if(r<1e-6)return;const a=Math.atan2(pt.y-cen.y,pt.x-cen.x),A=[],da=Math.min(.6,.5/r)/5;if(Math.abs(pt.z-cen.z)>1e-6)return;for(let k=-5;k<=5;k++){const t=a+k*da;A.push(new V(cen.x+r*Math.cos(t),cen.y+r*Math.sin(t),pt.z))}seg(A,c,{o:.6})}
 function lab(p,t,c,layer=0){if(S.show.labels)B.lab.push({p:p.clone(),t,c,layer,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
-function fill(poly,c,o,layer=2){o*=B.dim||1;if(B.tag&&B.tag.e<999)o=o*(S.opa??100)/100;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
+function fill(poly,c,o,layer=2){o*=B.dim||1;if(B.tag&&B.tag.e<999&&!B.shd)o=o*(S.opa??100)/100;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}));m.userData.own=1;m.layers.set(layer);m.renderOrder=-1;B.g.add(m)}
 const loop=pts=>[...pts,pts[0]];
@@ -38,13 +38,22 @@ const VW={ep:{},persp:{}};
 function makeOrtho(pos,up){const c=new THREE.OrthographicCamera(-1,1,1,-1,-200,200);c.up.copy(up);c.position.copy(pos);c.lookAt(0,0,0);return c}
 function perspCam(){const m=S.pm||'con',v=VW.persp,D=60;let c;v.shear=null;
  if(m==='iso')c=makeOrtho(new V(1,1,1).normalize().multiplyScalar(D),new V(0,0,1));
- else if(m==='cav'){c=makeOrtho(new V(0,D,0),new V(0,0,1));const a=45*D2R,k=.5;v.shear=new THREE.Matrix4().set(1,0,-k*Math.cos(a),-k*Math.cos(a)*D,0,1,-k*Math.sin(a),-k*Math.sin(a)*D,0,0,1,0,0,0,0,1)}
- else if(m==='mil'){const t=30*D2R;c=makeOrtho(new V(0,0,D),new V(Math.sin(t),-Math.cos(t),0));v.shear=new THREE.Matrix4().set(1,0,0,0,0,1,1,D,0,0,1,0,0,0,0,1)}
+ else if(m==='cav'){c=makeOrtho(new V(0,D,0),new V(0,0,1));v.cam=c;axoSet()}
+ else if(m==='mil'){c=makeOrtho(new V(0,0,D),new V(0,-1,0));v.cam=c;axoSet()}
  else{c=new THREE.PerspectiveCamera(35,1,.1,500);c.up.set(0,0,1);c.position.set(28,42,24);c.lookAt(0,0,0)}
  v.cam=c;return m==='con'}
+function axoSet(){const v=VW.persp,c=v.cam,D=60;
+ if(S.pm==='cav'){const a=S.cav.a*D2R,k=S.cav.k;v.shear=new THREE.Matrix4().set(1,0,-k*Math.cos(a),-k*Math.cos(a)*D,0,1,-k*Math.sin(a),-k*Math.sin(a)*D,0,0,1,0,0,0,0,1)}
+ else if(S.pm==='mil'){const t=S.mil*D2R,tg=v.ctl?v.ctl.target:new V();c.up.set(Math.sin(t),-Math.cos(t),0);c.lookAt(tg);v.shear=new THREE.Matrix4().set(1,0,0,0,0,1,1,D,0,0,1,0,0,0,0,1)}
+ const sp=v.el&&v.el.querySelector('.t span');if(sp&&(S.pm==='cav'||S.pm==='mil'))sp.textContent=axoT()}
+const axoT=()=>{const t=tr().pm[S.pm];return S.pm==='cav'?`${t} ${Math.round(S.cav.a)}° · ${fmt(Math.round(S.cav.k*100)/100)}`:S.pm==='mil'?`${t} ${Math.round(S.mil)}°`:t};
+function axoDrag(el){let p0=null;el.addEventListener('pointerdown',ev=>{if(ev.button!==0||!['cav','mil'].includes(S.pm)||ev.target.closest('.vb'))return;p0={x:ev.clientX,y:ev.clientY};el.setPointerCapture(ev.pointerId)});
+ el.addEventListener('pointermove',ev=>{if(!p0)return;const dx=ev.clientX-p0.x,dy=ev.clientY-p0.y;p0={x:ev.clientX,y:ev.clientY};
+  if(S.pm==='cav'){S.cav.a=((S.cav.a+dx*.4)%360+360)%360;S.cav.k=Math.min(1,Math.max(.1,S.cav.k-dy*.004))}else S.mil=((S.mil+dx*.4)%360+360)%360;axoSet()});
+ const up=()=>{if(p0){p0=null;save()}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 function ctlFor(k){const v=VW[k];if(v.ctl)v.ctl.dispose();const c=new THREE.OrbitControls(v.cam,v.el);c.target.set(0,0,0);
  if(k==='persp'&&S.pm==='iso')c.addEventListener('change',()=>{const d=v.cam.position.clone().normalize(),rot=d.dot(new V(1,1,1).normalize())<.9998;if(rot!==v.rot){v.rot=rot;const sp=v.el.querySelector('.t span');if(sp)sp.textContent=rot?tr().orto:tr().pm.iso}});
- if(!(k==='persp'&&['con','iso'].includes(S.pm||'con'))){c.enableRotate=false;c.screenSpacePanning=true;c.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};c.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN}}
+ if(!(k==='persp'&&['con','iso'].includes(S.pm||'con'))){c.enableRotate=false;c.screenSpacePanning=true;const ax=k==='persp'&&['cav','mil'].includes(S.pm);c.mouseButtons={LEFT:ax?null:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};c.touches={ONE:ax?null:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};if(ax&&!v.axoL){v.axoL=1;axoDrag(v.el)}}
  else{c.enableDamping=true;c.dampingFactor=.12}c.update();v.ctl=c}
 function setPM(m){S.pm=m;perspCam();ctlFor('persp');setLayers();save()}
 function camsReset(){
@@ -90,8 +99,8 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   if(k==='point'){if(g.rbc){rebCon(g.rbc.C,g.rbc.P,g.rbc.Pr,c);if(g.rbc.only){const q=(g.rbc.C.charn==='f'?P2:P1)(g.rbc.Pr),cr=pc(g.rbc.C.charn==='f'?2:1,c);ph(10);dot(q,cr,0,6);lab(q,e.name,cr);continue}}drawPoint(g.p,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:[g.p],c,name:e.name,point:true})}
   else if(k==='line'){lines.push(g);drawLine(g,e.name,c,multiL)}
   else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c)}
-  else if(k==='polygon'){if(used.has(String(e.id)))continue;drawPolygon(g,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
-  else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c);casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
+  else if(k==='polygon'){if(used.has(String(e.id)))continue;drawPolygon(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
+  else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
   else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,'XY'[i],c))}
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
   else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
@@ -100,10 +109,10 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
  if(sh.inter){let pi=0,li=0;const PN='IJKMNQ',LN='ijkmnq';
   for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
   for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}
- if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=(S_.g.ob?casters.filter(x=>x.id===S_.g.ob||x.alias===S_.g.ob):casters.filter(x=>x.sh)).map(x=>({...x,c:S_.c}));
+ B.shd=1;if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=(S_.g.ob?casters.filter(x=>x.id===S_.g.ob||x.alias===S_.g.ob):casters.filter(x=>x.sh)).map(x=>({...x,c:S_.c}));
   if(!S_.g.ob&&!cs.length)cs=casters.filter(x=>!x.point).map(x=>({...x,c:S_.c}));
   let ti=0;cs.forEach((s,i)=>{B.dim=S_.dim;B.tag={e:S_.ei,p:i*5};if(S_.g.rays)drawLightAids([s],L_,{rays:1});ph(i*5+1);if(S_.g.tg&&s.so)ti=drawTangent(s,L_,S_.g.tg,ti);ph(i*5+2);if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(i*5+3);if(S_.g.own&&s.so)drawOwn(s,L_);ph(i*5+4);if(ep&&!s.point&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
- B.dim=1;
+ B.shd=0;B.dim=1;
  B.tag=null}
 
 function drawPoint(p,n,c){const sh=S.show;
@@ -125,25 +134,32 @@ function drawPlane(pl,n,c){const sh=S.show;
  if(!sh.traces)return;
  const tr_=(n2,map,name,k,h0=0)=>{const q=pp(pl.n,pl.h,n2,h0);if(!q)return;const s=clipLine(q.p,q.d);if(!s)return;const a=map(s[0]),b=map(s[1]),cc=pc(k,c);seg([a,b],cc);lab(a.clone().lerp(b,.93),name,cc)};
  tr_(new V(0,0,1),P1,'h'+n,1);tr_(new V(0,1,0),P2,'f'+n,2);if(sh.ppp)tr_(new V(1,0,0),P3,'p'+n,3,S.px||0)}
-function drawPolygon(g,n,c){const sh=S.show,P=g.pts;
- if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});if(sh.fill)fill(P,c,.12);lab(P[0],n,c,1)}
- if(sh.proj){for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=P.map(PM[k]);seg(loop(M),pc(k,c));if(sh.fill)fill(M,pc(k,c),.1,0);lab(M[0],n+'₁₂₃'[k-1],pc(k,c))}if(!g.circle){ph(1);callV(P,c)}}}
+const vlTok=s=>String(s||'').match(/[A-Za-zΑ-Ωα-ω][′'″₀-₉0-9]*/g)||[];
+function vlNames(e,g){if(!e||e.v.vlon!=='1'||!g)return null;const T_=vlTok(e.v.vl),L=i=>String.fromCharCode(65+i%26);
+ if(e.k==='polygon'){if(g.circle)return null;return g.pts.map((_,i)=>T_[i]||L(i))}
+ if(e.k==='solid'){const pyr=e.type.startsWith('piramide'),n=pyr?g.V.length-1:g.V.length/2;if(n>=40||n!==Math.round(n))return null;
+  const pg=byId(e.v.pg),bt=pg&&pg.k==='polygon'&&pg.v.vlon==='1'?vlTok(pg.v.vl):[],base=[...Array(n)].map((_,i)=>T_[i]||bt[i]||L(i));
+  return pyr?[...base,T_[n]||'V']:[...base,...base.map((b,i)=>T_[n+i]||b+'′')]}return null}
+function vlLab(P,names,c,k){const g=[];P.forEach((p,i)=>{if(!names[i])return;const q=g.find(x=>x.p.distanceTo(p)<1e-4);const t=names[i]+(k?'₁₂₃'[k-1]:'');if(q)q.t.push(t);else g.push({p,t:[t]})});g.forEach(x=>lab(x.p,x.t.join(' ≡ '),c,k?0:1))}
+function drawPolygon(g,n,c,vl){const sh=S.show,P=g.pts;
+ if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});if(sh.fill)fill(P,c,.12);if(vl)vlLab(P,vl,c,0);else lab(P[0],n,c,1)}
+ if(sh.proj){for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=P.map(PM[k]);seg(loop(M),pc(k,c));if(sh.fill)fill(M,pc(k,c),.1,0);if(vl)vlLab(M,vl,pc(k,c),k);else lab(M[0],n+'₁₂₃'[k-1],pc(k,c))}if(!g.circle){ph(1);callV(P,c)}}}
 function epFill(M,c,a){if(M.length<3)return;const o=M[0];let n=new V();for(let i=1;i<M.length-1;i++){const t=M[i].clone().sub(o).cross(M[i+1].clone().sub(o));if(t.dot(n)<0)t.negate();n.add(t)}if(n.length()<1e-9)return;n.normalize();const u=(Math.abs(n.x)<.9?new V(1,0,0):new V(0,1,0)).cross(n).normalize(),w=n.clone().cross(u);
  const P=M.map(p=>({p,x:p.clone().sub(o).dot(u),y:p.clone().sub(o).dot(w)})).sort((a,b)=>a.x-b.x||a.y-b.y),cr=(a,b,q)=>(b.x-a.x)*(q.y-a.y)-(b.y-a.y)*(q.x-a.x),lo=[],hi=[];
  for(const q of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=1e-9)lo.pop();lo.push(q)}for(const q of P.slice().reverse()){while(hi.length>1&&cr(hi[hi.length-2],hi[hi.length-1],q)<=1e-9)hi.pop();hi.push(q)}
  const H=lo.slice(0,-1).concat(hi.slice(0,-1)).map(q=>q.p);if(H.length>2)fill(H,c,a,0)}
-function drawSolid(so,n,c){const sh=S.show;
+function drawSolid(so,n,c,vl){const sh=S.show;
  if(sh.space&&!B.ep){const pos=[];so.F.forEach(f=>{for(let i=1;i<f.length-1;i++)pos.push(...so.V[f[0]].toArray(),...so.V[f[i]].toArray(),...so.V[f[i+1]].toArray())});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,SOLIDMAT);m.layers.set(1);B.g.add(m);
   const oa=(S.opa??100)/100;for(const e of so.E)if(!(so.sm[e.f[0]]&&so.sm[e.f[1]])){seg([so.V[e.a],so.V[e.b]],c,{layer:1});if(oa<.99)seg([so.V[e.a],so.V[e.b]],c,{layer:1,dash:true,nd:true,o:Math.max(.05,(1-oa)*.85)})}
-  const top=so.V.reduce((a,b)=>b.z>a.z?b:a);lab(top,n,c,1)}
+  if(vl)vlLab(so.V,vl,c,0);else{const top=so.V.reduce((a,b)=>b.z>a.z?b:a);lab(top,n,c,1)}}
  if(!sh.proj)return;
  for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],ax=k===1?'z':k===2?'y':'x',seen=f=>f!==undefined&&so.N[f][ax]>1e-6,vis=[],hid=[];
   for(const e of so.E){const[f1,f2]=e.f,v1=seen(f1),v2=f2===undefined?v1:seen(f2);
    if(so.sm[f1]&&so.sm[f2]&&v1===v2)continue;(v1||v2?vis:hid).push(e)}
   ph(0);epFill(so.V.map(M),pc(k,c),.16);ph(1);if(sh.hidden)for(const e of hid)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c),{dash:true,o:.8});ph(0);
-  for(const e of vis)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c))}
+  for(const e of vis)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c));if(vl)vlLab(so.V.map(M),vl,pc(k,c),k)}
  if(so.V.length<40){ph(2);callV(so.V,c)}}
 function drawRebat(g,n,c0){const c=pc(g.charn==='f'?2:1,c0),sh=S.show,M=g.charn==='f'?P2:P1,sub=g.charn==='f'?'₂':'₁',hn=(g.charn==='f'?'f':'h')+n,ee=B.tag.e;B.tag.e=B.tag.own;ph(0);
  const s=clipLine(g.hinge.p,g.hinge.d);if(s){const a=M(s[0]),b=M(s[1]),hc=c;seg([a,b],hc,{o:.9});lab(a.clone().lerp(b,.06),'e'+sub+' ≡ '+hn+sub,hc)}

@@ -274,6 +274,7 @@ el:{cmd:'Γραμμή εντολών',bad:'Δεν κατανοήθηκε. Παρ
   section:{seccao:'επίπεδη τομή / αποκοπή',retaSolido:'ευθεία × στερεό'},rebat:{rebat:'κατάκλιση επιπέδου'},shadow:{conv:'συμβατικό φως',vetor:'δεδομένη διεύθυνση φωτός'}},
  lt0:'στον άξονα x',phpA:'στο π1 εμπρός',phpP:'στο π1 πίσω',pfpS:'στο π2 πάνω',pfpI:'στο π2 κάτω',d:['1ο δίεδρο','2ο δίεδρο','3ο δίεδρο','4ο δίεδρο'],noH:'χωρίς οριζόντιο ίχνος',noF:'χωρίς κατακόρυφο ίχνος',bad3:'ελλιπές',noCut:'το επίπεδο δεν τέμνει',noFig:'μόνο ίχνη',noHit:'η ευθεία δεν τέμνει',vtx:'κορυφές',sides:'πλευρές',dD:['1','2','3','4']},
 });
+{const VLT={es:'letras en los vértices',it:'lettere ai vertici',fr:'lettres aux sommets',de:'Eckpunkte beschriften',cs:'písmena ve vrcholech',hr:'slova u vrhovima',sl:'črke v ogliščih',sr:'slova u temenima',hu:'csúcsok betűi',pl:'litery w wierzchołkach',el:'γράμματα στις κορυφές',ru:'буквы в вершинах',tr:'köşe harfleri',ar:'أحرف الرؤوس',zh:'顶点字母',ja:'頂点の文字'};for(const k in VLT)if(L10N[k])L10N[k].vl=VLT[k]}
 const LANGN={pt:'Português',en:'English',es:'Español',it:'Italiano',fr:'Français',de:'Deutsch',cs:'Čeština',hr:'Hrvatski',sl:'Slovenščina',sr:'Srpski',hu:'Magyar',pl:'Polski',el:'Ελληνικά',ru:'Русский',tr:'Türkçe',ar:'العربية',zh:'中文',ja:'日本語'};
 const LORDER='cs de en es fr hr it hu pl pt sl sr tr el ru ar zh ja'.split(' ');
 {const merge=(b,o)=>{const r=Array.isArray(b)?[...b]:{...b};for(const k in o){const v=o[k];r[k]=v&&typeof v==='object'&&!Array.isArray(v)&&b&&typeof b[k]==='object'?merge(b[k],v):v}return r};
