@@ -95,7 +95,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
  const vis=S.ents.filter(e=>!e.hide),used=new Set(),IDX=new Map(S.ents.map((e,i)=>[String(e.id),i]));
  for(const e of vis){if(e.k==='solid')used.add(String(e.v.pg));if(e.k==='rebat'&&e.v.modo==='c'&&e.v.fg)used.add(String(e.v.fg));if(e.k==='section'&&e.type==='seccao'&&+e.v.keep)used.add(String(e.v.so))}
  const multiL=vis.filter(e=>e.k==='line').length>1,lines=[],planes=[],casters=[],shadows=[];
- for(const k of KORDER)for(const e of vis){if(e.k!==k)continue;const g=geo(String(e.id));if(!g)continue;const c=PAL[e.c%PAL.length];B.dim=S.sel!=null&&S.sel!==e.id?.5:1;
+ for(const k of KORDER)for(const e of vis){if(e.k!==k)continue;const g=geo(String(e.id));if(!g)continue;const c=colOf(e.c);B.dim=S.sel!=null&&S.sel!==e.id?.5:1;
   let ei=IDX.get(String(e.id));if(k==='rebat'&&e.v.fg&&IDX.has(String(e.v.fg)))ei=Math.max(ei,IDX.get(String(e.v.fg)));B.tag={e:ei,p:0,own:IDX.get(String(e.id))};
   if(k==='point'){if(g.rbc){rebCon(g.rbc.C,g.rbc.P,g.rbc.Pr,c);if(g.rbc.only){const q=(g.rbc.C.charn==='f'?P2:P1)(g.rbc.Pr),cr=pc(g.rbc.C.charn==='f'?2:1,c);ph(10);dot(q,cr,0,6);lab(q,e.name,cr);continue}}if(g.meth){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}drawPoint(g.p,e.name,c);B.tag.b=0;casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:[g.p],c,name:e.name,point:true})}
   else if(k==='line'){lines.push(g);drawLine(g,e.name,c,multiL)}

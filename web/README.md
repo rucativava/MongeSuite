@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.13.0: paleta de cores com 12 cores, fila de neutros (preto, três cinzentos, castanho), "outra cor…" pelo seletor nativo do sistema e fila de recentes; cores livres guardadas em hex no código do exercício (códigos antigos abrem iguais).
 - 0.12.4: opacidade contínua até 100 % (a superfície do sólido é desenhada por último; arestas invisíveis por cima).
 - 0.12.3: superfícies dos sólidos com opacidade abaixo de 100 % deixam de tapar o que está atrás (projeções nos planos, outras linhas); só a 100 % escondem.
 - 0.12.2: passos pela ordem de GD (projeção em VG, chamadas, outra projeção) em pontos, traços, polígonos, sólidos e figuras; reta × sólido mostra a construção com plano auxiliar π projetante (secção 1, 2, 3 em r₁, chamadas, secção₂, X₂ e Y₂, chamadas, X₁ e Y₁).

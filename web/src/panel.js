@@ -8,7 +8,7 @@ function fillRefs(e){const F=TYPES[e.k][e.type];let taken=new Set();
   if(k==='pl'&&e.k==='polygon'){e.v.pl='@h';continue}if(OPTIONAL.has(k)){e.v[k]='';continue}
   const c=S.ents.filter(x=>refOk(x,k)&&x.id!==e.id&&!taken.has(String(x.id))).pop();e.v[k]=c?String(c.id):'';if(c)taken.add(String(c.id))}}
 function addEnt(k,v={},name){const cnt=S.ents.filter(e=>e.k===k).length;
- const e={id:S.nid++,k,name:name||newName(k),type:DEFTYPE[k],v:{...DEF,...(k==='plane'?{af:40}:{}),...(k==='point'?{x:4-3*(cnt%4),y:2+cnt%3,z:3+cnt%4}:{}),...v},c:S.ents.length%PAL.length};
+ const e={id:S.nid++,k,name:name||newName(k),type:DEFTYPE[k],v:{...DEF,...(k==='plane'?{af:40}:{}),...(k==='point'?{x:4-3*(cnt%4),y:2+cnt%3,z:3+cnt%4}:{}),...v},c:S.ents.length%NHUE};
  fillRefs(e);S.ents.push(e);S.step=null;S.sel=e.id;commit(true)}
 const tog=keys=>keys.map(k=>`<button data-show="${k}" class="${S.show[k]?'on':''}">${k==='pcol'?`<span class="pcs"><i style="background:${PCOL[1]}"></i><i style="background:${PCOL[2]}"></i>${S.show.ppp?`<i style="background:${PCOL[3]}"></i>`:''}</span>`:''}${tr().show[k]}</button>`).join('');
 const F_VAL={naReta:'cv',bissetor:'giv'};
@@ -33,7 +33,7 @@ function card(e){const t=tr(),sel=S.sel===e.id,kind=e.k==='point'?t.K.point:Obje
   ${e.k==='rebat'?`<div class="row dyn"><label style="flex:1">${t.dyn} <span class="dv">${Math.round(e.v.din??100)}%</span><input type="range" data-din min="0" max="100" step="1" value="${e.v.din??100}"></label><button data-dinplay>${t.play}</button></div>`:''}
   ${['polygon','solid'].includes(e.k)?`<div class="row vlr"><button data-vlon class="${e.v.vlon==='1'?'on':''}">${t.vl}</button>${e.v.vlon==='1'?`<input data-vl value="${esc(e.v.vl||'')}" placeholder="${esc((vlNames(e,geo(String(e.id)))||[]).join(' '))}" aria-label="${t.vl}" style="flex:1;min-width:0">`:''}</div>`:''}
   ${S.ents.some(x=>x.k==='shadow')&&!['line','plane','shadow'].includes(e.k)&&!(e.k==='rebat'&&!(e.v.modo==='c'&&e.v.fg))?`<div class="row"><button data-cast class="${e.sh?'on':''}">${t.castSh}</button></div>`:''}</div>`}
- return`<div class="ent${sel?' sel':''}${e.hide?' off':''}" data-id="${e.id}"><div class="eh" data-pick><button class="hd" data-hd title="${t.reorder}" aria-label="${t.reorder} ${esc(e.name)}">⋮⋮</button><button class="sw" data-sw style="background:${PAL[e.c%PAL.length]}" title="${t.color}" aria-label="${t.color} ${esc(e.name)}" aria-expanded="${colOpen===e.id}"></button>${icon(e.k)}<span class="nm">${esc(e.name)}</span><span class="sub">${esc(kind)}</span><span class="sm">${esc(summary(e))}</span><button class="ic${e.hide?'':' on0'}" data-hide title="${t.visible}" aria-label="${t.visible} ${esc(e.name)}" aria-pressed="${!e.hide}">${e.hide?EYEX:EYE}</button><button class="ic" data-del title="${t.del}" aria-label="${t.del} ${esc(e.name)}">${TRASH}</button></div>${colOpen===e.id?`<div class="pal">${PAL.map((c,i)=>`<button data-col="${i}" style="background:${c}" class="${e.c%PAL.length===i?'on':''}" aria-label="${t.color} ${i+1}"></button>`).join('')}</div>`:''}${body}</div>`}
+ return`<div class="ent${sel?' sel':''}${e.hide?' off':''}" data-id="${e.id}"><div class="eh" data-pick><button class="hd" data-hd title="${t.reorder}" aria-label="${t.reorder} ${esc(e.name)}">⋮⋮</button><button class="sw" data-sw style="background:${colOf(e.c)}" title="${t.color}" aria-label="${t.color} ${esc(e.name)}" aria-expanded="${colOpen===e.id}"></button>${icon(e.k)}<span class="nm">${esc(e.name)}</span><span class="sub">${esc(kind)}</span><span class="sm">${esc(summary(e))}</span><button class="ic${e.hide?'':' on0'}" data-hide title="${t.visible}" aria-label="${t.visible} ${esc(e.name)}" aria-pressed="${!e.hide}">${e.hide?EYEX:EYE}</button><button class="ic" data-del title="${t.del}" aria-label="${t.del} ${esc(e.name)}">${TRASH}</button></div>${colOpen===e.id?palHTML(e):''}${body}</div>`}
 const stepTxt=k=>{const t=tr(),n=STEPS.length,st=k>0?STEPS[k-1]:null,e=st!=null?S.ents[Math.floor(st/100)]:null;return`${t.stepOf} ${k}/${n}${e?' · '+e.name+' · '+(st%100+1):''}`};
 function timeline(){const t=tr(),n=STEPS.length,k=S.step==null?n:S.step;
  return`<input type="range" id="step" min="0" max="${n}" step="1" value="${k}" aria-label="${t.build_}"><div class="row"><button data-play class="${playing?'on':''}">${playing?t.pause:t.play}</button><button data-stepback aria-label="${t.prev}">◀</button><button data-stepfwd aria-label="${t.next}">▶</button><button data-stepall class="${S.step==null?'on':''}">${t.allSteps}</button><span class="sub" id="stepv">${esc(stepTxt(k))}</span></div><p class="sub">${t.buildHint}</p>`}
@@ -87,7 +87,7 @@ P.addEventListener('toggle',ev=>{if(ev.target.id==='cmdd')cmdOpen=ev.target.open
 P.addEventListener('focusout',ev=>{const el=ev.target;if(el.dataset&&el.dataset.f==='name'){const e=ent(el);if(e)caret={id:e.id,s:el.selectionStart,e:el.selectionEnd}}});
 P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');if(!b)return;const d=b.dataset;
  if('sw'in d){ev.stopPropagation();const e=ent(b);colOpen=colOpen===e.id?null:e.id;return panel()}
- if(d.col!==undefined){const e=ent(b);e.c=+d.col;colOpen=null;return commit(true)}
+ if(d.col!==undefined){const e=ent(b);e.c=+d.col;colOpen=null;return commit(true)}if(d.colr!==undefined){const e=ent(b);e.c=d.colr;addRec(d.colr);colOpen=null;return commit(true)}
  if('hd'in d){ev.stopPropagation();return}
  if('undo'in d){if(undo())commit(true);return}
  if('redo'in d){if(redo())commit(true);return}
@@ -116,7 +116,11 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if('hide'in d){const e=ent(b);e.hide=!e.hide;return commit(true)}
  if('del'in d){const e=ent(b);S.ents=S.ents.filter(x=>x!==e);S.step=null;S.sel=null;return commit(true)}});
 const refreshSums=()=>P.querySelectorAll('.ent').forEach(el=>{const e=byId(el.dataset.id);if(e)el.querySelector('.sm').textContent=summary(e)});
+function palHTML(e){const t=tr(),sw=(c,i)=>`<button data-col="${i}" style="background:${c}" class="${typeof e.c!=='string'&&(e.c|0)%PAL.length===i?'on':''}" aria-label="${t.color} ${i+1}"></button>`,cur=colOf(e.c),rec=(S.crec||[]);
+ return`<div class="pal">${PAL.slice(0,NHUE).map(sw).join('')}<span class="br"></span>${PAL.slice(NHUE).map((c,i)=>sw(c,i+NHUE)).join('')}<label class="cx${typeof e.c==='string'&&!rec.includes(e.c)?' on':''}" title="${t.colOther}" style="${typeof e.c==='string'?'background:'+cur:''}">+<input type="color" data-colx value="${cur}" aria-label="${t.colOther}"></label>${rec.length?`<span class="br"></span>${rec.map(c=>`<button data-colr="${c}" style="background:${c}" class="${e.c===c?'on':''}" aria-label="${t.colOther} ${c}"></button>`).join('')}`:''}</div>`}
+const addRec=c=>{S.crec=[c,...(S.crec||[]).filter(x=>x!==c)].slice(0,NHUE)};
 P.addEventListener('input',ev=>{const el=ev.target;
+ if(el.dataset.colx!==undefined){const e=ent(el);if(e){e.c=el.value.toLowerCase();el.parentNode.style.background=e.c;const sw=el.closest('.ent').querySelector('.sw');if(sw)sw.style.background=e.c;commit()}return}
  if(el.id==='lw'){S.lw=+el.value;$('#lwv').textContent=fmt(S.lw);setLW();return save()}
  if(el.id==='fs'){S.fs=+el.value;$('#fsv').textContent=S.fs;return save()}
  if(el.id==='op'){S.opa=+el.value;$('#opv').textContent=S.opa+'%';return commit()}
@@ -129,7 +133,7 @@ P.addEventListener('input',ev=>{const el=ev.target;
  else if(el.dataset.f==='name'){e.name=el.value;el.closest('.ent').querySelector('.nm').textContent=e.name}
  else return;
  commit();refreshSums()});
-P.addEventListener('change',ev=>{if(ev.target.id==='langsel'){S.lang=ev.target.value;return commit(true)}const el=ev.target,e=el.closest('.ent')&&ent(el);if(!e)return;
+P.addEventListener('change',ev=>{if(ev.target.id==='langsel'){S.lang=ev.target.value;return commit(true)}if(ev.target.dataset.colx!==undefined){const e=ent(ev.target);if(e){e.c=ev.target.value.toLowerCase();addRec(e.c);colOpen=null;commit(true)}return}const el=ev.target,e=el.closest('.ent')&&ent(el);if(!e)return;
  if(el.dataset.f==='type'){e.type=el.value;fillRefs(e);commit(true)}
  else if(el.dataset.r){e.v[el.dataset.r]=el.value;if(['at','unk','cv','giv','modo','pl','ob'].includes(el.dataset.r))commit(true);else{commit();refreshSums()}}
  else if(el.dataset.f==='name'){if(!e.name){e.name='?';el.value='?'}commit();P.querySelectorAll(`option[value="${e.id}"]`).forEach(o=>o.textContent=e.name);refreshSums()}});
@@ -169,7 +173,7 @@ async function fromDNA(txt){const t=tr(),msg=s=>{const m=$('#dnamsg');if(m)m.tex
   const o=JSON.parse(new TextDecoder().decode(u));if(!o||!Array.isArray(o.e))throw 0;
   const ents=o.e.map(r=>{const k=KORDER[r[1]];if(!k||!TYPES[k][r[3]])throw 0;const v={...DEF};
    for(const[a,b]of Object.entries(r[4]||{}))if(typeof b==='number'&&isFinite(b)||typeof b==='string'&&b.length<12)v[a]=b;
-   return{id:+r[0]|0,k,name:String(r[2]).slice(0,8)||'?',type:r[3],v,c:(+r[5]|0)%PAL.length,hide:!!r[6],sh:!!r[7]}});
+   return{id:+r[0]|0,k,name:String(r[2]).slice(0,8)||'?',type:r[3],v,c:typeof r[5]==='string'&&/^#[0-9a-f]{6}$/i.test(r[5])?r[5].toLowerCase():(+r[5]|0)%PAL.length,hide:!!r[6],sh:!!r[7]}});
   if(new Set(ents.map(e=>e.id)).size!==ents.length)throw 0;
   if(ents.some(e=>e.sh)&&!ents.some(e=>e.k==='shadow'))ents.push(shadowEnt(Math.max(0,...ents.map(e=>e.id))+1,Array.isArray(o.l)?o.l:null,0,0));
   S.step=null;S.ents=ents;S.nid=Math.max(0,...ents.map(e=>e.id))+1;S.sel=null;
