@@ -8,7 +8,7 @@ pt:{sketch:'Esboço de uma versão web da MongeSuite. A épura (com a PPP opcion
 cmd:'Linha de comando',cmdHint:'Ponto em notação de GD: nome(abcissa; afastamento; cota). Enter para criar.',bad:'Não percebi. Exemplo: P(3; -2; 4)',
 add:'Criar',entities:'Entidades',none:'Ainda não há entidades.',name:'nome',type:'tipo',visible:'visível',del:'apagar',
 K:{point:'ponto',line:'reta',plane:'plano',polygon:'figura',solid:'sólido',section:'secção / interseção',rebat:'rebatimento',shadow:'sombra'},
-geo:'Visualização',ref:'Mostrar elementos',ann:'Mostrar · anotação',lay:{h:'lado a lado',v:'empilhadas',ep:'só épura',persp:'só perspetiva'},
+showH:'Mostrar',objH:'objetos',refH:'referência',lookH:'Aparência',geo:'Visualização',ref:'Mostrar elementos',ann:'Mostrar · anotação',lay:{h:'lado a lado',v:'empilhadas',ep:'só épura',persp:'só perspetiva'},
 fold:'Rebatimento na perspetiva',foldHint:'A épura está sempre rebatida; este cursor só move o PFP (e o PPP) na perspetiva.',space3d:'espaço',epura:'rebatido',
 light:'Luz',lightHint:'Direção dos raios luminosos. A convencional é (-1; -1; -1): da esquerda, de cima e da frente.',conv_:'convencional',
 views:'Vistas',all:'todas',reset:'repor câmaras',file:'Exercício',prev:'passo anterior',next:'passo seguinte',lw:'espessura das linhas',fs:'tamanho das letras',vl:'letras nos vértices',castSh:'projeta sombra',dyn:'rebatimento dinâmico (na perspetiva)',undo:'desfazer',redo:'refazer',reorder:'arrastar para reordenar (ou setas ↑ ↓)',shHint:'Só as entidades com “projeta sombra” ativo fazem sombra. A separatriz aparece mais grossa e os planos tangentes luminosos ligam-na à sombra.',greek:'letras gregas',build_:'Construção',play:'▶ reproduzir',pause:'❚❚ pausa',allSteps:'tudo',stepOf:'passo',buildHint:'Mostra a construção em micro-passos, pela ordem da lista de entidades (arrastar ⋮⋮ para reordenar): projeções, linhas de chamada, arcos, medidas transportadas, resultado.',color:'cor',dna:'Código do exercício',copy:'gerar e copiar',open_:'abrir código',dnaHint:'Todo o exercício num só texto: copia-o para guardar ou partilhar, cola-o aqui e carrega em abrir.',copied:'Código copiado.',made:'Código gerado: seleciona e copia.',badCode:'Este código não é válido.',opened:'Exercício aberto.',load:'carregar',clear:'limpar tudo',lang:'Língua',
@@ -61,7 +61,7 @@ en:{sketch:'Sketch of a web version of MongeSuite. The two-view drawing (with th
 cmd:'Command line',cmdHint:'Point in descriptive geometry notation: name(abscissa; distance from PFP; height). Enter to create.',bad:'Not understood. Example: P(3; -2; 4)',
 add:'Create',entities:'Entities',none:'No entities yet.',name:'name',type:'type',visible:'visible',del:'delete',
 K:{point:'point',line:'line',plane:'plane',polygon:'figure',solid:'solid',section:'section / intersection',rebat:'rebatment',shadow:'shadow'},
-geo:'Display',ref:'Show elements',ann:'Show · annotation',lay:{h:'side by side',v:'stacked',ep:'drawing only',persp:'perspective only'},
+showH:'Show',objH:'objects',refH:'reference',lookH:'Appearance',geo:'Display',ref:'Show elements',ann:'Show · annotation',lay:{h:'side by side',v:'stacked',ep:'drawing only',persp:'perspective only'},
 fold:'Fold in the perspective',foldHint:'The two-view drawing is always folded; this slider only moves PFP (and PPP) in the perspective.',space3d:'space',epura:'folded',
 light:'Light',lightHint:'Direction of the light rays. The conventional one is (-1; -1; -1).',conv_:'conventional',
 views:'Views',all:'all',reset:'reset cameras',file:'Exercise',prev:'previous step',next:'next step',lw:'line weight',fs:'label size',vl:'vertex letters',castSh:'casts shadow',dyn:'dynamic rebatment (in the perspective)',undo:'undo',redo:'redo',reorder:'drag to reorder (or ↑ ↓ keys)',shHint:'Only entities with “casts shadow” on cast a shadow. The separatrix is drawn thicker and the tangent light planes join it to the shadow.',greek:'Greek letters',build_:'Construction',play:'▶ play',pause:'❚❚ pause',allSteps:'all',stepOf:'step',buildHint:'Shows the construction in micro-steps, in the order of the entity list (drag ⋮⋮ to reorder).',color:'colour',dna:'Exercise code',copy:'make and copy',open_:'open code',dnaHint:'The whole exercise as one text: copy it to save or share, paste it here and press open.',copied:'Code copied.',made:'Code made: select and copy it.',badCode:'This code is not valid.',opened:'Exercise opened.',load:'load',clear:'clear all',lang:'Language',
@@ -115,12 +115,12 @@ const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
 const DEF={x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
  ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0',tg:'0',own:'0',vlon:'0',vl:''};
 const OPTIONAL=new Set(['at','p4','p5','p6','fg','ob']);
-const SHOWG={geo:['space','proj','pcol','fill','hidden'],ref:['traces','inter','shv','calls','labels','planes','pl234','diedros','bis','grid']};
+const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','fill']};
 const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow'];
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.10.1',VDATE='15 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.11.0',VDATE='15 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(1,'A',8,2,5,0),P_(2,'O',1,4,1,1),

@@ -48,12 +48,10 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  <h2>${t.add}</h2><div class="row">${KORDER.map(k=>`<button data-add="${k}" class="addb">${icon(k)}${t.K[k]}</button>`).join('')}</div>
  <h2>${t.entities}</h2><div id="ents">${S.ents.map(card).join('')||`<p class="sub">${t.none}</p>`}</div>
  <h2>${t.build_}</h2>${timeline()}
- <h2>${t.geo}</h2><div class="row">${tog(SHOWG.geo)}</div><label style="display:block;margin-top:6px">${t.op} <span id="opv">${S.opa}%</span><input type="range" id="op" min="0" max="100" step="1" value="${S.opa}"></label>
- <h2>${t.ref}</h2><div class="row">${tog(SHOWG.ref)}</div>
- <h2>${t.fold}</h2><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}">
- <div class="row"><button data-fold="0" class="${S.fold===0?'on':''}">${t.space3d}</button><button data-fold="90" class="${S.fold===90?'on':''}">${t.epura}</button><span class="sub" id="foldv">${Math.round(S.fold)}°</span></div><p class="sub">${t.foldHint}</p>
- <h2>${t.views}</h2><div class="row">${Object.keys(t.lay).map(k=>`<button data-lay="${k}" class="${S.lay===k?'on':''}">${t.lay[k]}</button>`).join('')}</div><div class="row" style="margin-top:4px"><button data-reset>${t.reset}</button></div>
+ <h2>${t.showH}</h2><h3>${t.objH}</h3><div class="row">${tog(SHOWG.obj)}</div><h3>${t.refH}</h3><div class="row">${tog(SHOWG.ref)}</div>
+ <h2>${t.lookH}</h2><div class="row">${tog(SHOWG.look)}</div><label style="display:block;margin-top:6px">${t.op} <span id="opv">${S.opa}%</span><input type="range" id="op" min="0" max="100" step="1" value="${S.opa}"></label>
  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:6px"><label>${t.lw} <span id="lwv">${fmt(S.lw)}</span><input type="range" id="lw" min=".5" max="5" step=".25" value="${S.lw}"></label><label>${t.fs} <span id="fsv">${S.fs}</span><input type="range" id="fs" min="8" max="32" step="1" value="${S.fs}"></label></div>
+ <h2>${t.views}</h2><div class="row"><button data-vw="ep" class="${S.lay!=='persp'?'on':''}">${t.v_ep}</button><button data-vw="persp" class="${S.lay!=='ep'?'on':''}">${t.v_persp}</button></div>
  <p class="sub">${t.tips}</p>
  <h2>${t.file}</h2><div class="row"><select id="preset" aria-label="${t.file}" style="flex:1;min-width:0">${Object.keys(PRESETS).map(k=>`<option value="${k}"${S.preset===k?' selected':''}>${t.presets[k]}</option>`).join('')}</select><button data-preset>${t.load}</button><button data-clear>${t.clear}</button></div>
  <h3>${t.dna}</h3><textarea id="dna" rows="3" spellcheck="false" aria-label="${t.dna}" placeholder="MS1.…"></textarea><div class="row" style="margin-top:4px"><button data-dna>${t.copy}</button><button data-undna>${t.open_}</button></div><p class="sub" id="dnamsg">${t.dnaHint}</p>
@@ -62,8 +60,8 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  <div class="foot"><h2></h2><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></div>`;
  VW.ep.el.querySelector('.t').innerHTML=`${t.v_ep} <span>${t.vt_ep}</span>`;
  VW.persp.el.querySelector('.t').innerHTML=S.pm==='con'?t.v_persp:`${t.v_axo} <span>${axoT()}</span>`;
- VW.ep.el.querySelector('.vb').innerHTML=`${S.show.ppp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}<button data-pppv class="${S.show.ppp?'on':''}" title="${t.show.ppp}">PPP</button>`;
- VW.persp.el.querySelector('.vb').innerHTML=Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}">${t.pm[m]}</button>`).join('');
+ VW.ep.el.querySelector('.vb').innerHTML=`${S.show.ppp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}<button data-pppv class="${S.show.ppp?'on':''}" title="${t.show.ppp}">PPP</button><button data-reset title="${t.reset}" aria-label="${t.reset}">⟲</button>`;
+ VW.persp.el.querySelector('.vb').innerHTML=Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}">${t.pm[m]}</button>`).join('')+`<button data-reset title="${t.reset}" aria-label="${t.reset}">⟲</button><span class="brk"></span><span title="${t.fold}">${t.fold}</span><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}"><span id="foldv" style="display:inline-block;min-width:4ch;text-align:right">${Math.round(S.fold)}°</span>`;
  const sb=$('#spbtn');sb.title=S.lay==='v'?t.toSide:t.toStack;sb.setAttribute('aria-label',sb.title);$('#split').title=t.splitT;
  sb.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13"/>${S.lay==='v'?'<path d="M8 1.5v13"/>':'<path d="M1.5 8h13"/>'}</svg>`;
  layout();const pn=$('#panel');pn.scrollTop=sc;if(fk){const el=pn.querySelector(fk);if(el)el.focus({preventScroll:true})}}
@@ -73,9 +71,10 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
  for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
 views.querySelectorAll('.vb').forEach(b=>['pointerdown','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button');if(!b)return;
+ if(b.dataset.reset!==undefined){camsReset();return}
  if(b.dataset.pm){if(b.dataset.pm===S.pm&&(S.pm==='cav'||S.pm==='mil')){if(S.pm==='cav')S.cav={a:45,k:.5};else S.mil=30;axoSet();save();return panel()}setPM(b.dataset.pm);return panel()}
  if('pppv'in b.dataset){S.show.ppp=!S.show.ppp;return commit(true)}});
-views.addEventListener('input',ev=>{if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=(+S.px||0).toFixed(1);commit()});
+views.addEventListener('input',ev=>{if(ev.target.id==='fold'){S.fold=+ev.target.value;$('#foldv').textContent=S.fold+'°';return commit()}if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=(+S.px||0).toFixed(1);commit()});
 {const SP=$('#split');SP.addEventListener('pointerdown',ev=>{if(ev.target.closest('#spbtn'))return;ev.preventDefault();SP.setPointerCapture(ev.pointerId);
  const mv=e=>{const r=views.getBoundingClientRect();S.split=Math.max(.15,Math.min(.85,S.lay==='v'?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width));layout()},
   up=()=>{SP.removeEventListener('pointermove',mv);SP.removeEventListener('pointerup',up);save()};SP.addEventListener('pointermove',mv);SP.addEventListener('pointerup',up)});
@@ -106,6 +105,7 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if(d.show){S.show[d.show]=!S.show[d.show];setLayers();return commit(true)}
  if(d.fold!==undefined)return animFold(+d.fold);
  if(d.lay!==undefined){S.lay=d.lay;save();return panel()}
+ if(d.vw!==undefined){const on={ep:S.lay!=='persp',persp:S.lay!=='ep'},o=S.ori||'h';on[d.vw]=!on[d.vw];if(!on.ep&&!on.persp)return;if(S.lay==='h'||S.lay==='v')S.ori=S.lay;S.lay=on.ep&&on.persp?(S.ori||'h'):on.ep?'ep':'persp';save();return panel()}
  if('reset'in d)return camsReset();
  if('preset'in d){const f=fresh($('#preset').value);S.ents=f.ents;S.nid=f.nid;S.sel=f.sel;S.preset=f.preset;S.step=null;return commit(true)}
  if('dna'in d)return toDNA();if('undna'in d)return fromDNA($('#dna').value);

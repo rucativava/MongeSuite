@@ -58,7 +58,7 @@ summary{cursor:pointer;list-style:none;padding:2px 0}summary::-webkit-details-ma
 #split:hover::after{content:'';position:absolute;background:#000;pointer-events:none;z-index:-1}#split.h:hover::after{left:5px;top:0;bottom:0;width:1px}#split.v:hover::after{top:5px;left:0;right:0;height:1px}
 #spbtn{position:absolute;width:28px;height:28px;padding:0;background:#fff;border:1px solid #000;color:#000;cursor:pointer;display:flex;align-items:center;justify-content:center}#spbtn:hover{background:#000;color:#fff}
 #split.h #spbtn{left:-8px;bottom:12px}#split.v #spbtn{top:-8px;right:12px}#views.tb .vp[data-v=persp] .vb{top:26px}
-.vb{position:absolute;right:8px;top:6px;z-index:2;display:flex;gap:4px;align-items:center;font-size:11px}
+.vb{position:absolute;right:8px;top:6px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;align-items:center;font-size:11px;max-width:calc(100% - 150px)}.vb .brk{flex-basis:100%;height:0}
 .vb button{background:#fff;color:#000;border:1px solid #000;padding:3px 7px;font:inherit;font-size:11px;cursor:pointer}.vb button.on{background:#000;color:#fff}.vb input[type=range]{width:110px;accent-color:#000}.vb span{color:#777}
 #views.max .vp:not(.act){display:none}
 #views.max .vp.act{grid-area:1/1/-1/-1;border:0}
@@ -109,7 +109,7 @@ pt:{sketch:'Esboço de uma versão web da MongeSuite. A épura (com a PPP opcion
 cmd:'Linha de comando',cmdHint:'Ponto em notação de GD: nome(abcissa; afastamento; cota). Enter para criar.',bad:'Não percebi. Exemplo: P(3; -2; 4)',
 add:'Criar',entities:'Entidades',none:'Ainda não há entidades.',name:'nome',type:'tipo',visible:'visível',del:'apagar',
 K:{point:'ponto',line:'reta',plane:'plano',polygon:'figura',solid:'sólido',section:'secção / interseção',rebat:'rebatimento',shadow:'sombra'},
-geo:'Visualização',ref:'Mostrar elementos',ann:'Mostrar · anotação',lay:{h:'lado a lado',v:'empilhadas',ep:'só épura',persp:'só perspetiva'},
+showH:'Mostrar',objH:'objetos',refH:'referência',lookH:'Aparência',geo:'Visualização',ref:'Mostrar elementos',ann:'Mostrar · anotação',lay:{h:'lado a lado',v:'empilhadas',ep:'só épura',persp:'só perspetiva'},
 fold:'Rebatimento na perspetiva',foldHint:'A épura está sempre rebatida; este cursor só move o PFP (e o PPP) na perspetiva.',space3d:'espaço',epura:'rebatido',
 light:'Luz',lightHint:'Direção dos raios luminosos. A convencional é (-1; -1; -1): da esquerda, de cima e da frente.',conv_:'convencional',
 views:'Vistas',all:'todas',reset:'repor câmaras',file:'Exercício',prev:'passo anterior',next:'passo seguinte',lw:'espessura das linhas',fs:'tamanho das letras',vl:'letras nos vértices',castSh:'projeta sombra',dyn:'rebatimento dinâmico (na perspetiva)',undo:'desfazer',redo:'refazer',reorder:'arrastar para reordenar (ou setas ↑ ↓)',shHint:'Só as entidades com “projeta sombra” ativo fazem sombra. A separatriz aparece mais grossa e os planos tangentes luminosos ligam-na à sombra.',greek:'letras gregas',build_:'Construção',play:'▶ reproduzir',pause:'❚❚ pausa',allSteps:'tudo',stepOf:'passo',buildHint:'Mostra a construção em micro-passos, pela ordem da lista de entidades (arrastar ⋮⋮ para reordenar): projeções, linhas de chamada, arcos, medidas transportadas, resultado.',color:'cor',dna:'Código do exercício',copy:'gerar e copiar',open_:'abrir código',dnaHint:'Todo o exercício num só texto: copia-o para guardar ou partilhar, cola-o aqui e carrega em abrir.',copied:'Código copiado.',made:'Código gerado: seleciona e copia.',badCode:'Este código não é válido.',opened:'Exercício aberto.',load:'carregar',clear:'limpar tudo',lang:'Língua',
@@ -162,7 +162,7 @@ en:{sketch:'Sketch of a web version of MongeSuite. The two-view drawing (with th
 cmd:'Command line',cmdHint:'Point in descriptive geometry notation: name(abscissa; distance from PFP; height). Enter to create.',bad:'Not understood. Example: P(3; -2; 4)',
 add:'Create',entities:'Entities',none:'No entities yet.',name:'name',type:'type',visible:'visible',del:'delete',
 K:{point:'point',line:'line',plane:'plane',polygon:'figure',solid:'solid',section:'section / intersection',rebat:'rebatment',shadow:'shadow'},
-geo:'Display',ref:'Show elements',ann:'Show · annotation',lay:{h:'side by side',v:'stacked',ep:'drawing only',persp:'perspective only'},
+showH:'Show',objH:'objects',refH:'reference',lookH:'Appearance',geo:'Display',ref:'Show elements',ann:'Show · annotation',lay:{h:'side by side',v:'stacked',ep:'drawing only',persp:'perspective only'},
 fold:'Fold in the perspective',foldHint:'The two-view drawing is always folded; this slider only moves PFP (and PPP) in the perspective.',space3d:'space',epura:'folded',
 light:'Light',lightHint:'Direction of the light rays. The conventional one is (-1; -1; -1).',conv_:'conventional',
 views:'Views',all:'all',reset:'reset cameras',file:'Exercise',prev:'previous step',next:'next step',lw:'line weight',fs:'label size',vl:'vertex letters',castSh:'casts shadow',dyn:'dynamic rebatment (in the perspective)',undo:'undo',redo:'redo',reorder:'drag to reorder (or ↑ ↓ keys)',shHint:'Only entities with “casts shadow” on cast a shadow. The separatrix is drawn thicker and the tangent light planes join it to the shadow.',greek:'Greek letters',build_:'Construction',play:'▶ play',pause:'❚❚ pause',allSteps:'all',stepOf:'step',buildHint:'Shows the construction in micro-steps, in the order of the entity list (drag ⋮⋮ to reorder).',color:'colour',dna:'Exercise code',copy:'make and copy',open_:'open code',dnaHint:'The whole exercise as one text: copy it to save or share, paste it here and press open.',copied:'Code copied.',made:'Code made: select and copy it.',badCode:'This code is not valid.',opened:'Exercise opened.',load:'load',clear:'clear all',lang:'Language',
@@ -216,12 +216,12 @@ const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
 const DEF={x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
  ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0',tg:'0',own:'0',vlon:'0',vl:''};
 const OPTIONAL=new Set(['at','p4','p5','p6','fg','ob']);
-const SHOWG={geo:['space','proj','pcol','fill','hidden'],ref:['traces','inter','shv','calls','labels','planes','pl234','diedros','bis','grid']};
+const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','fill']};
 const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow'];
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.10.1',VDATE='15 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.11.0',VDATE='15 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(1,'A',8,2,5,0),P_(2,'O',1,4,1,1),
@@ -536,6 +536,7 @@ el:{cmd:'Γραμμή εντολών',bad:'Δεν κατανοήθηκε. Παρ
 {const VLT={es:'letras en los vértices',it:'lettere ai vertici',fr:'lettres aux sommets',de:'Eckpunkte beschriften',cs:'písmena ve vrcholech',hr:'slova u vrhovima',sl:'črke v ogliščih',sr:'slova u temenima',hu:'csúcsok betűi',pl:'litery w wierzchołkach',el:'γράμματα στις κορυφές',ru:'буквы в вершинах',tr:'köşe harfleri',ar:'أحرف الرؤوس',zh:'顶点字母',ja:'頂点の文字'};for(const k in VLT)if(L10N[k])L10N[k].vl=VLT[k]}
 {const PLT={es:'planos en los diedros 2.º–4.º',it:'piani nei diedri II–IV',fr:'plans dans les dièdres II–IV',de:'Ebenen in den Quadranten II–IV',cs:'průmětny v kvadrantech II–IV',hr:'ravnine u kvadrantima II–IV',sl:'ravnini v kvadrantih II–IV',sr:'ravni u kvadrantima II–IV',hu:'képsíkok a II–IV. térnegyedben',pl:'rzutnie w ćwiartkach II–IV',el:'επίπεδα στα δίεδρα 2–4',ru:'плоскости в четвертях II–IV',tr:'II–IV. bölgelerde düzlemler',ar:'المستويات في الزوايا الزوجية 2–4',zh:'第二至第四分角的投影面',ja:'第2〜第4象限の投影面'};for(const k in PLT)if(L10N[k]&&L10N[k].show)L10N[k].show.pl234=PLT[k]}
 {const IT={es:['intersección de dos objetos','objeto A','objeto B'],it:['intersezione di due oggetti','oggetto A','oggetto B'],fr:['intersection de deux objets','objet A','objet B'],de:['Schnitt zweier Objekte','Objekt A','Objekt B'],cs:['průnik dvou objektů','objekt A','objekt B'],hr:['presjek dvaju objekata','objekt A','objekt B'],sl:['presek dveh objektov','objekt A','objekt B'],sr:['presek dva objekta','objekat A','objekat B'],hu:['két objektum metszése','A objektum','B objektum'],pl:['przenikanie dwóch obiektów','obiekt A','obiekt B'],el:['τομή δύο αντικειμένων','αντικείμενο A','αντικείμενο B'],ru:['пересечение двух объектов','объект A','объект B'],tr:['iki nesnenin arakesiti','nesne A','nesne B'],ar:['تقاطع جسمين','الجسم A','الجسم B'],zh:['两个对象的交线','对象 A','对象 B'],ja:['2つの対象の交わり','対象 A','対象 B']};for(const k in IT){const L=L10N[k];if(!L)continue;if(L.ty&&L.ty.section)L.ty.section.inter=IT[k][0];if(L.f){L.f.oA=IT[k][1];L.f.oB=IT[k][2]}}}
+{const SH={es:['Mostrar','objetos','referencia','Apariencia'],it:['Mostra','oggetti','riferimento','Aspetto'],fr:['Afficher','objets','référence','Apparence'],de:['Anzeigen','Objekte','Bezug','Darstellung'],cs:['Zobrazit','objekty','reference','Vzhled'],hr:['Prikaži','objekti','referenca','Izgled'],sl:['Prikaži','objekti','referenca','Videz'],sr:['Prikaži','objekti','referenca','Izgled'],hu:['Megjelenítés','objektumok','viszonyítás','Megjelenés'],pl:['Pokaż','obiekty','odniesienie','Wygląd'],el:['Εμφάνιση','αντικείμενα','αναφορά','Όψη'],ru:['Показать','объекты','опорные','Вид'],tr:['Göster','nesneler','referans','Görünüm'],ar:['إظهار','الأجسام','المرجع','المظهر'],zh:['显示','对象','参考','外观'],ja:['表示','対象','基準','外観']};for(const k in SH){const L=L10N[k];if(!L)continue;[L.showH,L.objH,L.refH,L.lookH]=SH[k]}}
 const LANGN={pt:'Português',en:'English',es:'Español',it:'Italiano',fr:'Français',de:'Deutsch',cs:'Čeština',hr:'Hrvatski',sl:'Slovenščina',sr:'Srpski',hu:'Magyar',pl:'Polski',el:'Ελληνικά',ru:'Русский',tr:'Türkçe',ar:'العربية',zh:'中文',ja:'日本語'};
 const LORDER='cs de en es fr hr it hu pl pt sl sr tr el ru ar zh ja'.split(' ');
 {const merge=(b,o)=>{const r=Array.isArray(b)?[...b]:{...b};for(const k in o){const v=o[k];r[k]=v&&typeof v==='object'&&!Array.isArray(v)&&b&&typeof b[k]==='object'?merge(b[k],v):v}return r};
@@ -1117,12 +1118,10 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  <h2>${t.add}</h2><div class="row">${KORDER.map(k=>`<button data-add="${k}" class="addb">${icon(k)}${t.K[k]}</button>`).join('')}</div>
  <h2>${t.entities}</h2><div id="ents">${S.ents.map(card).join('')||`<p class="sub">${t.none}</p>`}</div>
  <h2>${t.build_}</h2>${timeline()}
- <h2>${t.geo}</h2><div class="row">${tog(SHOWG.geo)}</div><label style="display:block;margin-top:6px">${t.op} <span id="opv">${S.opa}%</span><input type="range" id="op" min="0" max="100" step="1" value="${S.opa}"></label>
- <h2>${t.ref}</h2><div class="row">${tog(SHOWG.ref)}</div>
- <h2>${t.fold}</h2><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}">
- <div class="row"><button data-fold="0" class="${S.fold===0?'on':''}">${t.space3d}</button><button data-fold="90" class="${S.fold===90?'on':''}">${t.epura}</button><span class="sub" id="foldv">${Math.round(S.fold)}°</span></div><p class="sub">${t.foldHint}</p>
- <h2>${t.views}</h2><div class="row">${Object.keys(t.lay).map(k=>`<button data-lay="${k}" class="${S.lay===k?'on':''}">${t.lay[k]}</button>`).join('')}</div><div class="row" style="margin-top:4px"><button data-reset>${t.reset}</button></div>
+ <h2>${t.showH}</h2><h3>${t.objH}</h3><div class="row">${tog(SHOWG.obj)}</div><h3>${t.refH}</h3><div class="row">${tog(SHOWG.ref)}</div>
+ <h2>${t.lookH}</h2><div class="row">${tog(SHOWG.look)}</div><label style="display:block;margin-top:6px">${t.op} <span id="opv">${S.opa}%</span><input type="range" id="op" min="0" max="100" step="1" value="${S.opa}"></label>
  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:6px"><label>${t.lw} <span id="lwv">${fmt(S.lw)}</span><input type="range" id="lw" min=".5" max="5" step=".25" value="${S.lw}"></label><label>${t.fs} <span id="fsv">${S.fs}</span><input type="range" id="fs" min="8" max="32" step="1" value="${S.fs}"></label></div>
+ <h2>${t.views}</h2><div class="row"><button data-vw="ep" class="${S.lay!=='persp'?'on':''}">${t.v_ep}</button><button data-vw="persp" class="${S.lay!=='ep'?'on':''}">${t.v_persp}</button></div>
  <p class="sub">${t.tips}</p>
  <h2>${t.file}</h2><div class="row"><select id="preset" aria-label="${t.file}" style="flex:1;min-width:0">${Object.keys(PRESETS).map(k=>`<option value="${k}"${S.preset===k?' selected':''}>${t.presets[k]}</option>`).join('')}</select><button data-preset>${t.load}</button><button data-clear>${t.clear}</button></div>
  <h3>${t.dna}</h3><textarea id="dna" rows="3" spellcheck="false" aria-label="${t.dna}" placeholder="MS1.…"></textarea><div class="row" style="margin-top:4px"><button data-dna>${t.copy}</button><button data-undna>${t.open_}</button></div><p class="sub" id="dnamsg">${t.dnaHint}</p>
@@ -1131,8 +1130,8 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  <div class="foot"><h2></h2><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></div>`;
  VW.ep.el.querySelector('.t').innerHTML=`${t.v_ep} <span>${t.vt_ep}</span>`;
  VW.persp.el.querySelector('.t').innerHTML=S.pm==='con'?t.v_persp:`${t.v_axo} <span>${axoT()}</span>`;
- VW.ep.el.querySelector('.vb').innerHTML=`${S.show.ppp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}<button data-pppv class="${S.show.ppp?'on':''}" title="${t.show.ppp}">PPP</button>`;
- VW.persp.el.querySelector('.vb').innerHTML=Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}">${t.pm[m]}</button>`).join('');
+ VW.ep.el.querySelector('.vb').innerHTML=`${S.show.ppp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}<button data-pppv class="${S.show.ppp?'on':''}" title="${t.show.ppp}">PPP</button><button data-reset title="${t.reset}" aria-label="${t.reset}">⟲</button>`;
+ VW.persp.el.querySelector('.vb').innerHTML=Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}">${t.pm[m]}</button>`).join('')+`<button data-reset title="${t.reset}" aria-label="${t.reset}">⟲</button><span class="brk"></span><span title="${t.fold}">${t.fold}</span><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}"><span id="foldv" style="display:inline-block;min-width:4ch;text-align:right">${Math.round(S.fold)}°</span>`;
  const sb=$('#spbtn');sb.title=S.lay==='v'?t.toSide:t.toStack;sb.setAttribute('aria-label',sb.title);$('#split').title=t.splitT;
  sb.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13"/>${S.lay==='v'?'<path d="M8 1.5v13"/>':'<path d="M1.5 8h13"/>'}</svg>`;
  layout();const pn=$('#panel');pn.scrollTop=sc;if(fk){const el=pn.querySelector(fk);if(el)el.focus({preventScroll:true})}}
@@ -1142,9 +1141,10 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
  for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
 views.querySelectorAll('.vb').forEach(b=>['pointerdown','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button');if(!b)return;
+ if(b.dataset.reset!==undefined){camsReset();return}
  if(b.dataset.pm){if(b.dataset.pm===S.pm&&(S.pm==='cav'||S.pm==='mil')){if(S.pm==='cav')S.cav={a:45,k:.5};else S.mil=30;axoSet();save();return panel()}setPM(b.dataset.pm);return panel()}
  if('pppv'in b.dataset){S.show.ppp=!S.show.ppp;return commit(true)}});
-views.addEventListener('input',ev=>{if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=(+S.px||0).toFixed(1);commit()});
+views.addEventListener('input',ev=>{if(ev.target.id==='fold'){S.fold=+ev.target.value;$('#foldv').textContent=S.fold+'°';return commit()}if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=(+S.px||0).toFixed(1);commit()});
 {const SP=$('#split');SP.addEventListener('pointerdown',ev=>{if(ev.target.closest('#spbtn'))return;ev.preventDefault();SP.setPointerCapture(ev.pointerId);
  const mv=e=>{const r=views.getBoundingClientRect();S.split=Math.max(.15,Math.min(.85,S.lay==='v'?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width));layout()},
   up=()=>{SP.removeEventListener('pointermove',mv);SP.removeEventListener('pointerup',up);save()};SP.addEventListener('pointermove',mv);SP.addEventListener('pointerup',up)});
@@ -1175,6 +1175,7 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if(d.show){S.show[d.show]=!S.show[d.show];setLayers();return commit(true)}
  if(d.fold!==undefined)return animFold(+d.fold);
  if(d.lay!==undefined){S.lay=d.lay;save();return panel()}
+ if(d.vw!==undefined){const on={ep:S.lay!=='persp',persp:S.lay!=='ep'},o=S.ori||'h';on[d.vw]=!on[d.vw];if(!on.ep&&!on.persp)return;if(S.lay==='h'||S.lay==='v')S.ori=S.lay;S.lay=on.ep&&on.persp?(S.ori||'h'):on.ep?'ep':'persp';save();return panel()}
  if('reset'in d)return camsReset();
  if('preset'in d){const f=fresh($('#preset').value);S.ents=f.ents;S.nid=f.nid;S.sel=f.sel;S.preset=f.preset;S.step=null;return commit(true)}
  if('dna'in d)return toDNA();if('undna'in d)return fromDNA($('#dna').value);
