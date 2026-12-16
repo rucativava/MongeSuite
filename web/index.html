@@ -120,7 +120,7 @@ tips:'Perspetiva: arrastar para rodar, botão direito para deslocar, roda para z
 show:{pl234:'planos nos 2.º, 3.º e 4.º diedros',shv:'sombras',pcol:'cores por projeção',rays:'raios luminosos',sep:'separatriz e planos tangentes',space:'objetos no espaço',proj:'projeções',traces:'traços',inter:'interseções',fill:'planos preenchidos',shadow:'sombras',hidden:'invisíveis',
  planes:'planos de projeção',ppp:'PPP e 3.ª projeção',diedros:'diedros',bis:'bissetores',grid:'grelha',
  labels:'legendas',calls:'linhas de chamada',spaceOrtho:'espaço na vista lateral'},
-f:{lx:'luz x',ly:'luz y',lz:'luz z',ob:'objeto (opcional)',rays:'raios luminosos',sepr:'separatriz',tg:'planos tangentes',own:'sombra própria',constr:'construção',rb:'rebatimento',charn:'charneira',sent:'sentido',fg:'ponto ou figura (opcional)',modo:'operação',x:'abcissa',y:'afastamento',z:'cota',x2:'abcissa B',y2:'afastamento B',z2:'cota B',x0:'abcissa na LT',at:'pelo ponto (opcional)',
+f:{oA:'objeto A',oB:'objeto B',lx:'luz x',ly:'luz y',lz:'luz z',ob:'objeto (opcional)',rays:'raios luminosos',sepr:'separatriz',tg:'planos tangentes',own:'sombra própria',constr:'construção',rb:'rebatimento',charn:'charneira',sent:'sentido',fg:'ponto ou figura (opcional)',modo:'operação',x:'abcissa',y:'afastamento',z:'cota',x2:'abcissa B',y2:'afastamento B',z2:'cota B',x0:'abcissa na LT',at:'pelo ponto (opcional)',
  a:'ângulo (°)',ah:'hα com a LT (°)',af:'fα com a LT (°)',a1:'r₁ com a LT (°)',a2:'r₂ com a LT (°)',aP:'ângulo com o PHP (°)',aF:'ângulo com o PFP (°)',
  yh:'afastamento de hα',zf:'cota de fα',val:'valor',d:'distância (cm)',
  pA:'ponto A',pB:'ponto B',pC:'ponto C',lA:'reta',lB:'reta 2',pl:'plano',pl2:'plano 2',ctr:'centro',vtx:'vértice',apex:'vértice',top:'centro do topo',ap:'vértice A′',pg:'base',so:'sólido',
@@ -135,7 +135,7 @@ ty:{point:{coords:'por coordenadas',bissetor:'de um bissetor',naReta:'de uma ret
  plane:{horizontal:'horizontal (de nível)',frontal:'frontal (de frente)',perfil:'de perfil',topo:'de topo',vertical:'vertical',rampa:'de rampa (traços)',rampaPonto:'de rampa (ponto e um traço)',rampaPontos:'de rampa (dois pontos)',rampaAngulo:'de rampa (ponto e ângulo com o PHP)',passante:'passante (ângulo)',passantePonto:'passante (por um ponto)',obliquo:'oblíquo (traços)',obliquoTraco:'oblíquo (um traço e um ponto)',perpBissetor:'perpendicular a um bissetor',tresPontos:'por três pontos',retaPonto:'por uma reta e um ponto',duasRetas:'por duas retas',maiorDeclive:'por uma reta de maior declive',maiorInclinacao:'por uma reta de maior inclinação',paralelo:'paralelo a um plano',perpReta:'perpendicular a uma reta',bissetor:'bissetor'},
  polygon:{regular:'regular (centro, lado e ângulo)',vertice:'regular (centro e vértice)',lado:'regular (por um lado)',verticeLado:'regular (vértice, lado e direção)',verticeRaio:'regular (vértice e direção do raio)',diagonal:'regular (por uma diagonal)',retangulo:'retângulo (lado e outro lado)',losango:'losango (diagonal e outra diagonal)',circulo:'circunferência',pontos:'pelos seus vértices'},
  solid:{piramide:'pirâmide / cone reto',piramideV:'pirâmide / cone (vértice)',prisma:'prisma / cilindro reto',prismaObl:'prisma / cilindro oblíquo (centro do topo)',prismaAresta:'prisma / cilindro oblíquo (aresta lateral)',cubo:'cubo'},
- section:{seccao:'secção / truncagem por um plano',retaSolido:'interseção de reta com sólido'},rebat:{rebat:'rebatimento de um plano'},shadow:{conv:'luz convencional',vetor:'direção luminosa dada'}},
+ section:{inter:'interseção de dois objetos',seccao:'secção / truncagem por um plano',retaSolido:'interseção de reta com sólido'},rebat:{rebat:'rebatimento de um plano'},shadow:{conv:'luz convencional',vetor:'direção luminosa dada'}},
 hint:{point:{coords:'',bissetor:'Pontos do β1/3 têm afastamento = cota; do β2/4, afastamento = −cota.',naReta:'Ponto da reta com a coordenada dada.',rebatido:'Rebate um ponto do plano (se não estiver no plano, usa a sua projeção ortogonal no plano). O ponto rebatido pode ser usado para desenhar figuras no rebatimento (no PHP ou no PFP).',contraRebatido:'Ponto dado já rebatido (no PHP ou no PFP); a página leva-o de volta ao plano.',noPlano:'Dá duas coordenadas; a terceira é calculada para o ponto ficar no plano.',
   interRetaPlano:'Ponto I comum à reta e ao plano.',interRetas:'Ponto comum a duas retas concorrentes.',traco:'Traço horizontal (H) ou frontal (F) da reta.',medio:'Ponto médio do segmento [AB].',distancia:'Ponto da reta à distância dada do ponto A (negativa para o outro sentido). Útil para "a aresta mede 9 cm".'},
  line:{horizontal:'Paralela ao PHP. r₁ faz o ângulo dado com a LT (é o ângulo com o PFP).',frontal:'Paralela ao PFP. r₂ faz o ângulo dado com a LT (é o ângulo com o PHP).',
@@ -155,7 +155,7 @@ hint:{point:{coords:'',bissetor:'Pontos do β1/3 têm afastamento = cota; do β2
   circulo:'Centro, plano e raio. Base de cones e cilindros.',pontos:'Pelos pontos indicados, pela ordem. Deixe em branco os que não usa.'},
  solid:{piramide:'Base e altura, na perpendicular ao plano da base.',piramideV:'Base e um ponto para vértice.',prisma:'Base e altura.',prismaObl:'Base e centro da base superior.',prismaAresta:'Base e o extremo A′ da aresta lateral [AA′], que parte do 1.º vértice da base.',cubo:'Base quadrada; altura igual ao lado.'},
  rebat:{rebat:'Roda o plano em torno da charneira (um dos seus traços) até coincidir com o PHP ou o PFP: a figura aparece em verdadeira grandeza. Com contra-rebater, a figura é desenhada já rebatida (no PHP ou no PFP) e a página leva-a de volta ao plano; os sólidos podem usar o resultado como base.'},shadow:{conv:'Raios luminosos com a direção convencional (-1; -1; -1): da esquerda, de cima e da frente. Faz a sombra do objeto escolhido ou, sem objeto, de todas as entidades com “projeta sombra” ativo.',vetor:'Raios luminosos com a direção dada. Faz a sombra do objeto escolhido ou, sem objeto, de todas as entidades com “projeta sombra” ativo.'},
- section:{seccao:'Plano secante num sólido: mostra a figura da secção ou corta o sólido e fica com uma das partes.',retaSolido:'Pontos X e Y onde a reta entra e sai do sólido.'}},
+ section:{inter:'Escolhe dois objetos quaisquer (reta, plano, sólido, ou o resultado de outra interseção). Reta × reta ou reta × plano dá um ponto; reta × sólido, os pontos de entrada e saída; plano × plano, uma reta; plano × sólido, a figura da secção; sólido × sólido, a linha de interseção.',seccao:'Plano secante num sólido: mostra a figura da secção ou corta o sólido e fica com uma das partes.',retaSolido:'Pontos X e Y onde a reta entra e sai do sólido.'}},
 lt0:'na LT',phpA:'no PHP anterior',phpP:'no PHP posterior',pfpS:'no PFP superior',pfpI:'no PFP inferior',d:n=>n+'.º diedro',
 noH:'sem traço H',noF:'sem traço F',bad3:'falta definir',noCut:'o plano não corta',noFig:'só os traços',noHit:'a reta não toca',vtx:'vértices',sides:'lados',dD:['1.º D','2.º D','3.º D','4.º D']},
 en:{sketch:'Sketch of a web version of MongeSuite. The two-view drawing (with the optional profile plane) and the perspective are linked: whatever is defined here shows in both.',
@@ -172,7 +172,7 @@ v_ep:'Two-view drawing',v_persp:'Perspective',v_axo:'Axonometry',pm:{con:'conic'
 tips:'Perspective: drag to orbit, right button to pan, wheel to zoom. Double-click a view title to maximise it.',
 show:{pl234:'planes in quadrants II–IV',shv:'shadows',pcol:'colours by projection',rays:'light rays',sep:'separatrix and tangent planes',space:'objects in space',proj:'projections',traces:'traces',inter:'intersections',fill:'filled planes',shadow:'shadows',hidden:'hidden lines',
  planes:'projection planes',ppp:'PPP and 3rd projection',diedros:'dihedra',bis:'bisector planes',grid:'grid',labels:'labels',calls:'projection lines',spaceOrtho:'space in profile view'},
-f:{lx:'light x',ly:'light y',lz:'light z',ob:'object (optional)',rays:'light rays',sepr:'separatrix',tg:'tangent planes',own:'own shadow',constr:'construction',rb:'rebatment',charn:'hinge',sent:'direction',fg:'point or figure (optional)',modo:'operation',x:'abscissa',y:'distance PFP',z:'height',x2:'abscissa B',y2:'distance B',z2:'height B',x0:'abscissa on LT',at:'through point (optional)',
+f:{oA:'object A',oB:'object B',lx:'light x',ly:'light y',lz:'light z',ob:'object (optional)',rays:'light rays',sepr:'separatrix',tg:'tangent planes',own:'own shadow',constr:'construction',rb:'rebatment',charn:'hinge',sent:'direction',fg:'point or figure (optional)',modo:'operation',x:'abscissa',y:'distance PFP',z:'height',x2:'abscissa B',y2:'distance B',z2:'height B',x0:'abscissa on LT',at:'through point (optional)',
  a:'angle (°)',ah:'hα to LT (°)',af:'fα to LT (°)',a1:'r₁ to LT (°)',a2:'r₂ to LT (°)',aP:'angle with PHP (°)',aF:'angle with PFP (°)',
  yh:'distance of hα',zf:'height of fα',val:'value',d:'distance (cm)',
  pA:'point A',pB:'point B',pC:'point C',lA:'line',lB:'line 2',pl:'plane',pl2:'plane 2',ctr:'centre',vtx:'vertex',apex:'apex',top:'top centre',ap:'vertex A′',pg:'base',so:'solid',
@@ -187,7 +187,7 @@ ty:{point:{coords:'by coordinates',bissetor:'on a bisector',naReta:'on a line',n
  plane:{horizontal:'horizontal (level)',frontal:'frontal',perfil:'profile',topo:'frontal-projecting',vertical:'horizontal-projecting',rampa:'parallel to LT (traces)',rampaPonto:'parallel to LT (point and trace)',rampaPontos:'parallel to LT (two points)',rampaAngulo:'parallel to LT (point and angle)',passante:'through the LT (angle)',passantePonto:'through the LT (point)',obliquo:'oblique (traces)',obliquoTraco:'oblique (trace and point)',perpBissetor:'perpendicular to a bisector',tresPontos:'three points',retaPonto:'line and point',duasRetas:'two lines',maiorDeclive:'by a steepest line (PHP)',maiorInclinacao:'by a steepest line (PFP)',paralelo:'parallel to a plane',perpReta:'perpendicular to a line',bissetor:'bisector'},
  polygon:{regular:'regular (centre, side, angle)',vertice:'regular (centre and vertex)',lado:'regular (by a side)',verticeLado:'regular (vertex, side and direction)',verticeRaio:'regular (vertex and radius direction)',diagonal:'regular (by a diagonal)',retangulo:'rectangle',losango:'rhombus',circulo:'circle',pontos:'through its vertices'},
  solid:{piramide:'right pyramid / cone',piramideV:'pyramid / cone (apex)',prisma:'right prism / cylinder',prismaObl:'oblique prism (top centre)',prismaAresta:'oblique prism (lateral edge)',cubo:'cube'},
- section:{seccao:'plane section / truncation',retaSolido:'line through a solid'},rebat:{rebat:'rebatment of a plane'},shadow:{conv:'conventional light',vetor:'given light direction'}},
+ section:{inter:'intersection of two objects',seccao:'plane section / truncation',retaSolido:'line through a solid'},rebat:{rebat:'rebatment of a plane'},shadow:{conv:'conventional light',vetor:'given light direction'}},
 hint:{point:{},line:{},plane:{},polygon:{},solid:{},section:{},rebat:{},shadow:{conv:'Light rays with direction (-1; -1; -1). Casts the shadow of the chosen object or, with none chosen, of every entity with “casts shadow” on.',vetor:'Light rays with the given direction. Casts the shadow of the chosen object or, with none chosen, of every entity with “casts shadow” on.'}},
 lt0:'on the LT',phpA:'on PHP, front',phpP:'on PHP, back',pfpS:'on PFP, upper',pfpI:'on PFP, lower',d:n=>['1st','2nd','3rd','4th'][n-1]+' dihedron',
 noH:'no H trace',noF:'no F trace',bad3:'incomplete',noCut:'plane misses it',noFig:'traces only',noHit:'line misses it',vtx:'vertices',sides:'sides',dD:['D1','D2','D3','D4']}};
@@ -206,11 +206,11 @@ const TYPES={
   maiorDeclive:['lA'],maiorInclinacao:['lA'],paralelo:[...XYZ,'pl'],perpReta:[...XYZ,'lA'],bissetor:['bis']},
  polygon:{regular:['pl','ctr','n','s','a'],vertice:['pl','ctr','vtx','n'],lado:['pl','pA','pB','n','side'],verticeLado:['pl','pA','n','s','a','side'],verticeRaio:['pl','pA','n','r','a'],diagonal:['pl','pA','pC','n'],retangulo:['pl','pA','pB','s','side'],losango:['pl','pA','pC','s'],circulo:['pl','ctr','r'],pontos:['p1','p2','p3','p4','p5','p6']},
  solid:{piramide:['pg','h'],piramideV:['pg','apex'],prisma:['pg','h'],prismaObl:['pg','top'],prismaAresta:['pg','ap'],cubo:['pg']},
- section:{seccao:['so','pl','keep'],retaSolido:['lA','so']},
+ section:{inter:['oA','oB'],seccao:['so','pl','keep'],retaSolido:['lA','so']},
  rebat:{rebat:['pl','charn','sent','fg','modo','constr']},
  shadow:{conv:['ob','rays','tg','sepr','own'],vetor:['lx','ly','lz','ob','rays','tg','sepr','own']}};
-const DEFTYPE={point:'coords',line:'obliqua',plane:'obliquo',polygon:'regular',solid:'piramide',section:'seccao',rebat:'rebat',shadow:'conv'};
-const REFK={at:'point',pA:'point',pB:'point',pC:'point',ctr:'point',vtx:'point',apex:'point',top:'point',ap:'point',p1:'point',p2:'point',p3:'point',p4:'point',p5:'point',p6:'point',lA:'line',lB:'line',pl:'plane',pl2:'plane',pg:'polygon',so:'solid',fg:'figure',rb:'rebat',ob:'caster'};
+const DEFTYPE={point:'coords',line:'obliqua',plane:'obliquo',polygon:'regular',solid:'piramide',section:'inter',rebat:'rebat',shadow:'conv'};
+const REFK={at:'point',pA:'point',pB:'point',pC:'point',ctr:'point',vtx:'point',apex:'point',top:'point',ap:'point',p1:'point',p2:'point',p3:'point',p4:'point',p5:'point',p6:'point',lA:'line',lB:'line',pl:'plane',pl2:'plane',pg:'polygon',so:'solid',fg:'figure',rb:'rebat',ob:'caster',oA:'any',oB:'any'};
 const SELK=new Set(['bis','giv','cv','unk','tr','trc','sobe','side','keep','charn','sent','modo','constr','rays','sepr','tg','own']);
 const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
 const DEF={x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
@@ -221,7 +221,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.9.10',VDATE='15 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.10.0',VDATE='15 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(1,'A',8,2,5,0),P_(2,'O',1,4,1,1),
@@ -535,6 +535,7 @@ el:{cmd:'Γραμμή εντολών',bad:'Δεν κατανοήθηκε. Παρ
 });
 {const VLT={es:'letras en los vértices',it:'lettere ai vertici',fr:'lettres aux sommets',de:'Eckpunkte beschriften',cs:'písmena ve vrcholech',hr:'slova u vrhovima',sl:'črke v ogliščih',sr:'slova u temenima',hu:'csúcsok betűi',pl:'litery w wierzchołkach',el:'γράμματα στις κορυφές',ru:'буквы в вершинах',tr:'köşe harfleri',ar:'أحرف الرؤوس',zh:'顶点字母',ja:'頂点の文字'};for(const k in VLT)if(L10N[k])L10N[k].vl=VLT[k]}
 {const PLT={es:'planos en los diedros 2.º–4.º',it:'piani nei diedri II–IV',fr:'plans dans les dièdres II–IV',de:'Ebenen in den Quadranten II–IV',cs:'průmětny v kvadrantech II–IV',hr:'ravnine u kvadrantima II–IV',sl:'ravnini v kvadrantih II–IV',sr:'ravni u kvadrantima II–IV',hu:'képsíkok a II–IV. térnegyedben',pl:'rzutnie w ćwiartkach II–IV',el:'επίπεδα στα δίεδρα 2–4',ru:'плоскости в четвертях II–IV',tr:'II–IV. bölgelerde düzlemler',ar:'المستويات في الزوايا الزوجية 2–4',zh:'第二至第四分角的投影面',ja:'第2〜第4象限の投影面'};for(const k in PLT)if(L10N[k]&&L10N[k].show)L10N[k].show.pl234=PLT[k]}
+{const IT={es:['intersección de dos objetos','objeto A','objeto B'],it:['intersezione di due oggetti','oggetto A','oggetto B'],fr:['intersection de deux objets','objet A','objet B'],de:['Schnitt zweier Objekte','Objekt A','Objekt B'],cs:['průnik dvou objektů','objekt A','objekt B'],hr:['presjek dvaju objekata','objekt A','objekt B'],sl:['presek dveh objektov','objekt A','objekt B'],sr:['presek dva objekta','objekat A','objekat B'],hu:['két objektum metszése','A objektum','B objektum'],pl:['przenikanie dwóch obiektów','obiekt A','obiekt B'],el:['τομή δύο αντικειμένων','αντικείμενο A','αντικείμενο B'],ru:['пересечение двух объектов','объект A','объект B'],tr:['iki nesnenin arakesiti','nesne A','nesne B'],ar:['تقاطع جسمين','الجسم A','الجسم B'],zh:['两个对象的交线','对象 A','对象 B'],ja:['2つの対象の交わり','対象 A','対象 B']};for(const k in IT){const L=L10N[k];if(!L)continue;if(L.ty&&L.ty.section)L.ty.section.inter=IT[k][0];if(L.f){L.f.oA=IT[k][1];L.f.oB=IT[k][2]}}}
 const LANGN={pt:'Português',en:'English',es:'Español',it:'Italiano',fr:'Français',de:'Deutsch',cs:'Čeština',hr:'Hrvatski',sl:'Slovenščina',sr:'Srpski',hu:'Magyar',pl:'Polski',el:'Ελληνικά',ru:'Русский',tr:'Türkçe',ar:'العربية',zh:'中文',ja:'日本語'};
 const LORDER='cs de en es fr hr it hu pl pt sl sr tr el ru ar zh ja'.split(' ');
 {const merge=(b,o)=>{const r=Array.isArray(b)?[...b]:{...b};for(const k in o){const v=o[k];r[k]=v&&typeof v==='object'&&!Array.isArray(v)&&b&&typeof b[k]==='object'?merge(b[k],v):v}return r};
@@ -689,6 +690,7 @@ function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const g=geo(String(v[k]
    else{const q=R('top','point');if(!q)return null;off=q.p.clone().sub(c)}
    const Tp=B_.map(p=>p.clone().add(off));F.push({pts:Tp});for(let i=0;i<B_.length;i++){const j=(i+1)%B_.length;F.push({pts:[B_[i],B_[j],Tp[j],Tp[i]],sm:b.circle})}}
   return poly3(F)}
+ if(e.k==='section'&&t==='inter'){const ga=k=>{const g=geo(String(v[k]),st);if(!g)return null;if(g.kind==='section'){if(g.line)return g.line;if(g.solid)return g.solid;if(g.pts&&g.pts.length===1)return{kind:'point',p:g.pts[0]};return null}return g};return interAny(ga('oA'),ga('oB'))}
  if(e.k==='section'){const so=R('so','solid');if(!so)return null;
   if(t==='retaSolido'){const l=R('lA','line');if(!l)return null;let t0=-1e9,t1=1e9;
    for(let i=0;i<so.F.length;i++){const n=so.N[i],h=n.dot(so.V[so.F[i][0]]),den=n.dot(l.d),num=h-n.dot(l.p);
@@ -737,6 +739,25 @@ function summary(e){const t=tr();MEMO=new Map();const g=geo(String(e.id));if(!g)
  if(e.k==='section'){if(g.pts)return g.pts.length?g.pts.map((p,i)=>'XY'[i]+co(p)).join(' · '):t.noHit;return g.fig?g.fig.length+' '+t.vtx:t.noCut}
  const tr_=(n2)=>{const q=pp(g.n,g.h,n2,0);return q};
  return t.ty.plane[e.type]}
+
+/* interseção genérica: reta, plano ou sólido com reta, plano ou sólido */
+function interAny(a,b){const RK={line:0,plane:1,solid:2};if(!a||!b||!(a.kind in RK)||!(b.kind in RK))return null;if(RK[a.kind]>RK[b.kind])[a,b]=[b,a];
+ const out=x=>({kind:'section',...x});
+ if(a.kind==='line'&&b.kind==='line'){const w=a.p.clone().sub(b.p),dd=a.d.dot(b.d),den=1-dd*dd;if(den<1e-9)return out({pts:[]});
+  const s=(dd*b.d.dot(w)-a.d.dot(w))/den,u=(b.d.dot(w)-dd*a.d.dot(w))/den,q1=a.p.clone().addScaledVector(a.d,s),q2=b.p.clone().addScaledVector(b.d,u);return out({pts:q1.distanceTo(q2)>1e-3?[]:[q1]})}
+ if(a.kind==='line'&&b.kind==='plane'){const p=lp(a,b);return out({pts:p?[p]:[]})}
+ if(a.kind==='line'&&b.kind==='solid'){let t0=-1e9,t1=1e9;
+  for(let i=0;i<b.F.length;i++){const n=b.N[i],h=n.dot(b.V[b.F[i][0]]),den=n.dot(a.d),num=h-n.dot(a.p);
+   if(Math.abs(den)<1e-12){if(num<0)return out({pts:[]});continue}const tt=num/den;if(den<0)t0=Math.max(t0,tt);else t1=Math.min(t1,tt)}
+  return out({pts:t1-t0>1e-9?[a.p.clone().addScaledVector(a.d,t0),a.p.clone().addScaledVector(a.d,t1)]:[]})}
+ if(a.kind==='plane'&&b.kind==='plane'){const q=pp(a.n,a.h,b.n,b.h);return out({line:q?lnOf(q.p,q.d):null})}
+ if(a.kind==='plane'&&b.kind==='solid'){const c=clipSolid(b,a,1);return out({fig:c.fig})}
+ // sólido × sólido: A ∩ B (convexos) e as arestas que ficam numa face de cada um
+ const fpl=so=>so.F.map((f,i)=>{const n=so.N[i].clone().normalize();return{n,h:n.dot(so.V[f[0]])}});const PA=fpl(a),PB=fpl(b);
+ let C=a;for(const q of PB){if(!C)break;C=clipSolid(C,q,-1).solid||(C.V.every(p=>q.n.dot(p)-q.h<=1e-7)?C:null)}
+ if(!C)return out({curve:[]});const on=(P,p)=>P.map((q,i)=>Math.abs(q.n.dot(p)-q.h)<1e-5?i:-1).filter(i=>i>=0);
+ const curve=[];for(const e of C.E){const p=C.V[e.a],q=C.V[e.b],fa=on(PA,p).filter(i=>on(PA,q).includes(i)),fb=on(PB,p).filter(i=>on(PB,q).includes(i));if(fa.length&&fb.length&&p.distanceTo(q)>1e-6)curve.push([p,q])}
+ return out({curve,inter:C})}
 /* ---------- three ---------- */
 const gl=$('#gl'),ov=$('#ov'),ctx=ov.getContext('2d'),views=$('#views');
 const R=new THREE.WebGLRenderer({canvas:gl,antialias:true,stencil:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0xffffff,1);
@@ -841,7 +862,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c)}
   else if(k==='polygon'){if(used.has(String(e.id))){const vl=vlNames(e,g);if(vl){if(S.show.space&&!B.ep)vlLab(g.pts,vl,c,0);if(S.show.proj)for(const k3 of(S.show.ppp?[1,2,3]:[1,2]))vlLab(g.pts.map(PM[k3]),vl,pc(k3,c),k3)}continue}drawPolygon(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
   else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
-  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,'XY'[i],c))}
+  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,g.pts.length===1?e.name:'XY'[i],c));if(g.line){lines.push(g.line);drawLine(g.line,e.name,c,multiL)}if(g.curve)drawCurve(g.curve,c)}
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
   else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
  B.dim=1;
@@ -936,6 +957,8 @@ function rebCon(C,P,Pr,c0){const sh=S.show,F=C.charn==='f',M=F?P2:P1,mode=C.cons
  if(sh.space&&!B.ep&&(C.charn==='h'||FA<1e-6)){ph(3);const A=arc3(Q,P,Pr,C.hinge.d);if(A)seg(A,cg,{dash:true,layer:1,o:.7});
   if(mode==='tri'||mode==='ambos'){seg([P,pr],cg,{dash:true,layer:1,o:.6});seg([pr,Q],cg,{dash:true,layer:1,o:.6});seg([Q,P],cg,{layer:1,o:.6})}}
  ph(pp0)}
+function drawCurve(S2,c){const sh=S.show;if(sh.space&&!B.ep)for(const[a,b]of S2)seg([a,b],c,{layer:1,w:1.8});
+ if(sh.proj)for(const k of(sh.ppp?[1,2,3]:[1,2]))for(const[a,b]of S2)seg([PM[k](a),PM[k](b)],pc(k,c),{w:1.6})}
 function drawFigure(P,c){const sh=S.show;
  if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});fill(P,c,.35,2)}
  if(sh.proj){for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=P.map(PM[k]);ph(0);seg(loop(M),pc(k,c));ph(1);if(B.ep)hatch(M,pc(k,c),.22)}ph(2);callV(P,c)}}
@@ -1033,7 +1056,7 @@ function updSV(cam){const L_=G.persp.userData.sv;if(!L_||!L_.length)return;let d
 const POOL={point:'ABCDEGKLMNPQRSTUVWXYZ',line:'rstuvwmnabcde',plane:'αβγδπρσθωλμν'};
 const PREF={polygon:'pg',solid:'S',section:'C',rebat:'Rb',shadow:'Sb'};
 function newName(k){const used=new Set(S.ents.map(e=>e.name));if(POOL[k])return[...POOL[k]].find(c=>!used.has(c))||k[0]+S.nid;let i=1;while(used.has(PREF[k]+i))i++;return PREF[k]+i}
-const refOk=(x,k)=>{const K=REFK[k];if(K==='caster')return['point','polygon','solid','section','rebat'].includes(x.k);if(K==='figure')return x.k==='point'||x.k==='polygon'||x.k==='section'&&x.type==='seccao';if(K==='polygon')return x.k==='polygon'||x.k==='rebat'&&x.v.modo==='c';return x.k===K};
+const refOk=(x,k)=>{const K=REFK[k];if(K==='any')return['line','plane','solid'].includes(x.k)||x.k==='section'&&(x.type==='inter'||x.type==='seccao'&&+x.v.keep>0);if(K==='caster')return['point','polygon','solid','section','rebat'].includes(x.k);if(K==='figure')return x.k==='point'||x.k==='polygon'||x.k==='section'&&x.type==='seccao';if(K==='polygon')return x.k==='polygon'||x.k==='rebat'&&x.v.modo==='c';return x.k===K};
 function fillRefs(e){const F=TYPES[e.k][e.type];let taken=new Set();
  for(const k of F){if(!REFK[k])continue;if(e.v[k]!=null&&e.v[k]!==''&&(String(e.v[k])[0]==='@'||byId(e.v[k]))){taken.add(String(e.v[k]));continue}
   if(k==='pl'&&e.k==='polygon'){e.v.pl='@h';continue}if(OPTIONAL.has(k)){e.v[k]='';continue}

@@ -148,6 +148,7 @@ function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const g=geo(String(v[k]
    else{const q=R('top','point');if(!q)return null;off=q.p.clone().sub(c)}
    const Tp=B_.map(p=>p.clone().add(off));F.push({pts:Tp});for(let i=0;i<B_.length;i++){const j=(i+1)%B_.length;F.push({pts:[B_[i],B_[j],Tp[j],Tp[i]],sm:b.circle})}}
   return poly3(F)}
+ if(e.k==='section'&&t==='inter'){const ga=k=>{const g=geo(String(v[k]),st);if(!g)return null;if(g.kind==='section'){if(g.line)return g.line;if(g.solid)return g.solid;if(g.pts&&g.pts.length===1)return{kind:'point',p:g.pts[0]};return null}return g};return interAny(ga('oA'),ga('oB'))}
  if(e.k==='section'){const so=R('so','solid');if(!so)return null;
   if(t==='retaSolido'){const l=R('lA','line');if(!l)return null;let t0=-1e9,t1=1e9;
    for(let i=0;i<so.F.length;i++){const n=so.N[i],h=n.dot(so.V[so.F[i][0]]),den=n.dot(l.d),num=h-n.dot(l.p);
@@ -196,3 +197,22 @@ function summary(e){const t=tr();MEMO=new Map();const g=geo(String(e.id));if(!g)
  if(e.k==='section'){if(g.pts)return g.pts.length?g.pts.map((p,i)=>'XY'[i]+co(p)).join(' · '):t.noHit;return g.fig?g.fig.length+' '+t.vtx:t.noCut}
  const tr_=(n2)=>{const q=pp(g.n,g.h,n2,0);return q};
  return t.ty.plane[e.type]}
+
+/* interseção genérica: reta, plano ou sólido com reta, plano ou sólido */
+function interAny(a,b){const RK={line:0,plane:1,solid:2};if(!a||!b||!(a.kind in RK)||!(b.kind in RK))return null;if(RK[a.kind]>RK[b.kind])[a,b]=[b,a];
+ const out=x=>({kind:'section',...x});
+ if(a.kind==='line'&&b.kind==='line'){const w=a.p.clone().sub(b.p),dd=a.d.dot(b.d),den=1-dd*dd;if(den<1e-9)return out({pts:[]});
+  const s=(dd*b.d.dot(w)-a.d.dot(w))/den,u=(b.d.dot(w)-dd*a.d.dot(w))/den,q1=a.p.clone().addScaledVector(a.d,s),q2=b.p.clone().addScaledVector(b.d,u);return out({pts:q1.distanceTo(q2)>1e-3?[]:[q1]})}
+ if(a.kind==='line'&&b.kind==='plane'){const p=lp(a,b);return out({pts:p?[p]:[]})}
+ if(a.kind==='line'&&b.kind==='solid'){let t0=-1e9,t1=1e9;
+  for(let i=0;i<b.F.length;i++){const n=b.N[i],h=n.dot(b.V[b.F[i][0]]),den=n.dot(a.d),num=h-n.dot(a.p);
+   if(Math.abs(den)<1e-12){if(num<0)return out({pts:[]});continue}const tt=num/den;if(den<0)t0=Math.max(t0,tt);else t1=Math.min(t1,tt)}
+  return out({pts:t1-t0>1e-9?[a.p.clone().addScaledVector(a.d,t0),a.p.clone().addScaledVector(a.d,t1)]:[]})}
+ if(a.kind==='plane'&&b.kind==='plane'){const q=pp(a.n,a.h,b.n,b.h);return out({line:q?lnOf(q.p,q.d):null})}
+ if(a.kind==='plane'&&b.kind==='solid'){const c=clipSolid(b,a,1);return out({fig:c.fig})}
+ // sólido × sólido: A ∩ B (convexos) e as arestas que ficam numa face de cada um
+ const fpl=so=>so.F.map((f,i)=>{const n=so.N[i].clone().normalize();return{n,h:n.dot(so.V[f[0]])}});const PA=fpl(a),PB=fpl(b);
+ let C=a;for(const q of PB){if(!C)break;C=clipSolid(C,q,-1).solid||(C.V.every(p=>q.n.dot(p)-q.h<=1e-7)?C:null)}
+ if(!C)return out({curve:[]});const on=(P,p)=>P.map((q,i)=>Math.abs(q.n.dot(p)-q.h)<1e-5?i:-1).filter(i=>i>=0);
+ const curve=[];for(const e of C.E){const p=C.V[e.a],q=C.V[e.b],fa=on(PA,p).filter(i=>on(PA,q).includes(i)),fb=on(PB,p).filter(i=>on(PB,q).includes(i));if(fa.length&&fb.length&&p.distanceTo(q)>1e-6)curve.push([p,q])}
+ return out({curve,inter:C})}

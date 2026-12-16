@@ -102,7 +102,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c)}
   else if(k==='polygon'){if(used.has(String(e.id))){const vl=vlNames(e,g);if(vl){if(S.show.space&&!B.ep)vlLab(g.pts,vl,c,0);if(S.show.proj)for(const k3 of(S.show.ppp?[1,2,3]:[1,2]))vlLab(g.pts.map(PM[k3]),vl,pc(k3,c),k3)}continue}drawPolygon(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
   else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
-  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,'XY'[i],c))}
+  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,g.pts.length===1?e.name:'XY'[i],c));if(g.line){lines.push(g.line);drawLine(g.line,e.name,c,multiL)}if(g.curve)drawCurve(g.curve,c)}
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
   else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
  B.dim=1;
@@ -197,6 +197,8 @@ function rebCon(C,P,Pr,c0){const sh=S.show,F=C.charn==='f',M=F?P2:P1,mode=C.cons
  if(sh.space&&!B.ep&&(C.charn==='h'||FA<1e-6)){ph(3);const A=arc3(Q,P,Pr,C.hinge.d);if(A)seg(A,cg,{dash:true,layer:1,o:.7});
   if(mode==='tri'||mode==='ambos'){seg([P,pr],cg,{dash:true,layer:1,o:.6});seg([pr,Q],cg,{dash:true,layer:1,o:.6});seg([Q,P],cg,{layer:1,o:.6})}}
  ph(pp0)}
+function drawCurve(S2,c){const sh=S.show;if(sh.space&&!B.ep)for(const[a,b]of S2)seg([a,b],c,{layer:1,w:1.8});
+ if(sh.proj)for(const k of(sh.ppp?[1,2,3]:[1,2]))for(const[a,b]of S2)seg([PM[k](a),PM[k](b)],pc(k,c),{w:1.6})}
 function drawFigure(P,c){const sh=S.show;
  if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});fill(P,c,.35,2)}
  if(sh.proj){for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=P.map(PM[k]);ph(0);seg(loop(M),pc(k,c));ph(1);if(B.ep)hatch(M,pc(k,c),.22)}ph(2);callV(P,c)}}

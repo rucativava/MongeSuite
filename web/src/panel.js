@@ -2,7 +2,7 @@
 const POOL={point:'ABCDEGKLMNPQRSTUVWXYZ',line:'rstuvwmnabcde',plane:'αβγδπρσθωλμν'};
 const PREF={polygon:'pg',solid:'S',section:'C',rebat:'Rb',shadow:'Sb'};
 function newName(k){const used=new Set(S.ents.map(e=>e.name));if(POOL[k])return[...POOL[k]].find(c=>!used.has(c))||k[0]+S.nid;let i=1;while(used.has(PREF[k]+i))i++;return PREF[k]+i}
-const refOk=(x,k)=>{const K=REFK[k];if(K==='caster')return['point','polygon','solid','section','rebat'].includes(x.k);if(K==='figure')return x.k==='point'||x.k==='polygon'||x.k==='section'&&x.type==='seccao';if(K==='polygon')return x.k==='polygon'||x.k==='rebat'&&x.v.modo==='c';return x.k===K};
+const refOk=(x,k)=>{const K=REFK[k];if(K==='any')return['line','plane','solid'].includes(x.k)||x.k==='section'&&(x.type==='inter'||x.type==='seccao'&&+x.v.keep>0);if(K==='caster')return['point','polygon','solid','section','rebat'].includes(x.k);if(K==='figure')return x.k==='point'||x.k==='polygon'||x.k==='section'&&x.type==='seccao';if(K==='polygon')return x.k==='polygon'||x.k==='rebat'&&x.v.modo==='c';return x.k===K};
 function fillRefs(e){const F=TYPES[e.k][e.type];let taken=new Set();
  for(const k of F){if(!REFK[k])continue;if(e.v[k]!=null&&e.v[k]!==''&&(String(e.v[k])[0]==='@'||byId(e.v[k]))){taken.add(String(e.v[k]));continue}
   if(k==='pl'&&e.k==='polygon'){e.v.pl='@h';continue}if(OPTIONAL.has(k)){e.v[k]='';continue}
