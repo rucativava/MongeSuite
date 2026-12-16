@@ -221,7 +221,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.9.9',VDATE='15 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.9.10',VDATE='15 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(1,'A',8,2,5,0),P_(2,'O',1,4,1,1),
@@ -762,7 +762,7 @@ function call23(p,c,op){const X0=S.px||0,ax=P2(new V(X0,0,p.z));seg([P2(p),ax],p
  if(B.ep){const y0=new V(X0,p.y,0),lt=new V(X0-p.y,0,0);seg([P1(p),y0],pc(1,c),{o:op});const A=arc3(new V(X0,0,0),y0,lt,new V(0,0,1));if(A)seg(A,pc(1,c),{o:op});seg([lt,P3(p)],pc(3,c),{o:op})}}
 function callV(P,c){if(!S.show.calls||!S.show.proj)return;for(const p of P){call12(p,c,.3);if(S.show.ppp)call23(p,c,.3)}}
 function tick(cen,pt,c){const r=pt.distanceTo(cen);if(r<1e-6)return;const a=Math.atan2(pt.y-cen.y,pt.x-cen.x),A=[],da=Math.min(.6,.5/r)/5;if(Math.abs(pt.z-cen.z)>1e-6)return;for(let k=-5;k<=5;k++){const t=a+k*da;A.push(new V(cen.x+r*Math.cos(t),cen.y+r*Math.sin(t),pt.z))}seg(A,c,{o:.6})}
-function lab(p,t,c,layer=0,edge=0){if(S.show.labels||edge||t==='(0; 0; 0)')B.lab.push({p:p.clone(),t,c,layer,edge,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
+function lab(p,t,c,layer=0,edge=0){if(S.show.labels||edge||t==='')B.lab.push({p:p.clone(),t,c,layer,edge,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
 function fill(poly,c,o,layer=2){o*=B.dim||1;if(B.tag&&B.tag.e<999&&!B.shd)o=o*(S.opa??100)/100;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}));m.userData.own=1;m.layers.set(layer);m.renderOrder=-1;B.g.add(m)}
@@ -823,7 +823,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   const m1=sh.pl234?-L:0;const php=[new V(L,L,0),new V(-L,L,0),new V(-L,m1,0),new V(L,m1,0)];seg(loop(php),REF);fill(php,0x000000,.03);
   const pfp=[new V(L,0,L),new V(-L,0,L),new V(-L,0,m1),new V(L,0,m1)].map(P2);seg(loop(pfp),REF);fill(pfp,0x000000,.03);
   lab(new V(L-.6,L-.6,0),'PHP','#888888');lab(P2(new V(L-.6,0,L-.6)),'PFP','#888888')}
- seg([new V(-L,0,0),new V(L,0,0)],0x000000);lab(new V(L+.3,0,0),'+x','#000000',0,1);lab(new V(-L-.3,0,0),'−x','#000000',0,-1);lab(new V(0,0,0),'(0; 0; 0)','#000000',0,0);B.lab[B.lab.length-1].tick=1;
+ seg([new V(-L,0,0),new V(L,0,0)],0x000000);lab(new V(L+.3,0,0),'+x','#000000',0,1);lab(new V(-L-.3,0,0),'−x','#000000',0,-1);lab(new V(0,0,0),'','#000000',0,0);B.lab[B.lab.length-1].tick=1;
  if(sh.ppp){const X0=S.px||0;if(ep){seg([new V(X0,-L,0),new V(X0,L,0)],0x000000);lab(new V(X0,L+.4,0),'y ≡ z','#000000')}
   else{const q=[new V(0,L,L),new V(0,-L,L),new V(0,-L,-L),new V(0,L,-L)].map(P3);seg(loop(q),REF,{dash:true});fill(q,0x000000,.02);lab(P3(new V(0,L-.6,L-.6)),'PPP','#888888')}}
  if(sh.grid)for(let i=-L;i<=L;i++){if(!i)continue;seg([new V(i,-L,0),new V(i,L,0)],0xececec);seg([new V(-L,i,0),new V(L,i,0)],0xececec)}
@@ -1018,7 +1018,8 @@ function hovText(e){const t=tr(),F=(TYPES[e.k]||{})[e.type]||[],v={...DEF,...e.v
   let best=null,bd=7;for(const h of H){if(h.layer!==0&&k!=='persp')continue;if(!stepOK(h.st))continue;const e=S.ents[h.e];if(!e||e.hide)continue;
    const Q=h.P.map(sc);let d;if(Q.length===1)d=Math.hypot(px-Q[0].x,py-Q[0].y)-3;else{d=1e9;for(let i=0;i<Q.length-1;i++)d=Math.min(d,segD(px,py,Q[i],Q[i+1]))}
    if(d<bd||(h.pt&&d<bd+3)){bd=d;best=e}}
-  if(!best){tip.style.display='none';return}const T_=hovText(best),vr=views.getBoundingClientRect();
+  let T_=null;if(!best){const o=sc(new V());if(Math.hypot(px-o.x,py-o.y)<8)T_={h:'(0; 0; 0)',b:[]}}else T_=hovText(best);
+  if(!T_){tip.style.display='none';return}const _u=0,vr=views.getBoundingClientRect();
   tip.innerHTML=`<div>${esc(T_.h)}</div>${T_.b.map(x=>`<div class="sub">${esc(x)}</div>`).join('')}`;tip.style.display='block';
   let x=ev.clientX-vr.left+14,y=ev.clientY-vr.top+14;if(x+tip.offsetWidth>vr.width-4)x=ev.clientX-vr.left-14-tip.offsetWidth;if(y+tip.offsetHeight>vr.height-4)y=ev.clientY-vr.top-14-tip.offsetHeight;tip.style.left=x+'px';tip.style.top=y+'px'};
  views.addEventListener('pointermove',ev=>{last=ev;if(!raf)raf=requestAnimationFrame(run)});views.addEventListener('pointerleave',()=>{last=null;tip.style.display='none'})}

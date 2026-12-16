@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.9.10: a origem mostra só o traço; (0; 0; 0) aparece ao passar o rato.
 - 0.9.9: arestas invisíveis calculadas pelas faces (qualquer opacidade, silhuetas de cones e cilindros); nomes até 40 caracteres; origem marcada com (0; 0; 0) e traço em pontos, proporcional ao texto.
 - 0.9.8: arestas invisíveis a tracejado na perspetiva (calculadas pela profundidade); PHP e PFP só no 1.º diedro por defeito (opção "planos nos 2.º, 3.º e 4.º diedros"); hover numa entidade mostra os valores declarados; eixo x com origem e +x / −x sempre visíveis.
 - 0.9.7: na cavaleira, arrastar para baixo aumenta o coeficiente de redução.
