@@ -74,9 +74,9 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
  for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
 views.querySelectorAll('.vb').forEach(b=>['pointerdown','touchstart','touchmove','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));views.querySelectorAll('.vp .t').forEach(b=>['pointerdown','touchstart','touchmove','wheel'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button,.vp .t button');if(!b)return;
- if(b.dataset.reset!==undefined){camsReset();return}
+ if(b.dataset.reset!==undefined){camsReset();fitEp();return}
  if(b.dataset.pm){if(b.dataset.pm===S.pm&&(S.pm==='cav'||S.pm==='mil')){if(S.pm==='cav')S.cav={a:45,k:.5};else S.mil=30;axoSet();save();return panel()}setPM(b.dataset.pm);return panel()}
- if(b.dataset.epm){const on=b.dataset.epm==='3';if(!!S.show.ppp===on)return;S.show.ppp=on;return commit(true)}});
+ if(b.dataset.epm){const on=b.dataset.epm==='3';if(!!S.show.ppp===on)return;S.show.ppp=on;commit(true);requestAnimationFrame(()=>requestAnimationFrame(fitEp));return}});
 views.addEventListener('input',ev=>{if(ev.target.id==='fold'){S.fold=+ev.target.value;$('#foldv').textContent=S.fold+'°';return commit()}if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=(+S.px||0).toFixed(1);commit()});
 {const SP=$('#split');SP.addEventListener('pointerdown',ev=>{if(ev.target.closest('#spbtn'))return;ev.preventDefault();SP.setPointerCapture(ev.pointerId);
  const mv=e=>{const r=views.getBoundingClientRect();S.split=Math.max(.15,Math.min(.85,S.lay==='v'?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width));layout()},

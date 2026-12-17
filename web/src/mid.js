@@ -57,6 +57,12 @@ function ctlFor(k){const v=VW[k];if(v.ctl)v.ctl.dispose();const c=new THREE.Orbi
  if(!(k==='persp'&&['con','iso'].includes(S.pm||'con'))){c.enableRotate=false;c.screenSpacePanning=true;const ax=k==='persp'&&['cav','mil'].includes(S.pm);c.mouseButtons={LEFT:ax?null:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};c.touches={ONE:ax?null:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};if(ax&&!v.axoL){v.axoL=1;axoDrag(v.el)}}
  else{c.enableDamping=true;c.dampingFactor=.12}c.update();v.ctl=c}
 function setPM(m){const oc=VW.persp.cam,z=oc&&oc.isOrthographicCamera?oc.zoom:null;S.pm=m;perspCam();const nc=VW.persp.cam;if(z&&nc.isOrthographicCamera)nc.zoom=z;ctlFor('persp');setLayers();save()}
+function fitEp(){const v=VW.ep,cam=v.cam,r=v.el.getBoundingClientRect(),asp=Math.max(.2,r.width/Math.max(1,r.height)),H0=12.5;
+ let x0=-H0*asp,x1=H0*asp;
+ if(S.show.ppp){const bb=new THREE.Box3(),b=new THREE.Box3();G.ep.updateMatrixWorld(true);
+  const walk=o=>{if(!o.visible)return;if(o.geometry&&o.userData.st>=0){b.setFromObject(o);if(!b.isEmpty())bb.union(b)}for(const c of o.children)walk(c)};for(const c of G.ep.children)walk(c);
+  if(!bb.isEmpty()){x0=Math.min(x0,bb.min.x-1);x1=Math.max(x1,bb.max.x+1)}}
+ const cx=(x0+x1)/2;cam.zoom=Math.min(1,H0*asp/((x1-x0)/2));cam.position.set(cx,0,50);cam.updateProjectionMatrix();if(v.ctl){v.ctl.target.set(cx,0,0);v.ctl.update()}}
 function camsReset(){
  VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));perspCam();
  for(const k in VW){const v=VW[k];v.el=views.querySelector(`.vp[data-v="${k}"]`);
@@ -367,7 +373,7 @@ function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
  for(const g of grp){if(g.tk){const r_=S.fs*.45;ctx.save();ctx.strokeStyle=g.c;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(g.x-g.tk[0]*r_,g.y-g.tk[1]*r_);ctx.lineTo(g.x+g.tk[0]*r_,g.y+g.tk[1]*r_);ctx.stroke();ctx.restore()}const s=g.t.join(' ≡ ');ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,g.x+5.6,g.y-2.6);ctx.fillStyle=g.c;ctx.fillText(s,g.x+5,g.y-3)}ctx.globalAlpha=1;ctx.restore()}
 
-window.MSDBG={VW,G,geo:id=>{MEMO=new Map();return geo(String(id))}};
+window.MSDBG={VW,G,scene,geo:id=>{MEMO=new Map();return geo(String(id))}};
 
 /* ---------- hover: valores declarados ---------- */
 function hovText(e){const t=tr(),F=(TYPES[e.k]||{})[e.type]||[],v={...DEF,...e.v},out=[];
