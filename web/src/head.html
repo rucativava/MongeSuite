@@ -34,6 +34,7 @@ h4{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:200;color:
 .chks{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:start}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--fg)}.seg button{border:0;border-inline-start:1px solid var(--fg);min-height:28px;padding:4px 2px}.seg button:first-child{border-inline-start:0}.seg button.on{background:var(--fg);color:var(--bg)}
 .stl{margin-top:4px}
+.tport{display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr 1fr;gap:4px;margin-top:4px}.tport button{display:flex;align-items:center;justify-content:center;color:var(--fg);min-height:32px}.tport button:hover{background:var(--fg);color:var(--bg)}.tport button.on{background:none;color:var(--fg)}.tport .pl{border-width:1px}.tport .pl.on,.tport .pl:hover{background:var(--fg);color:var(--bg)}
 .chks [data-show=planes],.chks [data-show=pl234],.chks [data-show=pcol],.chks [data-show=fill]{grid-column:1/-1}.chks [data-show=pl234]{padding-inline-start:18px}
 button.chk{border:0;background:none;color:var(--mu);padding:3px 0;min-height:24px;text-align:start;display:flex;align-items:baseline;gap:6px}button.chk::before{content:'□';color:var(--mu);flex:none}button.chk.on{background:none;color:var(--fg)}button.chk.on::before{content:'■';color:var(--fg)}button.chk:hover{color:var(--fg)}
 .row button.chk{padding:5px 2px}
