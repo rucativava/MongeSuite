@@ -115,12 +115,12 @@ const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
 const DEF={x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
  ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0',tg:'0',own:'0',vlon:'0',vl:'',vis:'1',rot:90,src:''};
 const OPTIONAL=new Set(['at','p4','p5','p6','fg','ob']);
-const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','fill']};
+const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','fill','bw']};
 const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow'];
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.17.1',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.17.2',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -190,7 +190,7 @@ const PRESETS={
   {id:4,k:'point',name:'P',type:'naFace1',v:{...DEF,so:'3',vis:'1',x:-1,y:5},c:0}],};
 const SEL0={ex:null,e24a:null,e24b:null,t1:null,t2:null,t3:null,t4:null,t5:null,t6:null,t7:null,t8:null,t9:null,t10:null,t11:null,t12:null,t13:null,t14:null,t15:null,t16:null};
 function fresh(p='ex'){const ents=PRESETS[p]();return{ents,nid:Math.max(...ents.map(e=>e.id))+1,sel:SEL0[p],preset:p,fold:0,lang:sysLang(),lay:'h',light:[-1,-1,-1],cav:{a:45,k:.5},mil:30,
- show:{shv:true,pcol:false,space:true,proj:true,traces:true,inter:false,fill:true,shadow:false,hidden:true,planes:true,pl234:false,ppp:false,diedros:true,bis:false,grid:false,labels:true,calls:true,spaceOrtho:true}}}
+ show:{shv:true,pcol:false,space:true,proj:true,traces:true,inter:false,fill:true,bw:false,shadow:false,hidden:true,planes:true,pl234:false,ppp:false,diedros:true,bis:false,grid:false,labels:true,calls:true,spaceOrtho:true}}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.ents)){S=fresh();try{const o=JSON.parse(localStorage.getItem('mongesuite-web-sketch-v3'));if(o&&Array.isArray(o.ents)){S.ents=o.ents;S.nid=o.nid;S.sel=null;S.light=o.light||S.light;S.lang=o.lang||'pt'}}catch(e){}}
 S.step=null;

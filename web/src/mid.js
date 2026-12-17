@@ -15,16 +15,17 @@ const SMC={};const smat=(c,o,bit,inv=false)=>{const k=c+'|'+o+'|'+bit+'|'+inv;if
 const MASKM={};const maskm=bit=>{if(MASKM[bit])return MASKM[bit];const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false,side:THREE.DoubleSide});m.stencilWrite=true;m.stencilRef=bit;m.stencilWriteMask=bit;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;return MASKM[bit]=m};
 function mask(P,bit){const H=hull2(P.map(p=>[p.x,p.y]));if(H.length<3)return;const pos=[];for(let i=1;i<H.length-1;i++)pos.push(H[0][0],H[0][1],0,H[i][0],H[i][1],0,H[i+1][0],H[i+1][1],0);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const o=new THREE.Mesh(g,maskm(bit));o.renderOrder=-10;B.g.add(o)}
-function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1,nd=false}={}){if(pts.length<2)return;if(B.hov&&B.tag&&B.tag.e<999&&!dash&&o>=.5&&!st)B.hov.push({P:pts.map(q=>q.clone()),e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p)});o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,Math.abs(st),st<0):mat(c,o,dash,w,nd));if(dash)l.computeLineDistances();if(nd)l.renderOrder=20;l.layers.set(layer);B.g.add(l);return l}
-function dot(p,c,layer=0,s=6){if(B.hov&&B.tag&&B.tag.e<999)B.hov.push({P:[p.clone()],e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p),pt:1});const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
+function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1,nd=false}={}){if(pts.length<2)return;if(S.show.bw){const b=BWC(c);if(b!==c){c=b;w*=o>=.85?1.35:o>=.45?.75:.5;if(!(st<0))o=1}}if(B.hov&&B.tag&&B.tag.e<999&&!dash&&o>=.5&&!st)B.hov.push({P:pts.map(q=>q.clone()),e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p)});o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,Math.abs(st),st<0):mat(c,o,dash,w,nd));if(dash)l.computeLineDistances();if(nd)l.renderOrder=20;l.layers.set(layer);B.g.add(l);return l}
+function dot(p,c,layer=0,s=6){c=BWC(c);if(B.hov&&B.tag&&B.tag.e<999)B.hov.push({P:[p.clone()],e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p),pt:1});const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
+const BWC=c=>{if(!S.show.bw||c==null)return c;const k=new THREE.Color(c);return Math.max(k.r,k.g,k.b)-Math.min(k.r,k.g,k.b)>.06?'#000000':c};
 const PCOL={1:'#1f5fd6',2:'#d4302a',3:'#13965a'};const pc=(k,c)=>S.show.pcol?PCOL[k]:c;
 function call12(p,c,op,ext=0){const o=new V(p.x,0,0),p2=P2(p),d=p2.clone().sub(o);if(ext&&d.lengthSq()>1e-9)p2.addScaledVector(d.normalize(),ext);if(S.show.pcol){seg([P1(p),o],pc(1,c),{o:op});seg([o,p2],pc(2,c),{o:op})}else seg([P1(p),o,p2],c,{o:op})}
 function call23(p,c,op){const X0=S.px||0,ax=P2(new V(X0,0,p.z));seg([P2(p),ax],pc(2,c),{o:op});seg([ax,P3(p)],pc(3,c),{o:op});
  if(B.ep){const y0=new V(X0,p.y,0),lt=new V(X0-p.y,0,0);seg([P1(p),y0],pc(1,c),{o:op});const A=arc3(new V(X0,0,0),y0,lt,new V(0,0,1));if(A)seg(A,pc(1,c),{o:op});seg([lt,P3(p)],pc(3,c),{o:op})}}
 function callV(P,c){if(!S.show.calls||!S.show.proj)return;for(const p of P){call12(p,c,.3);if(S.show.ppp)call23(p,c,.3)}}
 function tick(cen,pt,c){const r=pt.distanceTo(cen);if(r<1e-6)return;const a=Math.atan2(pt.y-cen.y,pt.x-cen.x),A=[],da=Math.min(.6,.5/r)/5;if(Math.abs(pt.z-cen.z)>1e-6)return;for(let k=-5;k<=5;k++){const t=a+k*da;A.push(new V(cen.x+r*Math.cos(t),cen.y+r*Math.sin(t),pt.z))}seg(A,c,{o:.6})}
-function lab(p,t,c,layer=0,edge=0){if(S.show.labels||edge||t==='')B.lab.push({p:p.clone(),t,c,layer,edge,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
-function fill(poly,c,o,layer=2){o*=B.dim||1;if(B.tag&&B.tag.e<999&&!B.shd)o=o*(S.opa??100)/100;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
+function lab(p,t,c,layer=0,edge=0){c=BWC(c);if(S.show.labels||edge||t==='')B.lab.push({p:p.clone(),t,c,layer,edge,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
+function fill(poly,c,o,layer=2){if(S.show.bw){const b=BWC(c);if(b!==c){c=b;o*=.5}}o*=B.dim||1;if(B.tag&&B.tag.e<999&&!B.shd)o=o*(S.opa??100)/100;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}));m.userData.own=1;m.layers.set(layer);m.renderOrder=-1;B.g.add(m)}
 const loop=pts=>[...pts,pts[0]];
@@ -63,6 +64,23 @@ function fitEp(){const v=VW.ep,cam=v.cam,r=v.el.getBoundingClientRect(),asp=Math
   const walk=o=>{if(!o.visible)return;if(o.geometry&&o.userData.st>=0){b.setFromObject(o);if(!b.isEmpty())bb.union(b)}for(const c of o.children)walk(c)};for(const c of G.ep.children)walk(c);
   if(!bb.isEmpty()){x0=Math.min(x0,bb.min.x-1);x1=Math.max(x1,bb.max.x+1)}}
  const cx=(x0+x1)/2;cam.zoom=Math.min(1,H0*asp/((x1-x0)/2));cam.position.set(cx,0,50);cam.updateProjectionMatrix();if(v.ctl){v.ctl.target.set(cx,0,0);v.ctl.update()}}
+function camSize(k){const v=VW[k],cam=v.cam,e=v.el.getBoundingClientRect(),asp=Math.max(.2,e.width/Math.max(1,e.height));
+ if(cam.isOrthographicCamera){const H0=k==='ep'?12.5:12;cam.left=-H0*asp;cam.right=H0*asp;cam.top=H0;cam.bottom=-H0}else cam.aspect=asp;
+ cam.updateProjectionMatrix();if(v.shear){cam.projectionMatrix.multiply(v.shear);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}cam.updateMatrixWorld(true);return asp}
+function fitPersp(){const v=VW.persp;perspCam();ctlFor('persp');setLayers();
+ const bb=new THREE.Box3(),b=new THREE.Box3();G.persp.updateMatrixWorld(true);
+ const walk=o=>{if(!o.visible)return;if(o.geometry&&o.userData.st>=0&&!o.userData.nf){b.setFromObject(o);if(!b.isEmpty())bb.union(b)}for(const c of o.children)walk(c)};for(const c of G.persp.children)walk(c);
+ if(bb.isEmpty()){for(const c of G.persp.children)if(c.userData.nf)c.userData.nf=0,walk(c)}if(bb.isEmpty())return;const L0=new V(-L,-L,-L),L1=new V(L,L,L);bb.min.max(L0);bb.max.min(L1);
+ const cs=[];for(let i=0;i<8;i++)cs.push(new V(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z));
+ const cam=v.cam,M=.86;
+ const ext=()=>{camSize('persp');let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const c of cs){const q=c.clone().project(cam);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}return{cx:(x0+x1)/2,cy:(y0+y1)/2,hx:(x1-x0)/2,hy:(y1-y0)/2}};
+ if(cam.isOrthographicCamera){const asp=camSize('persp');const r=ext(),R=new V().setFromMatrixColumn(cam.matrixWorld,0),U=new V().setFromMatrixColumn(cam.matrixWorld,1);
+  const d=R.multiplyScalar(r.cx*12*asp).add(U.multiplyScalar(r.cy*12));cam.position.add(d);v.ctl.target.add(d);
+  cam.zoom=Math.min(4,Math.max(.1,M/Math.max(r.hx,r.hy,1e-3)));if(S.pm==='mil')axoSet()}
+ else{const c=bb.getCenter(new V()),dir=cam.position.clone().sub(v.ctl.target).normalize();let dist=cam.position.distanceTo(v.ctl.target);v.ctl.target.copy(c);
+  for(let i=0;i<4;i++){cam.position.copy(c).addScaledVector(dir,dist);cam.lookAt(c);const r=ext();dist*=Math.max(r.hx+Math.abs(r.cx),r.hy+Math.abs(r.cy))/M}
+  cam.position.copy(c).addScaledVector(dir,dist);cam.lookAt(c)}
+ camSize('persp');v.ctl.update();if(S.pm==='iso'){v.rot=false;const sp=v.el.querySelector('.t .ax');if(sp)sp.textContent=tr().pm.iso}}
 function camsReset(){
  VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));perspCam();
  for(const k in VW){const v=VW[k];v.el=views.querySelector(`.vp[data-v="${k}"]`);
@@ -75,7 +93,7 @@ function setLayers(){VW.ep.cam.layers.set(0);
 function lightDir(){for(const e of S.ents)if(e.k==='shadow'&&!e.hide){const g=geo(String(e.id));if(g)return g.L.clone()}return new V(-1,-1,-1).normalize()}
 let STEPS=[];const stKey=(e,p)=>e*100+p;
 function ph(p){if(B&&B.tag)B.tag.p=(B.tag.b||0)+p}
-function tagged(g){g.add=function(...o){for(const x of o)x.userData.st=B.tag?stKey(B.tag.e,B.tag.p):-1;return THREE.Object3D.prototype.add.apply(this,o)};return g}
+function tagged(g){g.add=function(...o){for(const x of o){x.userData.st=B.tag?stKey(B.tag.e,B.tag.p):-1;if(B.nf)x.userData.nf=1}return THREE.Object3D.prototype.add.apply(this,o)};return g}
 function stepOK(st){if(S.step==null||st==null||st<0)return true;return S.step>0&&st<=STEPS[S.step-1]}
 function applyStep(){for(const k in G)for(const o of G[k].children)o.visible=stepOK(o.userData.st)}
 function build(){MEMO=new Map();
@@ -102,7 +120,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
  for(const e of vis){if(e.k==='solid')used.add(String(e.v.pg));if(e.k==='rebat'&&e.v.modo==='c'&&e.v.fg)used.add(String(e.v.fg));if(e.k==='section'&&e.type==='seccao'&&+e.v.keep)used.add(String(e.v.so))}
  const multiL=vis.filter(e=>e.k==='line').length>1,lines=[],planes=[],casters=[],shadows=[];
  for(const k of KORDER)for(const e of vis){if(e.k!==k)continue;const g=geo(String(e.id));if(!g)continue;const c=colOf(e.c);B.dim=S.sel!=null&&S.sel!==e.id?.5:1;
-  let ei=IDX.get(String(e.id));if(k==='rebat'&&e.v.fg&&IDX.has(String(e.v.fg)))ei=Math.max(ei,IDX.get(String(e.v.fg)));B.tag={e:ei,p:0,own:IDX.get(String(e.id))};
+  let ei=IDX.get(String(e.id));if(k==='rebat'&&e.v.fg&&IDX.has(String(e.v.fg)))ei=Math.max(ei,IDX.get(String(e.v.fg)));B.tag={e:ei,p:0,own:IDX.get(String(e.id))};B.nf=k==='plane'||(k==='line'&&!g.seg);
   if(k==='point'){if(g.rbc){rebCon(g.rbc.C,g.rbc.P,g.rbc.Pr,c);if(g.rbc.only){const q=(g.rbc.C.charn==='f'?P2:P1)(g.rbc.Pr),cr=pc(g.rbc.C.charn==='f'?2:1,c);ph(10);dot(q,cr,0,6);lab(q,e.name,cr);continue}}if(g.meth){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}else if(g.face){B.tag.b=drawFace(g.face,g.p,c,e.name);ph(0)}drawPoint(g.p,e.name,c);B.tag.b=0;casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:[g.p],c,name:e.name,point:true})}
   else if(k==='line'){lines.push(g);if(g.seg)drawSeg(g,e,c);else drawLine(g,e.name,c,multiL);const sg=segOf(g);if(sg)casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:sg,seg:sg,en:segNames(e)||(g.seg?null:(()=>{const T_=traces(g);return sg.map((p,i)=>T_.H&&p.distanceTo(T_.H)<1e-6?'H':T_.F&&p.distanceTo(T_.F)<1e-6?'F':'AB'[i])})()),c,name:e.name})}
   else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c);const q=plane1D(g);if(q)casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:q,c,name:e.name,plane:true})}
@@ -114,7 +132,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
   else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
  B.dim=1;
- B.tag={e:999,p:0};
+ B.tag={e:999,p:0};B.nf=0;
  if(sh.inter){let pi=0,li=0;const PN='IJKMNQ',LN='ijkmnq';
   for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
   for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}

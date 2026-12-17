@@ -249,12 +249,12 @@ const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
 const DEF={x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
  ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0',tg:'0',own:'0',vlon:'0',vl:'',vis:'1',rot:90,src:''};
 const OPTIONAL=new Set(['at','p4','p5','p6','fg','ob']);
-const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','fill']};
+const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','fill','bw']};
 const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow'];
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.17.1',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.17.2',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -324,7 +324,7 @@ const PRESETS={
   {id:4,k:'point',name:'P',type:'naFace1',v:{...DEF,so:'3',vis:'1',x:-1,y:5},c:0}],};
 const SEL0={ex:null,e24a:null,e24b:null,t1:null,t2:null,t3:null,t4:null,t5:null,t6:null,t7:null,t8:null,t9:null,t10:null,t11:null,t12:null,t13:null,t14:null,t15:null,t16:null};
 function fresh(p='ex'){const ents=PRESETS[p]();return{ents,nid:Math.max(...ents.map(e=>e.id))+1,sel:SEL0[p],preset:p,fold:0,lang:sysLang(),lay:'h',light:[-1,-1,-1],cav:{a:45,k:.5},mil:30,
- show:{shv:true,pcol:false,space:true,proj:true,traces:true,inter:false,fill:true,shadow:false,hidden:true,planes:true,pl234:false,ppp:false,diedros:true,bis:false,grid:false,labels:true,calls:true,spaceOrtho:true}}}
+ show:{shv:true,pcol:false,space:true,proj:true,traces:true,inter:false,fill:true,bw:false,shadow:false,hidden:true,planes:true,pl234:false,ppp:false,diedros:true,bis:false,grid:false,labels:true,calls:true,spaceOrtho:true}}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.ents)){S=fresh();try{const o=JSON.parse(localStorage.getItem('mongesuite-web-sketch-v3'));if(o&&Array.isArray(o.ents)){S.ents=o.ents;S.nid=o.nid;S.sel=null;S.light=o.light||S.light;S.lang=o.lang||'pt'}}catch(e){}}
 S.step=null;
@@ -675,6 +675,7 @@ ja:['このツールについて','これは何か','ブラウザで動く、イ
 {const EP={pt:['dupla','tripla','enquadrar'],en:['double','triple','fit view'],es:['doble','triple','encuadrar'],it:['doppia','tripla','inquadra'],fr:['double','triple','recadrer'],de:['2 Tafeln','3 Tafeln','einpassen'],cs:['2 průmětny','3 průmětny','přizpůsobit'],hr:['2 ravnine','3 ravnine','uokviri'],sl:['2 ravnini','3 ravnine','prilagodi'],sr:['2 ravni','3 ravni','uokviri'],hu:['2 kép','3 kép','igazítás'],pl:['2 rzutnie','3 rzutnie','dopasuj'],el:['2 επίπεδα','3 επίπεδα','προσαρμογή'],ru:['2 плоскости','3 плоскости','вписать'],tr:['2 düzlem','3 düzlem','sığdır'],ar:['مستويان','3 مستويات','ملاءمة'],zh:['两面','三面','适应视图'],ja:['二面','三面','全体表示']};for(const k in EP){const L=k==='pt'||k==='en'?T[k]:L10N[k];if(L){L.ep2=EP[k][0];L.ep3=EP[k][1];L.fit=EP[k][2]}}}
 {const FL={pt:['ir para o início','ir para o fim (tudo)'],en:['go to start','go to end (all)'],es:['ir al inicio','ir al final (todo)'],it:['vai all’inizio','vai alla fine (tutto)'],fr:['aller au début','aller à la fin (tout)'],de:['zum Anfang','zum Ende (alles)'],cs:['na začátek','na konec (vše)'],hr:['na početak','na kraj (sve)'],sl:['na začetek','na konec (vse)'],sr:['na početak','na kraj (sve)'],hu:['az elejére','a végére (mind)'],pl:['na początek','na koniec (wszystko)'],el:['στην αρχή','στο τέλος (όλα)'],ru:['в начало','в конец (всё)'],tr:['başa git','sona git (tümü)'],ar:['إلى البداية','إلى النهاية (الكل)'],zh:['到开头','到结尾（全部）'],ja:['最初へ','最後へ（すべて）']};for(const k in FL){const L=k==='pt'||k==='en'?T[k]:L10N[k];if(L){L.first=FL[k][0];L.last=FL[k][1]}}}
 {const EXS={"pt": ["Exportar", "Folha", "Orientação", "vertical", "horizontal", "Título (opcional)", "PDF, SVG e DXF vetoriais (o DXF vem dentro de um .zip quando aberto aqui no Claude). A folha leva o endereço, os direitos reservados e a data.", "Não foi possível guardar o ficheiro aqui.", "Esta aplicação não guarda ficheiros: abrir num navegador ou computador."], "en": ["Export", "Sheet", "Orientation", "portrait", "landscape", "Title (optional)", "Vector PDF, SVG and DXF (the DXF comes inside a .zip when opened here in Claude). The sheet carries the address, the copyright notice and the date.", "The file could not be saved here.", "This app cannot save files: open it in a browser or on a computer."], "es": ["Exportar", "Hoja", "Orientación", "vertical", "horizontal", "Título (opcional)", "PDF, SVG y DXF vectoriales."], "it": ["Esporta", "Foglio", "Orientamento", "verticale", "orizzontale", "Titolo (facoltativo)", "PDF, SVG e DXF vettoriali."], "fr": ["Exporter", "Feuille", "Orientation", "portrait", "paysage", "Titre (facultatif)", "PDF, SVG et DXF vectoriels."], "de": ["Exportieren", "Blatt", "Ausrichtung", "Hochformat", "Querformat", "Titel (optional)", "Vektor-PDF, SVG und DXF."], "cs": ["Exportovat", "List", "Orientace", "na výšku", "na šířku", "Název (nepovinný)", "Vektorové PDF, SVG a DXF."], "hr": ["Izvezi", "List", "Orijentacija", "uspravno", "položeno", "Naslov (neobavezno)", "Vektorski PDF, SVG i DXF."], "sl": ["Izvozi", "List", "Usmerjenost", "pokončno", "ležeče", "Naslov (neobvezno)", "Vektorski PDF, SVG in DXF."], "sr": ["Izvezi", "List", "Orijentacija", "uspravno", "položeno", "Naslov (neobavezno)", "Vektorski PDF, SVG i DXF."], "hu": ["Exportálás", "Lap", "Tájolás", "álló", "fekvő", "Cím (nem kötelező)", "Vektoros PDF, SVG és DXF."], "pl": ["Eksportuj", "Arkusz", "Orientacja", "pionowa", "pozioma", "Tytuł (opcjonalnie)", "Wektorowe PDF, SVG i DXF."], "el": ["Εξαγωγή", "Φύλλο", "Προσανατολισμός", "κατακόρυφος", "οριζόντιος", "Τίτλος (προαιρετικός)", "Διανυσματικά PDF, SVG και DXF."], "ru": ["Экспорт", "Лист", "Ориентация", "книжная", "альбомная", "Заголовок (необязательно)", "Векторные PDF, SVG и DXF."], "tr": ["Dışa aktar", "Kâğıt", "Yönlendirme", "dikey", "yatay", "Başlık (isteğe bağlı)", "Vektörel PDF, SVG ve DXF."], "ar": ["تصدير", "الورقة", "الاتجاه", "عمودي", "أفقي", "العنوان (اختياري)", "PDF وSVG وDXF متجهية."], "zh": ["导出", "纸张", "方向", "纵向", "横向", "标题（可选）", "矢量 PDF、SVG 和 DXF。"], "ja": ["書き出し", "用紙", "向き", "縦", "横", "タイトル（任意）", "ベクター形式の PDF・SVG・DXF。"]};EXS.pt[9]='não foi possível carregar o gerador de PDF (cdn.jsdelivr.net).';EXS.en[9]='the PDF generator could not be loaded (cdn.jsdelivr.net).';for(const k in EXS){const L=k==='pt'||k==='en'?T[k]:L10N[k];if(L)L.ex=EXS[k].length>7?EXS[k]:[...EXS[k],EXS.en[7],EXS.en[8],EXS.en[9]]}}
+{const BW={pt:'preto e branco',en:'black and white',es:'blanco y negro',it:'bianco e nero',fr:'noir et blanc',de:'schwarz-weiß',cs:'černobíle',hr:'crno-bijelo',sl:'črno-belo',sr:'crno-belo',hu:'fekete-fehér',pl:'czarno-białe',el:'ασπρόμαυρο',ru:'чёрно-белое',tr:'siyah beyaz',ar:'أبيض وأسود',zh:'黑白',ja:'白黒'};for(const k in BW){const L=k==='pt'||k==='en'?T[k]:L10N[k];if(L&&L.show)L.show.bw=BW[k]}}
 const LANGN={pt:'Português',en:'English',es:'Español',it:'Italiano',fr:'Français',de:'Deutsch',cs:'Čeština',hr:'Hrvatski',sl:'Slovenščina',sr:'Srpski',hu:'Magyar',pl:'Polski',el:'Ελληνικά',ru:'Русский',tr:'Türkçe',ar:'العربية',zh:'中文',ja:'日本語'};
 const LORDER='cs de en es fr hr it hu pl pt sl sr tr el ru ar zh ja'.split(' ');
 {const merge=(b,o)=>{const r=Array.isArray(b)?[...b]:{...b};for(const k in o){const v=o[k];r[k]=v&&typeof v==='object'&&!Array.isArray(v)&&b&&typeof b[k]==='object'?merge(b[k],v):v}return r};
@@ -683,7 +684,7 @@ var HINT={pt:{about:'O que é, o que faz, licença e ajuda',preset:'Escolher um 
  add:{point:'Criar um ponto',line:'Criar uma reta ou um segmento',plane:'Criar um plano',polygon:'Criar uma figura plana',solid:'Criar um sólido',section:'Interseção de dois objetos ou secção de um sólido',rebat:'Rebatimento, mudança de diedro ou rotação',shadow:'Criar uma sombra (luz convencional ou dada)'},
  pick:'Clicar para selecionar e editar',
  vm:{ep:'Mostrar só a épura',both:'Mostrar a épura e a perspetiva',persp:'Mostrar só a perspetiva'},
- show:{space:'Objetos no espaço (na perspetiva)',proj:'Projeções dos objetos',traces:'Traços das retas e dos planos',inter:'Pontos de interseção com os planos de projeção',shv:'Sombras projetadas e próprias',hidden:'Linhas invisíveis a tracejado',planes:'Planos de projeção (PHP e PFP)',pl234:'Mostrar também os planos de projeção nos 2.º, 3.º e 4.º diedros',diedros:'Identificação dos diedros',bis:'Planos bissetores β1/3 e β2/4',grid:'Grelha de 1 cm nos planos de projeção',calls:'Linhas de chamada entre as projeções',labels:'Nomes dos pontos e das retas',pcol:'Colorir cada projeção com a sua cor (PHP azul, PFP vermelho, PPP verde)',fill:'Preencher os planos e as figuras'},
+ show:{bw:'Tudo a preto: só a espessura e o tracejado hierarquizam o desenho (para imprimir a preto e branco)',space:'Objetos no espaço (na perspetiva)',proj:'Projeções dos objetos',traces:'Traços das retas e dos planos',inter:'Pontos de interseção com os planos de projeção',shv:'Sombras projetadas e próprias',hidden:'Linhas invisíveis a tracejado',planes:'Planos de projeção (PHP e PFP)',pl234:'Mostrar também os planos de projeção nos 2.º, 3.º e 4.º diedros',diedros:'Identificação dos diedros',bis:'Planos bissetores β1/3 e β2/4',grid:'Grelha de 1 cm nos planos de projeção',calls:'Linhas de chamada entre as projeções',labels:'Nomes dos pontos e das retas',pcol:'Colorir cada projeção com a sua cor (PHP azul, PFP vermelho, PPP verde)',fill:'Preencher os planos e as figuras'},
  op:'Opacidade das superfícies dos sólidos e planos',lw:'Espessura das linhas no ecrã',fs:'Tamanho das letras no ecrã',
  pm:{con:'Perspetiva cónica: arrastar para rodar',iso:'Axonometria isométrica (ortogonal)',cav:'Axonometria cavaleira: arrastar na vista para mudar ângulo e coeficiente',mil:'Axonometria militar: arrastar na vista para mudar o ângulo'},
  fold:'Rodar o PFP sobre a LT na perspetiva, até à épura',pxl:'Posição do plano de perfil (abcissa)'},
@@ -691,7 +692,7 @@ en:{about:'What it is, what it does, licence and help',preset:'Choose an example
  add:{point:'Create a point',line:'Create a line or a segment',plane:'Create a plane',polygon:'Create a plane figure',solid:'Create a solid',section:'Intersection of two objects or section of a solid',rebat:'Rabatment, change of projection plane or rotation',shadow:'Create a shadow (conventional or given light)'},
  pick:'Click to select and edit',
  vm:{ep:'Show only the two-view drawing',both:'Show the drawing and the perspective',persp:'Show only the perspective'},
- show:{space:'Objects in space (in the perspective)',proj:'Projections of the objects',traces:'Traces of lines and planes',inter:'Intersection points with the projection planes',shv:'Cast and own shadows',hidden:'Hidden lines dashed',planes:'Projection planes (horizontal and frontal)',pl234:'Also show the projection planes in the 2nd, 3rd and 4th dihedra',diedros:'Dihedron labels',bis:'Bisector planes β1/3 and β2/4',grid:'1 cm grid on the projection planes',calls:'Projection lines between the views',labels:'Names of points and lines',pcol:'Colour each projection with its own colour (top blue, front red, profile green)',fill:'Fill planes and figures'},
+ show:{bw:'All black: only line weight and dashes rank the drawing (for black-and-white printing)',space:'Objects in space (in the perspective)',proj:'Projections of the objects',traces:'Traces of lines and planes',inter:'Intersection points with the projection planes',shv:'Cast and own shadows',hidden:'Hidden lines dashed',planes:'Projection planes (horizontal and frontal)',pl234:'Also show the projection planes in the 2nd, 3rd and 4th dihedra',diedros:'Dihedron labels',bis:'Bisector planes β1/3 and β2/4',grid:'1 cm grid on the projection planes',calls:'Projection lines between the views',labels:'Names of points and lines',pcol:'Colour each projection with its own colour (top blue, front red, profile green)',fill:'Fill planes and figures'},
  op:'Opacity of solid and plane surfaces',lw:'Line thickness on screen',fs:'Letter size on screen',
  pm:{con:'Central perspective: drag to rotate',iso:'Isometric axonometry (orthogonal)',cav:'Cavalier axonometry: drag in the view to change angle and ratio',mil:'Military axonometry: drag in the view to change the angle'},
  fold:'Rotate the frontal plane about the ground line, down to the drawing',pxl:'Position of the profile plane (abscissa)'}};
@@ -975,16 +976,17 @@ const SMC={};const smat=(c,o,bit,inv=false)=>{const k=c+'|'+o+'|'+bit+'|'+inv;if
 const MASKM={};const maskm=bit=>{if(MASKM[bit])return MASKM[bit];const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false,side:THREE.DoubleSide});m.stencilWrite=true;m.stencilRef=bit;m.stencilWriteMask=bit;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;return MASKM[bit]=m};
 function mask(P,bit){const H=hull2(P.map(p=>[p.x,p.y]));if(H.length<3)return;const pos=[];for(let i=1;i<H.length-1;i++)pos.push(H[0][0],H[0][1],0,H[i][0],H[i][1],0,H[i+1][0],H[i+1][1],0);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const o=new THREE.Mesh(g,maskm(bit));o.renderOrder=-10;B.g.add(o)}
-function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1,nd=false}={}){if(pts.length<2)return;if(B.hov&&B.tag&&B.tag.e<999&&!dash&&o>=.5&&!st)B.hov.push({P:pts.map(q=>q.clone()),e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p)});o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,Math.abs(st),st<0):mat(c,o,dash,w,nd));if(dash)l.computeLineDistances();if(nd)l.renderOrder=20;l.layers.set(layer);B.g.add(l);return l}
-function dot(p,c,layer=0,s=6){if(B.hov&&B.tag&&B.tag.e<999)B.hov.push({P:[p.clone()],e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p),pt:1});const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
+function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1,nd=false}={}){if(pts.length<2)return;if(S.show.bw){const b=BWC(c);if(b!==c){c=b;w*=o>=.85?1.35:o>=.45?.75:.5;if(!(st<0))o=1}}if(B.hov&&B.tag&&B.tag.e<999&&!dash&&o>=.5&&!st)B.hov.push({P:pts.map(q=>q.clone()),e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p)});o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,Math.abs(st),st<0):mat(c,o,dash,w,nd));if(dash)l.computeLineDistances();if(nd)l.renderOrder=20;l.layers.set(layer);B.g.add(l);return l}
+function dot(p,c,layer=0,s=6){c=BWC(c);if(B.hov&&B.tag&&B.tag.e<999)B.hov.push({P:[p.clone()],e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p),pt:1});const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
+const BWC=c=>{if(!S.show.bw||c==null)return c;const k=new THREE.Color(c);return Math.max(k.r,k.g,k.b)-Math.min(k.r,k.g,k.b)>.06?'#000000':c};
 const PCOL={1:'#1f5fd6',2:'#d4302a',3:'#13965a'};const pc=(k,c)=>S.show.pcol?PCOL[k]:c;
 function call12(p,c,op,ext=0){const o=new V(p.x,0,0),p2=P2(p),d=p2.clone().sub(o);if(ext&&d.lengthSq()>1e-9)p2.addScaledVector(d.normalize(),ext);if(S.show.pcol){seg([P1(p),o],pc(1,c),{o:op});seg([o,p2],pc(2,c),{o:op})}else seg([P1(p),o,p2],c,{o:op})}
 function call23(p,c,op){const X0=S.px||0,ax=P2(new V(X0,0,p.z));seg([P2(p),ax],pc(2,c),{o:op});seg([ax,P3(p)],pc(3,c),{o:op});
  if(B.ep){const y0=new V(X0,p.y,0),lt=new V(X0-p.y,0,0);seg([P1(p),y0],pc(1,c),{o:op});const A=arc3(new V(X0,0,0),y0,lt,new V(0,0,1));if(A)seg(A,pc(1,c),{o:op});seg([lt,P3(p)],pc(3,c),{o:op})}}
 function callV(P,c){if(!S.show.calls||!S.show.proj)return;for(const p of P){call12(p,c,.3);if(S.show.ppp)call23(p,c,.3)}}
 function tick(cen,pt,c){const r=pt.distanceTo(cen);if(r<1e-6)return;const a=Math.atan2(pt.y-cen.y,pt.x-cen.x),A=[],da=Math.min(.6,.5/r)/5;if(Math.abs(pt.z-cen.z)>1e-6)return;for(let k=-5;k<=5;k++){const t=a+k*da;A.push(new V(cen.x+r*Math.cos(t),cen.y+r*Math.sin(t),pt.z))}seg(A,c,{o:.6})}
-function lab(p,t,c,layer=0,edge=0){if(S.show.labels||edge||t==='')B.lab.push({p:p.clone(),t,c,layer,edge,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
-function fill(poly,c,o,layer=2){o*=B.dim||1;if(B.tag&&B.tag.e<999&&!B.shd)o=o*(S.opa??100)/100;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
+function lab(p,t,c,layer=0,edge=0){c=BWC(c);if(S.show.labels||edge||t==='')B.lab.push({p:p.clone(),t,c,layer,edge,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
+function fill(poly,c,o,layer=2){if(S.show.bw){const b=BWC(c);if(b!==c){c=b;o*=.5}}o*=B.dim||1;if(B.tag&&B.tag.e<999&&!B.shd)o=o*(S.opa??100)/100;const pos=[];for(let i=1;i<poly.length-1;i++)pos.push(...poly[0].toArray(),...poly[i].toArray(),...poly[i+1].toArray());
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}));m.userData.own=1;m.layers.set(layer);m.renderOrder=-1;B.g.add(m)}
 const loop=pts=>[...pts,pts[0]];
@@ -1023,6 +1025,23 @@ function fitEp(){const v=VW.ep,cam=v.cam,r=v.el.getBoundingClientRect(),asp=Math
   const walk=o=>{if(!o.visible)return;if(o.geometry&&o.userData.st>=0){b.setFromObject(o);if(!b.isEmpty())bb.union(b)}for(const c of o.children)walk(c)};for(const c of G.ep.children)walk(c);
   if(!bb.isEmpty()){x0=Math.min(x0,bb.min.x-1);x1=Math.max(x1,bb.max.x+1)}}
  const cx=(x0+x1)/2;cam.zoom=Math.min(1,H0*asp/((x1-x0)/2));cam.position.set(cx,0,50);cam.updateProjectionMatrix();if(v.ctl){v.ctl.target.set(cx,0,0);v.ctl.update()}}
+function camSize(k){const v=VW[k],cam=v.cam,e=v.el.getBoundingClientRect(),asp=Math.max(.2,e.width/Math.max(1,e.height));
+ if(cam.isOrthographicCamera){const H0=k==='ep'?12.5:12;cam.left=-H0*asp;cam.right=H0*asp;cam.top=H0;cam.bottom=-H0}else cam.aspect=asp;
+ cam.updateProjectionMatrix();if(v.shear){cam.projectionMatrix.multiply(v.shear);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()}cam.updateMatrixWorld(true);return asp}
+function fitPersp(){const v=VW.persp;perspCam();ctlFor('persp');setLayers();
+ const bb=new THREE.Box3(),b=new THREE.Box3();G.persp.updateMatrixWorld(true);
+ const walk=o=>{if(!o.visible)return;if(o.geometry&&o.userData.st>=0&&!o.userData.nf){b.setFromObject(o);if(!b.isEmpty())bb.union(b)}for(const c of o.children)walk(c)};for(const c of G.persp.children)walk(c);
+ if(bb.isEmpty()){for(const c of G.persp.children)if(c.userData.nf)c.userData.nf=0,walk(c)}if(bb.isEmpty())return;const L0=new V(-L,-L,-L),L1=new V(L,L,L);bb.min.max(L0);bb.max.min(L1);
+ const cs=[];for(let i=0;i<8;i++)cs.push(new V(i&1?bb.max.x:bb.min.x,i&2?bb.max.y:bb.min.y,i&4?bb.max.z:bb.min.z));
+ const cam=v.cam,M=.86;
+ const ext=()=>{camSize('persp');let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const c of cs){const q=c.clone().project(cam);x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);y0=Math.min(y0,q.y);y1=Math.max(y1,q.y)}return{cx:(x0+x1)/2,cy:(y0+y1)/2,hx:(x1-x0)/2,hy:(y1-y0)/2}};
+ if(cam.isOrthographicCamera){const asp=camSize('persp');const r=ext(),R=new V().setFromMatrixColumn(cam.matrixWorld,0),U=new V().setFromMatrixColumn(cam.matrixWorld,1);
+  const d=R.multiplyScalar(r.cx*12*asp).add(U.multiplyScalar(r.cy*12));cam.position.add(d);v.ctl.target.add(d);
+  cam.zoom=Math.min(4,Math.max(.1,M/Math.max(r.hx,r.hy,1e-3)));if(S.pm==='mil')axoSet()}
+ else{const c=bb.getCenter(new V()),dir=cam.position.clone().sub(v.ctl.target).normalize();let dist=cam.position.distanceTo(v.ctl.target);v.ctl.target.copy(c);
+  for(let i=0;i<4;i++){cam.position.copy(c).addScaledVector(dir,dist);cam.lookAt(c);const r=ext();dist*=Math.max(r.hx+Math.abs(r.cx),r.hy+Math.abs(r.cy))/M}
+  cam.position.copy(c).addScaledVector(dir,dist);cam.lookAt(c)}
+ camSize('persp');v.ctl.update();if(S.pm==='iso'){v.rot=false;const sp=v.el.querySelector('.t .ax');if(sp)sp.textContent=tr().pm.iso}}
 function camsReset(){
  VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));perspCam();
  for(const k in VW){const v=VW[k];v.el=views.querySelector(`.vp[data-v="${k}"]`);
@@ -1035,7 +1054,7 @@ function setLayers(){VW.ep.cam.layers.set(0);
 function lightDir(){for(const e of S.ents)if(e.k==='shadow'&&!e.hide){const g=geo(String(e.id));if(g)return g.L.clone()}return new V(-1,-1,-1).normalize()}
 let STEPS=[];const stKey=(e,p)=>e*100+p;
 function ph(p){if(B&&B.tag)B.tag.p=(B.tag.b||0)+p}
-function tagged(g){g.add=function(...o){for(const x of o)x.userData.st=B.tag?stKey(B.tag.e,B.tag.p):-1;return THREE.Object3D.prototype.add.apply(this,o)};return g}
+function tagged(g){g.add=function(...o){for(const x of o){x.userData.st=B.tag?stKey(B.tag.e,B.tag.p):-1;if(B.nf)x.userData.nf=1}return THREE.Object3D.prototype.add.apply(this,o)};return g}
 function stepOK(st){if(S.step==null||st==null||st<0)return true;return S.step>0&&st<=STEPS[S.step-1]}
 function applyStep(){for(const k in G)for(const o of G[k].children)o.visible=stepOK(o.userData.st)}
 function build(){MEMO=new Map();
@@ -1062,7 +1081,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
  for(const e of vis){if(e.k==='solid')used.add(String(e.v.pg));if(e.k==='rebat'&&e.v.modo==='c'&&e.v.fg)used.add(String(e.v.fg));if(e.k==='section'&&e.type==='seccao'&&+e.v.keep)used.add(String(e.v.so))}
  const multiL=vis.filter(e=>e.k==='line').length>1,lines=[],planes=[],casters=[],shadows=[];
  for(const k of KORDER)for(const e of vis){if(e.k!==k)continue;const g=geo(String(e.id));if(!g)continue;const c=colOf(e.c);B.dim=S.sel!=null&&S.sel!==e.id?.5:1;
-  let ei=IDX.get(String(e.id));if(k==='rebat'&&e.v.fg&&IDX.has(String(e.v.fg)))ei=Math.max(ei,IDX.get(String(e.v.fg)));B.tag={e:ei,p:0,own:IDX.get(String(e.id))};
+  let ei=IDX.get(String(e.id));if(k==='rebat'&&e.v.fg&&IDX.has(String(e.v.fg)))ei=Math.max(ei,IDX.get(String(e.v.fg)));B.tag={e:ei,p:0,own:IDX.get(String(e.id))};B.nf=k==='plane'||(k==='line'&&!g.seg);
   if(k==='point'){if(g.rbc){rebCon(g.rbc.C,g.rbc.P,g.rbc.Pr,c);if(g.rbc.only){const q=(g.rbc.C.charn==='f'?P2:P1)(g.rbc.Pr),cr=pc(g.rbc.C.charn==='f'?2:1,c);ph(10);dot(q,cr,0,6);lab(q,e.name,cr);continue}}if(g.meth){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}else if(g.face){B.tag.b=drawFace(g.face,g.p,c,e.name);ph(0)}drawPoint(g.p,e.name,c);B.tag.b=0;casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:[g.p],c,name:e.name,point:true})}
   else if(k==='line'){lines.push(g);if(g.seg)drawSeg(g,e,c);else drawLine(g,e.name,c,multiL);const sg=segOf(g);if(sg)casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:sg,seg:sg,en:segNames(e)||(g.seg?null:(()=>{const T_=traces(g);return sg.map((p,i)=>T_.H&&p.distanceTo(T_.H)<1e-6?'H':T_.F&&p.distanceTo(T_.F)<1e-6?'F':'AB'[i])})()),c,name:e.name})}
   else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c);const q=plane1D(g);if(q)casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:q,c,name:e.name,plane:true})}
@@ -1074,7 +1093,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
   else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
  B.dim=1;
- B.tag={e:999,p:0};
+ B.tag={e:999,p:0};B.nf=0;
  if(sh.inter){let pi=0,li=0;const PN='IJKMNQ',LN='ijkmnq';
   for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
   for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}
@@ -1538,7 +1557,7 @@ function fillRefs(e){const F=TYPES[e.k][e.type];let taken=new Set();
 function addEnt(k,v={},name){const cnt=S.ents.filter(e=>e.k===k).length;
  const e={id:S.nid++,k,name:name||newName(k),type:DEFTYPE[k],v:{...DEF,...(k==='plane'?{af:40}:{}),...(k==='point'?{x:4-3*(cnt%4),y:2+cnt%3,z:3+cnt%4}:{}),...v},c:S.ents.length%NHUE};
  fillRefs(e);S.ents.push(e);S.step=null;S.sel=e.id;commit(true)}
-const tog=keys=>keys.map(k=>`<button data-show="${k}" class="chk${S.show[k]?' on':''}"><span>${tr().show[k]}${k==='pcol'?`<span class="pcs" aria-hidden="true"><i style="background:${PCOL[1]}"></i><i style="background:${PCOL[2]}"></i>${S.show.ppp?`<i style="background:${PCOL[3]}"></i>`:''}</span>`:''}</span></button>`).join('');
+const tog=keys=>keys.map(k=>`<button data-show="${k}" class="chk${S.show[k]?' on':''}"${k==='pcol'&&S.show.bw?' style="opacity:.4"':''}><span>${tr().show[k]}${k==='pcol'?`<span class="pcs" aria-hidden="true"><i style="background:${PCOL[1]}"></i><i style="background:${PCOL[2]}"></i>${S.show.ppp?`<i style="background:${PCOL[3]}"></i>`:''}</span>`:''}</span></button>`).join('');
 const F_VAL={naReta:'cv',bissetor:'giv'};
 const opts=(k,o,cur)=>`<select data-r="${k}">${o.map(([v,n])=>`<option value="${esc(v)}"${String(cur??'')===String(v)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
 function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]):null,lb=vk?t.f[vk]:(t.f[k]||T.pt.f[k]||k);
@@ -1602,7 +1621,7 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
  for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
 views.querySelectorAll('.vb').forEach(b=>['pointerdown','touchstart','touchmove','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));views.querySelectorAll('.vp .t').forEach(b=>['pointerdown','touchstart','touchmove','wheel'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button,.vp .t button');if(!b)return;
- if(b.dataset.reset!==undefined){camsReset();fitEp();return}
+ if(b.dataset.reset!==undefined){if(b.closest('.vp').dataset.v==='persp')fitPersp();else{VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));ctlFor('ep');setLayers();fitEp()}return}
  if(b.dataset.pm){if(b.dataset.pm===S.pm&&(S.pm==='cav'||S.pm==='mil')){if(S.pm==='cav')S.cav={a:45,k:.5};else S.mil=30;axoSet();save();return panel()}setPM(b.dataset.pm);return panel()}
  if(b.dataset.epm){const on=b.dataset.epm==='3';if(!!S.show.ppp===on)return;S.show.ppp=on;commit(true);requestAnimationFrame(()=>requestAnimationFrame(fitEp));return}});
 views.addEventListener('input',ev=>{if(ev.target.id==='fold'){S.fold=+ev.target.value;$('#foldv').textContent=S.fold+'°';return commit()}if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=(+S.px||0).toFixed(1);commit()});

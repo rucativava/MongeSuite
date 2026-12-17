@@ -10,7 +10,7 @@ function fillRefs(e){const F=TYPES[e.k][e.type];let taken=new Set();
 function addEnt(k,v={},name){const cnt=S.ents.filter(e=>e.k===k).length;
  const e={id:S.nid++,k,name:name||newName(k),type:DEFTYPE[k],v:{...DEF,...(k==='plane'?{af:40}:{}),...(k==='point'?{x:4-3*(cnt%4),y:2+cnt%3,z:3+cnt%4}:{}),...v},c:S.ents.length%NHUE};
  fillRefs(e);S.ents.push(e);S.step=null;S.sel=e.id;commit(true)}
-const tog=keys=>keys.map(k=>`<button data-show="${k}" class="chk${S.show[k]?' on':''}"><span>${tr().show[k]}${k==='pcol'?`<span class="pcs" aria-hidden="true"><i style="background:${PCOL[1]}"></i><i style="background:${PCOL[2]}"></i>${S.show.ppp?`<i style="background:${PCOL[3]}"></i>`:''}</span>`:''}</span></button>`).join('');
+const tog=keys=>keys.map(k=>`<button data-show="${k}" class="chk${S.show[k]?' on':''}"${k==='pcol'&&S.show.bw?' style="opacity:.4"':''}><span>${tr().show[k]}${k==='pcol'?`<span class="pcs" aria-hidden="true"><i style="background:${PCOL[1]}"></i><i style="background:${PCOL[2]}"></i>${S.show.ppp?`<i style="background:${PCOL[3]}"></i>`:''}</span>`:''}</span></button>`).join('');
 const F_VAL={naReta:'cv',bissetor:'giv'};
 const opts=(k,o,cur)=>`<select data-r="${k}">${o.map(([v,n])=>`<option value="${esc(v)}"${String(cur??'')===String(v)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
 function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]):null,lb=vk?t.f[vk]:(t.f[k]||T.pt.f[k]||k);
@@ -74,7 +74,7 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
  for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
 views.querySelectorAll('.vb').forEach(b=>['pointerdown','touchstart','touchmove','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));views.querySelectorAll('.vp .t').forEach(b=>['pointerdown','touchstart','touchmove','wheel'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button,.vp .t button');if(!b)return;
- if(b.dataset.reset!==undefined){camsReset();fitEp();return}
+ if(b.dataset.reset!==undefined){if(b.closest('.vp').dataset.v==='persp')fitPersp();else{VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));ctlFor('ep');setLayers();fitEp()}return}
  if(b.dataset.pm){if(b.dataset.pm===S.pm&&(S.pm==='cav'||S.pm==='mil')){if(S.pm==='cav')S.cav={a:45,k:.5};else S.mil=30;axoSet();save();return panel()}setPM(b.dataset.pm);return panel()}
  if(b.dataset.epm){const on=b.dataset.epm==='3';if(!!S.show.ppp===on)return;S.show.ppp=on;commit(true);requestAnimationFrame(()=>requestAnimationFrame(fitEp));return}});
 views.addEventListener('input',ev=>{if(ev.target.id==='fold'){S.fold=+ev.target.value;$('#foldv').textContent=S.fold+'°';return commit()}if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=(+S.px||0).toFixed(1);commit()});

@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.17.2: enquadrar na perspetiva ajusta ao conteúdo (cónica, isométrica, cavaleira, militar; planos e retas infinitas não contam); enquadrar de cada vista só mexe nessa vista; Aparência: preto e branco (só espessura e tracejado hierarquizam).
 - 0.17.1: fonte JetBrains Mono embutida para o PDF (sem pedido externo); erro do PDF aparece na janela de exportação.
 - 0.17.0: dicas próprias em todos os controlos (pt e en; nas outras línguas, o nome do controlo); exportar: PDF vetorial gerado na página (jsPDF + svg2pdf, fonte JetBrains Mono; impressão como recurso), SVG e DXF (dentro de .zip no Claude), com escolha das vistas, folha (A4, A3, A2, Letter), orientação e título; a folha leva MongeSuite, o endereço, os direitos reservados, a data e o passo.
 - 0.16.0: hierarquia do painel em três grupos (Exercício, Modelo, Visualização recolhível); secções com filete; interruptores ■/□; vistas como controlo segmentado (épura / ambas / perspetiva); criar em grelha; entidades com nome e tipo em duas linhas; desfazer/refazer junto a Entidades; "limpar" discreto; língua "PT ▾" e barra lateral clara ou escura (sol e lua; o papel fica sempre branco) no cabeçalho; Sobre, versão e site no rodapé; ajuda dentro do Sobre; nas vistas, o modo fica junto ao título (épura dupla/tripla, cónica/isométrica/cavaleira/militar) e os parâmetros e o botão enquadrar à direita.
