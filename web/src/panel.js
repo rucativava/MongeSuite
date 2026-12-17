@@ -49,7 +49,7 @@ let playing=false,playT=0;
 function play(on){playing=on;clearTimeout(playT);if(on){if(S.step==null)setStep(0);const tick=()=>{if(!playing)return;const n=STEPS.length,k=(S.step==null?n:S.step)+1;setStep(k);if(k>=n){playing=false;panel();return}playT=setTimeout(tick,matchMedia('(prefers-reduced-motion: reduce)').matches?300:650)};playT=setTimeout(tick,400)}panel()}
 function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').dir=S.lang==='ar'?'rtl':'ltr';const pn0=$('#panel'),sc=pn0.scrollTop,fa=document.activeElement,fk=fa&&pn0.contains(fa)?[...fa.attributes].filter(x=>x.name.startsWith('data-')).map(x=>'['+x.name+'="'+CSS.escape(x.value)+'"]').join(''):'';
  $('#panel').innerHTML=`<header class="top"><h1>MongeSuite</h1><span class="tr"><label class="lng" title="${t.lang}"><span>${S.lang.toUpperCase()}</span><select id="langsel" aria-label="${t.lang}">${LORDER.map(k=>`<option value="${k}"${S.lang===k?' selected':''}>${LANGN[k]}</option>`).join('')}</select></label><span class="thm" role="group" aria-label="${t.theme}"><button data-theme="light" class="${DARK?'':'on'}" aria-pressed="${!DARK}" title="${t.light}" aria-label="${t.light}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg></button><button data-theme="dark" class="${DARK?'on':''}" aria-pressed="${DARK}" title="${t.dark}" aria-label="${t.dark}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M13 10.5A5.5 5.5 0 0 1 5.5 3a5.5 5.5 0 1 0 7.5 7.5z"/></svg></button></span></span></header><p class="sub tag">${t.sketch}</p>
- <section class="grp"><h2>${t.file}</h2><select id="preset" aria-label="${t.file}">${Object.keys(PRESETS).map(k=>`<option value="${k}"${S.preset===k?' selected':''}>${t.presets[k]}</option>`).join('')}</select><div class="row" style="margin-top:4px"><button data-preset>${t.load}</button><span class="sp"></span><button class="txt" data-clear>${t.clear}</button></div>
+ <section class="grp"><h2>${t.file}</h2><select id="preset" aria-label="${t.file}">${Object.keys(PRESETS).map(k=>`<option value="${k}"${S.preset===k?' selected':''}>${t.presets[k]}</option>`).join('')}</select><div class="row" style="margin-top:4px"><button data-preset>${t.load}</button><button data-export aria-haspopup="dialog">${t.ex[0].toLowerCase()}…</button><span class="sp"></span><button class="txt" data-clear>${t.clear}</button></div>
  <details id="dnad"${dnaOpen?" open":""}><summary class="dsum">${t.dna}</summary><textarea id="dna" rows="3" spellcheck="false" aria-label="${t.dna}" placeholder="MS1.…"></textarea><div class="row" style="margin-top:4px"><button data-dna>${t.copy}</button><button data-undna>${t.open_}</button></div><p class="sub" id="dnamsg">${t.dnaHint}</p></details>
  <h3>${t.build_}</h3>${timeline()}</section>
  <section class="grp"><h2 class="hx">${t.grpM}<span class="ur"><button class="urb" data-undo ${HIST.length?'':'disabled'} title="${t.undo} (Ctrl/⌘+Z)" aria-label="${t.undo}">↶ <span>${t.undo}</span></button><button class="urb" data-redo ${REDO.length?'':'disabled'} title="${t.redo} (Ctrl/⌘+Shift+Z)" aria-label="${t.redo}">↷ <span>${t.redo}</span></button></span></h2><h3>${t.add}</h3><div class="adds">${KORDER.map(k=>`<button data-add="${k}" class="addb">${icon(k)}<span>${t.K[k]}</span></button>`).join('')}</div>
@@ -67,7 +67,7 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  VW.persp.el.querySelector('.vb').innerHTML=`<span title="${t.fold}">${t.fold}</span><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}"><span id="foldv" style="display:inline-block;min-width:4ch;text-align:right">${Math.round(S.fold)}°</span>${fit}`;
  const sb=$('#spbtn');sb.title=S.lay==='v'?t.toSide:t.toStack;sb.setAttribute('aria-label',sb.title);$('#split').title=t.splitT;
  sb.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13"/>${S.lay==='v'?'<path d="M8 1.5v13"/>':'<path d="M1.5 8h13"/>'}</svg>`;
- layout();const pn=$('#panel');pn.scrollTop=sc;if(fk){const el=pn.querySelector(fk);if(el)el.focus({preventScroll:true})}}
+ layout();applyTips();const pn=$('#panel');pn.scrollTop=sc;if(fk){const el=pn.querySelector(fk);if(el)el.focus({preventScroll:true})}}
 function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split||.55;views.classList.toggle('max',mx);views.classList.toggle('tb',v);
  views.style.gridTemplate=mx?'':v?`minmax(0,${a}fr) minmax(0,${1-a}fr)/minmax(0,1fr)`:`minmax(0,1fr)/minmax(0,${a}fr) minmax(0,${1-a}fr)`;
  const sp=$('#split');sp.hidden=mx;sp.className=v?'v':'h';sp.style.left=v?'':`calc(${a*100}% - 5px)`;sp.style.top=v?`calc(${a*100}% - 5px)`:'';
@@ -93,6 +93,7 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if(d.col!==undefined){const e=ent(b);e.c=+d.col;colOpen=null;return commit(true)}if(d.colr!==undefined){const e=ent(b);e.c=d.colr;addRec(d.colr);colOpen=null;return commit(true)}
  if('hd'in d){ev.stopPropagation();return}
  if('about'in d){showAbout(true);return}
+ if('export'in d){showExport(true);return}
  if('undo'in d){if(undo())commit(true);return}
  if('redo'in d){if(redo())commit(true);return}
  if('dinplay'in d){const e=ent(b);cancelAnimationFrame(anim);const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1600;e.v.din=0;
@@ -155,7 +156,7 @@ P.addEventListener('pointermove',ev=>{if(!drag)return;const{cards,i0,rects,hh,ca
  drag.to=to;cards.forEach((c,j)=>{if(j===i0)return;const s=i0<to&&j>i0&&j<=to?-hh:to<i0&&j>=to&&j<i0?hh:0;c.style.transform=s?`translateY(${s}px)`:''})});
 const endDrag=()=>{if(!drag)return;const d=drag;drag=null;d.cards.forEach(c=>{c.style.transform='';c.style.transition='';c.classList.remove('dragging')});if(d.to!==d.i0)moveEnt(d.id,d.to)};
 P.addEventListener('pointerup',endDrag);P.addEventListener('pointercancel',endDrag);
-addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('aboutm')){showAbout(false);return}const tg=ev.target,typing=tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT');
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('aboutm')){showAbout(false);return}if(ev.key==='Escape'&&document.getElementById('expm')){showExport(false);return}const tg=ev.target,typing=tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT');
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'&&!typing){ev.preventDefault();if(ev.shiftKey?redo():undo())commit(true);return}
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='y'&&!typing){ev.preventDefault();if(redo())commit(true);return}
  const h=tg&&tg.closest&&tg.closest('[data-hd]');if(h&&(ev.key==='ArrowUp'||ev.key==='ArrowDown')){ev.preventDefault();const id=h.closest('.ent').dataset.id,i=S.ents.findIndex(e=>String(e.id)===id);moveEnt(id,i+(ev.key==='ArrowUp'?-1:1));P.querySelector(`.ent[data-id="${id}"] [data-hd]`)?.focus()}});
@@ -194,6 +195,19 @@ function animFold(to){cancelAnimationFrame(anim);const from=S.fold,t0=performanc
 views.addEventListener('dblclick',ev=>{if(ev.target.closest('button'))return;const t=ev.target.closest('.t');if(!t)return;const k=t.closest('.vp').dataset.v;S.lay=S.lay===k?'h':k;save();panel()});
 
 camsReset();build();panel();frame();
+/* ---------- dicas ---------- */
+function applyTips(){const h=HINT[S.lang]||(S.lang==='pt'?HINT.pt:null),set=(sel,txt)=>{if(!txt)return;document.querySelectorAll(sel).forEach(e=>{if(!e.title&&!e.dataset.tip)e.title=txt})};
+ if(h){set('[data-about]',h.about);set('#preset',h.preset);set('[data-preset]',h.load);set('[data-clear]',h.clear);set('#dnad>summary',h.dna);set('[data-dna]',h.copy);set('[data-undna]',h.open_);set('#step',h.step);set('[data-export]',h.export);
+  for(const k in h.add)set(`[data-add="${k}"]`,h.add[k]);set('.eh .nw',h.pick);for(const k in h.vm)set(`[data-vm="${k}"]`,h.vm[k]);for(const k in h.show)set(`[data-show="${k}"]`,h.show[k]);
+  set('#op',h.op);set('#lw',h.lw);set('#fs',h.fs);for(const k in h.pm)set(`[data-pm="${k}"]`,h.pm[k]);set('#fold',h.fold);set('#pxr',h.pxl)}
+ document.querySelectorAll('button[aria-label]:not([title]),input[aria-label]:not([title]),select[aria-label]:not([title])').forEach(e=>{if(!e.dataset.tip)e.title=e.getAttribute('aria-label')})}
+{const tip=document.createElement('div');tip.id='uitip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);let tm=0,cur=null;
+ const hide=()=>{clearTimeout(tm);tip.style.display='none';if(cur&&cur.dataset.tip!=null&&!cur.title){cur.title=cur.dataset.tip}cur=null};
+ document.addEventListener('pointerover',ev=>{if(ev.pointerType==='touch')return;const el=ev.target.closest('[title]');if(!el||el===cur)return;hide();cur=el;el.dataset.tip=el.title;el.removeAttribute('title');
+  tm=setTimeout(()=>{if(cur!==el||!el.isConnected)return;tip.textContent=el.dataset.tip;tip.style.display='block';const r=el.getBoundingClientRect(),w=tip.offsetWidth,hh=tip.offsetHeight;let x=Math.min(Math.max(6,r.left+r.width/2-w/2),innerWidth-w-6),y=r.bottom+6;if(y+hh>innerHeight-6)y=r.top-hh-6;tip.style.left=x+'px';tip.style.top=y+'px'},380)});
+ document.addEventListener('pointerout',ev=>{if(cur&&(!ev.relatedTarget||!cur.contains(ev.relatedTarget)))hide()});
+ for(const e of['pointerdown','scroll','keydown'])document.addEventListener(e,hide,true)}
+
 }
 </script>
 </body></html>

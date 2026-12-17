@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.17.0: dicas próprias em todos os controlos (pt e en; nas outras línguas, o nome do controlo); exportar: PDF vetorial pela janela de impressão, SVG e DXF, com escolha das vistas, folha (A4, A3, A2, Letter), orientação e título; a folha leva MongeSuite, o endereço, os direitos reservados, a data e o passo.
 - 0.16.0: hierarquia do painel em três grupos (Exercício, Modelo, Visualização recolhível); secções com filete; interruptores ■/□; vistas como controlo segmentado (épura / ambas / perspetiva); criar em grelha; entidades com nome e tipo em duas linhas; desfazer/refazer junto a Entidades; "limpar" discreto; língua "PT ▾" e barra lateral clara ou escura (sol e lua; o papel fica sempre branco) no cabeçalho; Sobre, versão e site no rodapé; ajuda dentro do Sobre; nas vistas, o modo fica junto ao título (épura dupla/tripla, cónica/isométrica/cavaleira/militar) e os parâmetros e o botão enquadrar à direita.
 - 0.15.0: nome MongeSuite (sem "web"); subtítulo curto; língua no cabeçalho (código, lista com os nomes); secção Língua retirada.
 - 0.14.4: o rebatimento dinâmico roda também o outro traço do plano (na perspetiva).
