@@ -72,7 +72,7 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
  views.style.gridTemplate=mx?'':v?`minmax(0,${a}fr) minmax(0,${1-a}fr)/minmax(0,1fr)`:`minmax(0,1fr)/minmax(0,${a}fr) minmax(0,${1-a}fr)`;
  const sp=$('#split');sp.hidden=mx;sp.className=v?'v':'h';sp.style.left=v?'':`calc(${a*100}% - 5px)`;sp.style.top=v?`calc(${a*100}% - 5px)`:'';
  for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
-views.querySelectorAll('.vb').forEach(b=>['pointerdown','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));views.querySelectorAll('.vp .t').forEach(b=>['pointerdown','wheel'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
+views.querySelectorAll('.vb').forEach(b=>['pointerdown','touchstart','touchmove','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));views.querySelectorAll('.vp .t').forEach(b=>['pointerdown','touchstart','touchmove','wheel'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button,.vp .t button');if(!b)return;
  if(b.dataset.reset!==undefined){camsReset();return}
  if(b.dataset.pm){if(b.dataset.pm===S.pm&&(S.pm==='cav'||S.pm==='mil')){if(S.pm==='cav')S.cav={a:45,k:.5};else S.mil=30;axoSet();save();return panel()}setPM(b.dataset.pm);return panel()}
