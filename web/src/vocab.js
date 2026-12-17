@@ -115,12 +115,12 @@ const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
 const DEF={x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
  ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0',tg:'0',own:'0',vlon:'0',vl:'',vis:'1',rot:90,src:''};
 const OPTIONAL=new Set(['at','p4','p5','p6','fg','ob']);
-const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','fill','bw']};
+const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','bw','fill']};
 const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow'];
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.17.2',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.17.3',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),

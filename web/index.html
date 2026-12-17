@@ -94,7 +94,7 @@ summary{cursor:pointer;list-style:none;padding:2px 0}summary::-webkit-details-ma
 .vb button{background:#fff;color:#000;border:1px solid #000;padding:3px 7px;font:inherit;font-size:11px;cursor:pointer}.vb button.on{background:#000;color:#fff}.vb input[type=range]{width:110px;accent-color:#000}.vb span{color:#777}
 #views.max .vp:not(.act){display:none}
 #views.max .vp.act{grid-area:1/1/-1/-1;border:0}
-.pcs{display:inline-flex;gap:3px;margin-inline-start:8px;vertical-align:middle}.pcs i{display:inline-block;width:10px;height:2px}
+.pcs{display:inline-flex;gap:3px;margin-inline-start:8px;vertical-align:middle}.pcs i{display:inline-block;width:10px;height:2px}.bws{align-items:center}.bws i{background:var(--fg)}.bws .b1{height:2px}.bws .b2{height:1px}.bws .b3{height:1px;background:repeating-linear-gradient(90deg,var(--fg) 0 3px,transparent 3px 5px)}
 .ic.on0{color:inherit}
 .vp{position:relative;z-index:1;touch-action:none}
 .vp .t{font-size:12px;color:#000;cursor:pointer;user-select:none;z-index:2;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.vp .t .tt{min-width:max-content}.vseg{display:inline-flex;flex-wrap:wrap}.vseg button{min-width:max-content}.vseg button{background:#fff;color:#000;border:1px solid #000;border-inline-start-width:0;padding:3px 7px;font:inherit;font-size:11px;cursor:pointer;min-height:0}.vseg button:first-child{border-inline-start-width:1px}.vseg button.on{background:#000;color:#fff}.vseg button:hover:not(.on){background:#eee}.vb button,.vseg button{min-height:0;height:22px;line-height:1}.vb .fit{padding:0 4px;display:inline-flex;align-items:center}
@@ -249,12 +249,12 @@ const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
 const DEF={x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
  ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0',tg:'0',own:'0',vlon:'0',vl:'',vis:'1',rot:90,src:''};
 const OPTIONAL=new Set(['at','p4','p5','p6','fg','ob']);
-const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','fill','bw']};
+const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','bw','fill']};
 const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow'];
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.17.2',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.17.3',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -1557,7 +1557,7 @@ function fillRefs(e){const F=TYPES[e.k][e.type];let taken=new Set();
 function addEnt(k,v={},name){const cnt=S.ents.filter(e=>e.k===k).length;
  const e={id:S.nid++,k,name:name||newName(k),type:DEFTYPE[k],v:{...DEF,...(k==='plane'?{af:40}:{}),...(k==='point'?{x:4-3*(cnt%4),y:2+cnt%3,z:3+cnt%4}:{}),...v},c:S.ents.length%NHUE};
  fillRefs(e);S.ents.push(e);S.step=null;S.sel=e.id;commit(true)}
-const tog=keys=>keys.map(k=>`<button data-show="${k}" class="chk${S.show[k]?' on':''}"${k==='pcol'&&S.show.bw?' style="opacity:.4"':''}><span>${tr().show[k]}${k==='pcol'?`<span class="pcs" aria-hidden="true"><i style="background:${PCOL[1]}"></i><i style="background:${PCOL[2]}"></i>${S.show.ppp?`<i style="background:${PCOL[3]}"></i>`:''}</span>`:''}</span></button>`).join('');
+const tog=keys=>keys.map(k=>`<button data-show="${k}" class="chk${S.show[k]?' on':''}"><span>${tr().show[k]}${k==='pcol'?`<span class="pcs" aria-hidden="true"><i style="background:${PCOL[1]}"></i><i style="background:${PCOL[2]}"></i>${S.show.ppp?`<i style="background:${PCOL[3]}"></i>`:''}</span>`:k==='bw'?`<span class="pcs bws" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></span>`:''}</span></button>`).join('');
 const F_VAL={naReta:'cv',bissetor:'giv'};
 const opts=(k,o,cur)=>`<select data-r="${k}">${o.map(([v,n])=>`<option value="${esc(v)}"${String(cur??'')===String(v)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
 function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]):null,lb=vk?t.f[vk]:(t.f[k]||T.pt.f[k]||k);
@@ -1655,7 +1655,7 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if('stepfwd'in d){playing=false;clearTimeout(playT);return setStep((S.step==null?STEPS.length:S.step)+1)}
  if('pick'in d){const e=ent(b);S.sel=S.sel===e.id?null:e.id;return commit(true)}
  if(d.add)return addEnt(d.add);
- if(d.show){S.show[d.show]=!S.show[d.show];setLayers();return commit(true)}
+ if(d.show){S.show[d.show]=!S.show[d.show];if(S.show[d.show]&&d.show==='bw')S.show.pcol=false;if(S.show[d.show]&&d.show==='pcol')S.show.bw=false;setLayers();return commit(true)}
  if(d.fold!==undefined)return animFold(+d.fold);
  if(d.lay!==undefined){S.lay=d.lay;save();return panel()}
  if(d.theme!==undefined){DARK=d.theme==='dark';document.documentElement.classList.toggle('light',!DARK);try{localStorage.setItem('ms_theme',d.theme)}catch(_){}return panel()}

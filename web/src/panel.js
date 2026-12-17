@@ -10,7 +10,7 @@ function fillRefs(e){const F=TYPES[e.k][e.type];let taken=new Set();
 function addEnt(k,v={},name){const cnt=S.ents.filter(e=>e.k===k).length;
  const e={id:S.nid++,k,name:name||newName(k),type:DEFTYPE[k],v:{...DEF,...(k==='plane'?{af:40}:{}),...(k==='point'?{x:4-3*(cnt%4),y:2+cnt%3,z:3+cnt%4}:{}),...v},c:S.ents.length%NHUE};
  fillRefs(e);S.ents.push(e);S.step=null;S.sel=e.id;commit(true)}
-const tog=keys=>keys.map(k=>`<button data-show="${k}" class="chk${S.show[k]?' on':''}"${k==='pcol'&&S.show.bw?' style="opacity:.4"':''}><span>${tr().show[k]}${k==='pcol'?`<span class="pcs" aria-hidden="true"><i style="background:${PCOL[1]}"></i><i style="background:${PCOL[2]}"></i>${S.show.ppp?`<i style="background:${PCOL[3]}"></i>`:''}</span>`:''}</span></button>`).join('');
+const tog=keys=>keys.map(k=>`<button data-show="${k}" class="chk${S.show[k]?' on':''}"><span>${tr().show[k]}${k==='pcol'?`<span class="pcs" aria-hidden="true"><i style="background:${PCOL[1]}"></i><i style="background:${PCOL[2]}"></i>${S.show.ppp?`<i style="background:${PCOL[3]}"></i>`:''}</span>`:k==='bw'?`<span class="pcs bws" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></span>`:''}</span></button>`).join('');
 const F_VAL={naReta:'cv',bissetor:'giv'};
 const opts=(k,o,cur)=>`<select data-r="${k}">${o.map(([v,n])=>`<option value="${esc(v)}"${String(cur??'')===String(v)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
 function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]):null,lb=vk?t.f[vk]:(t.f[k]||T.pt.f[k]||k);
@@ -108,7 +108,7 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if('stepfwd'in d){playing=false;clearTimeout(playT);return setStep((S.step==null?STEPS.length:S.step)+1)}
  if('pick'in d){const e=ent(b);S.sel=S.sel===e.id?null:e.id;return commit(true)}
  if(d.add)return addEnt(d.add);
- if(d.show){S.show[d.show]=!S.show[d.show];setLayers();return commit(true)}
+ if(d.show){S.show[d.show]=!S.show[d.show];if(S.show[d.show]&&d.show==='bw')S.show.pcol=false;if(S.show[d.show]&&d.show==='pcol')S.show.bw=false;setLayers();return commit(true)}
  if(d.fold!==undefined)return animFold(+d.fold);
  if(d.lay!==undefined){S.lay=d.lay;save();return panel()}
  if(d.theme!==undefined){DARK=d.theme==='dark';document.documentElement.classList.toggle('light',!DARK);try{localStorage.setItem('ms_theme',d.theme)}catch(_){}return panel()}
