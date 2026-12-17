@@ -12,7 +12,7 @@ await p.screenshot({path:OUT+'/a1.png'});
 // set rays and sep
 await p.selectOption('.ent.sel select[data-r="rays"]','1');await p.waitForTimeout(200);
 await p.selectOption('.ent.sel select[data-r="sepr"]','1');await p.waitForTimeout(200);
-await p.click('[data-show="pcol"]');await p.click('[data-pppv]');await p.waitForTimeout(300);
+await p.click('[data-show="pcol"]');await p.click('[data-epm="3"]');await p.waitForTimeout(300);
 await p.screenshot({path:OUT+'/a2.png'});
 // deselect
 await p.click('.ent.sel [data-pick] .nm');await p.waitForTimeout(300);

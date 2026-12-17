@@ -45,7 +45,7 @@ function perspCam(){const m=S.pm||'con',v=VW.persp,D=60;let c;v.shear=null;
 function axoSet(){const v=VW.persp,c=v.cam,D=60;
  if(S.pm==='cav'){const a=S.cav.a*D2R,k=S.cav.k;v.shear=new THREE.Matrix4().set(1,0,-k*Math.cos(a),-k*Math.cos(a)*D,0,1,-k*Math.sin(a),-k*Math.sin(a)*D,0,0,1,0,0,0,0,1)}
  else if(S.pm==='mil'){const t=S.mil*D2R,tg=v.ctl?v.ctl.target:new V();c.up.set(Math.sin(t),-Math.cos(t),0);c.lookAt(tg);v.shear=new THREE.Matrix4().set(1,0,0,0,0,1,1,D,0,0,1,0,0,0,0,1)}
- const sp=v.el&&v.el.querySelector('.t span');if(sp&&(S.pm==='cav'||S.pm==='mil'))sp.textContent=axoT()}
+ const sp=v.el&&v.el.querySelector('.t .ax');if(sp&&(S.pm==='cav'||S.pm==='mil'))sp.textContent=axoT()}
 const axoT=()=>{const t=tr().pm[S.pm];return S.pm==='cav'?`${t} ${Math.round(S.cav.a)}° · ${fmt(Math.round(S.cav.k*100)/100)}`:S.pm==='mil'?`${t} ${Math.round(S.mil)}°`:t};
 const AXS={cav:1,mil:-1};
 function axoDrag(el){let p0=null;el.addEventListener('pointerdown',ev=>{if(ev.button!==0||!['cav','mil'].includes(S.pm)||ev.target.closest('.vb'))return;p0={x:ev.clientX,y:ev.clientY};el.setPointerCapture(ev.pointerId)});
@@ -53,7 +53,7 @@ function axoDrag(el){let p0=null;el.addEventListener('pointerdown',ev=>{if(ev.bu
   if(S.pm==='cav'){S.cav.a=((S.cav.a+AXS.cav*dx*.4)%360+360)%360;S.cav.k=Math.min(1,Math.max(.1,S.cav.k+dy*.004))}else S.mil=((S.mil+AXS.mil*dx*.4)%360+360)%360;axoSet()});
  const up=()=>{if(p0){p0=null;save()}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 function ctlFor(k){const v=VW[k];if(v.ctl)v.ctl.dispose();const c=new THREE.OrbitControls(v.cam,v.el);c.target.set(0,0,0);
- if(k==='persp'&&S.pm==='iso')c.addEventListener('change',()=>{const d=v.cam.position.clone().normalize(),rot=d.dot(new V(1,1,1).normalize())<.9998;if(rot!==v.rot){v.rot=rot;const sp=v.el.querySelector('.t span');if(sp)sp.textContent=rot?tr().orto:tr().pm.iso}});
+ if(k==='persp'&&S.pm==='iso')c.addEventListener('change',()=>{const d=v.cam.position.clone().normalize(),rot=d.dot(new V(1,1,1).normalize())<.9998;if(rot!==v.rot){v.rot=rot;const sp=v.el.querySelector('.t .ax');if(sp)sp.textContent=rot?tr().orto:tr().pm.iso}});
  if(!(k==='persp'&&['con','iso'].includes(S.pm||'con'))){c.enableRotate=false;c.screenSpacePanning=true;const ax=k==='persp'&&['cav','mil'].includes(S.pm);c.mouseButtons={LEFT:ax?null:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};c.touches={ONE:ax?null:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};if(ax&&!v.axoL){v.axoL=1;axoDrag(v.el)}}
  else{c.enableDamping=true;c.dampingFactor=.12}c.update();v.ctl=c}
 function setPM(m){const oc=VW.persp.cam,z=oc&&oc.isOrthographicCamera?oc.zoom:null;S.pm=m;perspCam();const nc=VW.persp.cam;if(z&&nc.isOrthographicCamera)nc.zoom=z;ctlFor('persp');setLayers();save()}

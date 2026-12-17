@@ -60,10 +60,11 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  <h3>${t.lookH}</h3><div class="chks">${tog(SHOWG.look)}</div><label class="rng">${t.op} <span id="opv">${S.opa}%</span><input type="range" id="op" min="0" max="100" step="1" value="${S.opa}"></label>
  <div class="grid" style="grid-template-columns:1fr 1fr"><label class="rng">${t.lw} <span id="lwv">${fmt(S.lw)}</span><input type="range" id="lw" min=".5" max="5" step=".25" value="${S.lw}"></label><label class="rng">${t.fs} <span id="fsv">${S.fs}</span><input type="range" id="fs" min="8" max="32" step="1" value="${S.fs}"></label></div></details>
  <div class="foot"><p class="sub"><button class="lnk" data-about aria-haspopup="dialog">${(ABOUT[S.lang]||ABOUT.en)[0]}</button> · v${VERSION} · <a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></p><p class="sub">${(ABOUT[S.lang]||ABOUT.en)[11]}</p></div>`;
- VW.ep.el.querySelector('.t').innerHTML=`${t.v_ep} <span>${t.vt_ep}</span>`;
- VW.persp.el.querySelector('.t').innerHTML=S.pm==='con'?t.v_persp:`${t.v_axo} <span>${axoT()}</span>`;
- VW.ep.el.querySelector('.vb').innerHTML=`${S.show.ppp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}<button data-pppv class="${S.show.ppp?'on':''}" title="${t.show.ppp}">PPP</button><button data-reset title="${t.reset}" aria-label="${t.reset}">⟲</button>`;
- VW.persp.el.querySelector('.vb').innerHTML=Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}">${t.pm[m]}</button>`).join('')+`<button data-reset title="${t.reset}" aria-label="${t.reset}">⟲</button><span class="brk"></span><span title="${t.fold}">${t.fold}</span><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}"><span id="foldv" style="display:inline-block;min-width:4ch;text-align:right">${Math.round(S.fold)}°</span>`;
+ const pp=!!S.show.ppp;VW.ep.el.querySelector('.t').innerHTML=`<span class="tt">${t.v_ep}</span><span class="vseg" role="group" aria-label="${t.vt_ep}"><button data-epm="2" class="${pp?'':'on'}" aria-pressed="${!pp}" title="${t.vt_ep}">${t.ep2}</button><button data-epm="3" class="${pp?'on':''}" aria-pressed="${pp}" title="${t.show.ppp}">${t.ep3}</button></span>`;
+ VW.persp.el.querySelector('.t').innerHTML=`<span class="tt">${S.pm==='con'?t.v_persp:t.v_axo}</span><span class="vseg" role="group" aria-label="${t.v_persp}">${Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}" aria-pressed="${S.pm===m}">${t.pm[m]}</button>`).join('')}</span>${S.pm==='con'?'':`<span class="ax">${axoT()}</span>`}`;
+ const fit=`<button data-reset class="fit" title="${t.fit}" aria-label="${t.fit}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></button>`;
+ VW.ep.el.querySelector('.vb').innerHTML=`${pp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}${fit}`;
+ VW.persp.el.querySelector('.vb').innerHTML=`<span title="${t.fold}">${t.fold}</span><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}"><span id="foldv" style="display:inline-block;min-width:4ch;text-align:right">${Math.round(S.fold)}°</span>${fit}`;
  const sb=$('#spbtn');sb.title=S.lay==='v'?t.toSide:t.toStack;sb.setAttribute('aria-label',sb.title);$('#split').title=t.splitT;
  sb.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13"/>${S.lay==='v'?'<path d="M8 1.5v13"/>':'<path d="M1.5 8h13"/>'}</svg>`;
  layout();const pn=$('#panel');pn.scrollTop=sc;if(fk){const el=pn.querySelector(fk);if(el)el.focus({preventScroll:true})}}
@@ -71,11 +72,11 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
  views.style.gridTemplate=mx?'':v?`minmax(0,${a}fr) minmax(0,${1-a}fr)/minmax(0,1fr)`:`minmax(0,1fr)/minmax(0,${a}fr) minmax(0,${1-a}fr)`;
  const sp=$('#split');sp.hidden=mx;sp.className=v?'v':'h';sp.style.left=v?'':`calc(${a*100}% - 5px)`;sp.style.top=v?`calc(${a*100}% - 5px)`:'';
  for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
-views.querySelectorAll('.vb').forEach(b=>['pointerdown','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
-views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button');if(!b)return;
+views.querySelectorAll('.vb').forEach(b=>['pointerdown','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));views.querySelectorAll('.vp .t').forEach(b=>['pointerdown','wheel'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
+views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button,.vp .t button');if(!b)return;
  if(b.dataset.reset!==undefined){camsReset();return}
  if(b.dataset.pm){if(b.dataset.pm===S.pm&&(S.pm==='cav'||S.pm==='mil')){if(S.pm==='cav')S.cav={a:45,k:.5};else S.mil=30;axoSet();save();return panel()}setPM(b.dataset.pm);return panel()}
- if('pppv'in b.dataset){S.show.ppp=!S.show.ppp;return commit(true)}});
+ if(b.dataset.epm){const on=b.dataset.epm==='3';if(!!S.show.ppp===on)return;S.show.ppp=on;return commit(true)}});
 views.addEventListener('input',ev=>{if(ev.target.id==='fold'){S.fold=+ev.target.value;$('#foldv').textContent=S.fold+'°';return commit()}if(ev.target.id!=='pxr')return;S.px=-Math.round(+ev.target.value*10)/10;$('#pxv').textContent=(+S.px||0).toFixed(1);commit()});
 {const SP=$('#split');SP.addEventListener('pointerdown',ev=>{if(ev.target.closest('#spbtn'))return;ev.preventDefault();SP.setPointerCapture(ev.pointerId);
  const mv=e=>{const r=views.getBoundingClientRect();S.split=Math.max(.15,Math.min(.85,S.lay==='v'?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width));layout()},
@@ -189,7 +190,7 @@ function animFold(to){cancelAnimationFrame(anim);const from=S.fold,t0=performanc
  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;S.fold=Math.round((from+(to-from)*e)*10)/10;
   const f=$('#fold');if(f)f.value=S.fold;const fv=$('#foldv');if(fv)fv.textContent=Math.round(S.fold)+'°';build();
   if(k<1)anim=requestAnimationFrame(step);else{S.fold=to;commit(true)}};anim=requestAnimationFrame(step)}
-views.addEventListener('dblclick',ev=>{const t=ev.target.closest('.t');if(!t)return;const k=t.parentNode.dataset.v;S.lay=S.lay===k?'h':k;save();panel()});
+views.addEventListener('dblclick',ev=>{if(ev.target.closest('button'))return;const t=ev.target.closest('.t');if(!t)return;const k=t.closest('.vp').dataset.v;S.lay=S.lay===k?'h':k;save();panel()});
 
 camsReset();build();panel();frame();
 }
