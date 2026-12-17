@@ -22,7 +22,8 @@ function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]
  const inp=`<input type="number" step="${ANG.has(k)||ANG90.has(k)?5:k==='n'?1:.5}" data-k="${k}" value="${fmt(e.v[k]??DEF[k])}" aria-label="${esc(lb)}">`;
  if(ANG.has(k))return`<label class="ang">${lb}<div>${inp}${opts(k+'o',Object.entries(t.sel.o),e.v[k+'o']??DEF[k+'o']??'e')}</div></label>`;
  return`<label>${lb}${inp}</label>`}
-let aboutOpen=false;const aboutHTML=()=>{const a=ABOUT[S.lang]||ABOUT.en;return`<div class="about">${[1,3,5,7,9].map(i=>`<h3>${a[i]}</h3><p class="sub">${a[i+1]}</p>`).join('')}<p class="sub">${a[11]}</p></div>`};
+function showAbout(on){let m=document.getElementById('aboutm');if(!on){if(m)m.remove();return}const a=ABOUT[S.lang]||ABOUT.en;if(!m){m=document.createElement('div');m.id='aboutm';document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-x]'))showAbout(false)})}
+ m.dir=S.lang==='ar'?'rtl':'ltr';m.innerHTML=`<div class="abx" role="dialog" aria-modal="true" aria-labelledby="abt"><button class="x" data-x aria-label="×">×</button><h2 id="abt">MongeSuite web <span>v${VERSION}</span></h2>${[1,3,5,9].map(i=>`<h3>${a[i]}</h3><p>${a[i+1]}</p>`).join('')}<p class="cp">${a[11]}<br><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></p></div>`;m.querySelector('.x').focus()}
 let cmdOpen=false,colOpen=null,greekOpen=false,caret=null;const GREEK=[...'αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΠΣΦΨΩᵣ₁₂₃′″'];
 function card(e){const t=tr(),sel=S.sel===e.id,kind=e.k==='point'?t.K.point:Object.keys(TYPES[e.k]).length>1?t.K[e.k]+' '+t.ty[e.k][e.type]:t.ty[e.k][e.type];let body='';
  if(sel){const TY=TYPES[e.k],F=TY[e.type];
@@ -44,7 +45,7 @@ function setStep(k){const n=STEPS.length;S.step=k>=n?null:Math.max(0,k);applySte
 let playing=false,playT=0;
 function play(on){playing=on;clearTimeout(playT);if(on){if(S.step==null)setStep(0);const tick=()=>{if(!playing)return;const n=STEPS.length,k=(S.step==null?n:S.step)+1;setStep(k);if(k>=n){playing=false;panel();return}playT=setTimeout(tick,matchMedia('(prefers-reduced-motion: reduce)').matches?300:650)};playT=setTimeout(tick,400)}panel()}
 function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').dir=S.lang==='ar'?'rtl':'ltr';const pn0=$('#panel'),sc=pn0.scrollTop,fa=document.activeElement,fk=fa&&pn0.contains(fa)?[...fa.attributes].filter(x=>x.name.startsWith('data-')).map(x=>'['+x.name+'="'+CSS.escape(x.value)+'"]').join(''):'';
- $('#panel').innerHTML=`<h1>MongeSuite web <span class="sub">v${VERSION}</span></h1><p class="sub">${t.sketch}</p><div class="row ur"><button data-undo ${HIST.length?'':'disabled'} title="Ctrl+Z">↶ ${t.undo}</button><button data-redo ${REDO.length?'':'disabled'} title="Ctrl+Shift+Z">↷ ${t.redo}</button><button data-about class="${aboutOpen?'on':''}" aria-expanded="${aboutOpen}">${(ABOUT[S.lang]||ABOUT.en)[0]}</button></div>${aboutOpen?aboutHTML():''}
+ $('#panel').innerHTML=`<h1>MongeSuite web <span class="sub">v${VERSION}</span><button class="lnk" data-about aria-haspopup="dialog">${(ABOUT[S.lang]||ABOUT.en)[0]}</button></h1><p class="sub">${t.sketch}</p><div class="row ur"><button data-undo ${HIST.length?'':'disabled'} title="Ctrl+Z">↶ ${t.undo}</button><button data-redo ${REDO.length?'':'disabled'} title="Ctrl+Shift+Z">↷ ${t.redo}</button></div>
  <details id="cmdd"${cmdOpen?" open":""}><summary><h2 style="display:inline">${t.cmd}</h2></summary><input id="cmd" placeholder="P(3; 2; 4)" autocomplete="off"><p class="sub" id="msg">${t.cmdHint}</p></details>
  <h2>${t.add}</h2><div class="row">${KORDER.map(k=>`<button data-add="${k}" class="addb">${icon(k)}${t.K[k]}</button>`).join('')}</div>
  <h2>${t.entities}</h2><div id="ents">${S.ents.map(card).join('')||`<p class="sub">${t.none}</p>`}</div>
@@ -90,7 +91,7 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if('sw'in d){ev.stopPropagation();const e=ent(b);colOpen=colOpen===e.id?null:e.id;return panel()}
  if(d.col!==undefined){const e=ent(b);e.c=+d.col;colOpen=null;return commit(true)}if(d.colr!==undefined){const e=ent(b);e.c=d.colr;addRec(d.colr);colOpen=null;return commit(true)}
  if('hd'in d){ev.stopPropagation();return}
- if('about'in d){aboutOpen=!aboutOpen;return panel()}
+ if('about'in d){showAbout(true);return}
  if('undo'in d){if(undo())commit(true);return}
  if('redo'in d){if(redo())commit(true);return}
  if('dinplay'in d){const e=ent(b);cancelAnimationFrame(anim);const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1600;e.v.din=0;
@@ -150,7 +151,7 @@ P.addEventListener('pointermove',ev=>{if(!drag)return;const{cards,i0,rects,hh,ca
  drag.to=to;cards.forEach((c,j)=>{if(j===i0)return;const s=i0<to&&j>i0&&j<=to?-hh:to<i0&&j>=to&&j<i0?hh:0;c.style.transform=s?`translateY(${s}px)`:''})});
 const endDrag=()=>{if(!drag)return;const d=drag;drag=null;d.cards.forEach(c=>{c.style.transform='';c.style.transition='';c.classList.remove('dragging')});if(d.to!==d.i0)moveEnt(d.id,d.to)};
 P.addEventListener('pointerup',endDrag);P.addEventListener('pointercancel',endDrag);
-addEventListener('keydown',ev=>{const tg=ev.target,typing=tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT');
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('aboutm')){showAbout(false);return}const tg=ev.target,typing=tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT');
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'&&!typing){ev.preventDefault();if(ev.shiftKey?redo():undo())commit(true);return}
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='y'&&!typing){ev.preventDefault();if(redo())commit(true);return}
  const h=tg&&tg.closest&&tg.closest('[data-hd]');if(h&&(ev.key==='ArrowUp'||ev.key==='ArrowDown')){ev.preventDefault();const id=h.closest('.ent').dataset.id,i=S.ents.findIndex(e=>String(e.id)===id);moveEnt(id,i+(ev.key==='ArrowUp'?-1:1));P.querySelector(`.ent[data-id="${id}"] [data-hd]`)?.focus()}});

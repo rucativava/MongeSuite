@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.14.2: "Sobre" numa janela a meio do ecrã (papel branco; fecha com ×, Esc ou clique fora), aberto por uma ligação discreta ao lado da versão; sem a secção "o que ainda não faz".
 - 0.14.1: botão "Sobre" (o que é, o que não é, o que faz, o que ainda não faz, aviso) em 18 línguas; direitos no rodapé; LICENSE: todos os direitos reservados, uso gratuito por professores nas aulas.
 - 0.14.0: segmento de reta (coordenadas; dois pontos; ponto e comprimento numa reta); sombras de segmentos e retas com quebra na LT (sombra virtual e ponto Q) e de planos (parte no 1.º diedro); mudança de diedro (novo plano frontal ou horizontal) e rotação (eixo vertical ou de topo) passo a passo; esfera; ponto numa face de um sólido ou na esfera (reta da face / paralelo); tutoriais t9–t16.
 - 0.13.1: paleta em grelha de 12 colunas que se ajusta à largura do painel (12 cores numa fila, neutros na seguinte); sem barra de deslocamento horizontal no painel.
