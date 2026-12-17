@@ -92,7 +92,7 @@ function exDXF(sh){const{H}=sh,E=[],lay=new Map(),aci=hex=>{const c=new THREE.Co
 function exName(ext){const d=new Date(),p=n=>String(n).padStart(2,'0');return`MongeSuite_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${ext}`}
 const EXLIB={jspdf:'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',svg2pdf:'https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js',font:'https://cdn.jsdelivr.net/npm/@expo-google-fonts/jetbrains-mono@0.4.1/300Light/JetBrainsMono_300Light.ttf'};
 const exScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
-let exLibP=null;function exLibs(){return exLibP||(exLibP=(async()=>{if(!window.jspdf)await exScript(EXLIB.jspdf);if(!window.svg2pdf)await exScript(EXLIB.svg2pdf);const r=await fetch(EXLIB.font);if(!r.ok)throw new Error('font');const u=new Uint8Array(await r.arrayBuffer());let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(b)})().catch(e=>{exLibP=null;throw e}))}
+let exLibP=null;function exLibs(){return exLibP||(exLibP=(async()=>{if(!window.jspdf)await exScript(EXLIB.jspdf);if(!window.svg2pdf)await exScript(EXLIB.svg2pdf);return JBM64})().catch(e=>{exLibP=null;throw e}))}
 async function exPDF(sh){const f64=await exLibs(),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:[sh.W,sh.H],orientation:sh.W>sh.H?'l':'p',compress:true});
  doc.addFileToVFS('JBM.ttf',f64);doc.addFont('JBM.ttf','JetBrains Mono','normal');doc.addFont('JBM.ttf','JetBrains Mono','bold');doc.setFont('JetBrains Mono','normal');
  const el=new DOMParser().parseFromString(exSVG(sh),'image/svg+xml').documentElement;el.setAttribute('font-family','JetBrains Mono');el.setAttribute('font-weight','normal');const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0';host.appendChild(document.importNode(el,true));document.body.appendChild(host);
@@ -118,7 +118,7 @@ async function exRun(fmt){const sh=exSheet();exMsg('');
  if(fmt==='svg')return exSave(exName('svg'),exSVG(sh),'image/svg+xml');if(fmt==='dxf')return exSave(exName('dxf'),exDXF(sh),'application/dxf');
  if(['ar','zh','ja'].includes(S.lang))return exPrint(sh);
  const b=document.querySelector('#expm [data-fmt="pdf"]');if(b){b.disabled=true;b.textContent='PDF…'}
- try{const blob=await exPDF(sh);await exSave(exName('pdf'),blob,'application/pdf')}catch(e){exPrint(sh)}finally{if(b&&b.isConnected){b.disabled=false;b.textContent='PDF'}}}
+ try{const blob=await exPDF(sh);await exSave(exName('pdf'),blob,'application/pdf')}catch(e){console.error(e);exMsg('PDF: '+(e&&e.type==='error'?tr().ex[9]:(e&&e.message||e)));try{exPrint(sh)}catch(_){}}finally{if(b&&b.isConnected){b.disabled=false;b.textContent='PDF'}}}
 function showExport(on){let m=document.getElementById('expm');if(!on){if(m)m.remove();return}const t=tr(),X=t.ex;
  if(!m){EXO.views=S.lay==='ep'?'ep':S.lay==='persp'?'persp':'both';if(EXO.preset!==S.preset){EXO.preset=S.preset;EXO.title=(t.presets[S.preset]||'')}}
  if(!m){m=document.createElement('div');m.id='expm';document.body.appendChild(m);
