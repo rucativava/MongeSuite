@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MongeSuite web sketch</title>
+<title>MongeSuite</title>
 <meta name="claude:search" content="A working sketch of a web version of a descriptive geometry tool using the Monge method. A two-view orthographic drawing on white paper sits beside an orbiting perspective where the frontal plane folds down, and a profile view. A grey side panel defines points, lines, planes, polygons, solids, sections and shadows by coordinates and by the standard types of descriptive geometry.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@200;300&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@ b,strong,h1,h2,h3{font-weight:200}
 #app{display:grid;grid-template-columns:360px minmax(0,1fr);height:100vh}
 #panel{background:var(--pn);overflow-y:auto;overflow-x:hidden;overflow-anchor:none;padding:14px 14px 20px;display:flex;flex-direction:column}
 #panel>.foot{margin-top:auto;padding-top:18px}
-h1{font-size:22px;margin:0;line-height:1.1}h1 .lnk{background:none;border:0;padding:0;margin-left:10px;min-height:0;font:inherit;font-size:12px;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px;cursor:pointer;vertical-align:middle}h1 .lnk:hover{opacity:1}#aboutm{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50;font-family:'JetBrains Mono',monospace}#aboutm .abx{position:relative;background:#fff;color:#111;border:1px solid #111;width:min(620px,92vw);max-height:86vh;overflow:auto;padding:28px 34px 24px;box-sizing:border-box}#aboutm h2{font-size:20px;font-weight:400;margin:0 0 6px}#aboutm h2 span{font-size:12px;color:#777}#aboutm h3{font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.08em;color:#777;margin:20px 0 6px}#aboutm p{font-size:13px;line-height:1.55;margin:0}#aboutm .cp{margin-top:24px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#777}#aboutm .cp a{color:#111}#aboutm .x{position:absolute;top:10px;right:12px;background:none;border:0;font:inherit;font-size:20px;line-height:1;color:#111;cursor:pointer;padding:4px 8px;min-height:0}#aboutm[dir=rtl] .x{right:auto;left:12px}
+h1{font-size:22px;margin:0;line-height:1.1;white-space:nowrap}h1 .lnk{background:none;border:0;padding:0;margin-left:10px;min-height:0;font:inherit;font-size:12px;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px;cursor:pointer;vertical-align:middle}h1 .lnk:hover{opacity:1}h1 .lng{position:relative;display:inline-block;margin-left:10px;font-size:12px;opacity:.7;text-decoration:underline;text-underline-offset:3px;cursor:pointer;vertical-align:middle}h1 .lng:hover,h1 .lng:focus-within{opacity:1}h1 .lng select{position:absolute!important;left:0;top:0;width:100%!important;height:100%!important;opacity:0;cursor:pointer;padding:0;border:0;min-height:0}#aboutm{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:50;font-family:'JetBrains Mono',monospace}#aboutm .abx{position:relative;background:#fff;color:#111;border:1px solid #111;width:min(620px,92vw);max-height:86vh;overflow:auto;padding:28px 34px 24px;box-sizing:border-box}#aboutm h2{font-size:20px;font-weight:400;margin:0 0 6px}#aboutm h2 span{font-size:12px;color:#777}#aboutm h3{font-size:11px;font-weight:400;text-transform:uppercase;letter-spacing:.08em;color:#777;margin:20px 0 6px}#aboutm p{font-size:13px;line-height:1.55;margin:0}#aboutm .cp{margin-top:24px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#777}#aboutm .cp a{color:#111}#aboutm .x{position:absolute;top:10px;right:12px;background:none;border:0;font:inherit;font-size:20px;line-height:1;color:#111;cursor:pointer;padding:4px 8px;min-height:0}#aboutm[dir=rtl] .x{right:auto;left:12px}
 h2{font-size:12px;margin:18px 0 6px;padding-top:10px;border-top:1px solid #fff}
 h3{font-size:11px;margin:10px 0 4px;color:var(--mu)}
 .sub{color:var(--mu);font-size:12px}
@@ -73,7 +73,7 @@ summary{cursor:pointer;list-style:none;padding:2px 0}summary::-webkit-details-ma
 @media(max-width:820px){html,body{overflow:auto}#app{grid-template-columns:1fr;grid-template-rows:75vh auto;height:auto}#views{height:75vh;grid-row:1}#panel{grid-row:2}}
 </style></head><body>
 <div id="app">
- <aside id="panel"><h1>MongeSuite web</h1><p class="sub">Loading…</p></aside>
+ <aside id="panel"><h1>MongeSuite</h1><p class="sub">Loading…</p></aside>
  <main id="views">
   <canvas id="gl"></canvas>
   <div class="vp" data-v="ep"><div class="t"></div><div class="vb"></div></div>
