@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.16.0: hierarquia do painel em três grupos (Exercício, Modelo, Visualização recolhível); secções com filete; interruptores ■/□; vistas como controlo segmentado (épura / ambas / perspetiva); criar em grelha; entidades com nome e tipo em duas linhas; desfazer/refazer junto a Entidades; "limpar" discreto; língua "PT ▾" e tema claro/escuro (sol e lua) no cabeçalho; Sobre, versão e site no rodapé; ajuda dentro do Sobre.
 - 0.15.0: nome MongeSuite (sem "web"); subtítulo curto; língua no cabeçalho (código, lista com os nomes); secção Língua retirada.
 - 0.14.4: o rebatimento dinâmico roda também o outro traço do plano (na perspetiva).
 - 0.14.3: painel reorganizado (Exercício com código recolhido, Construção sem texto explicativo, Criar, Entidades, depois Mostrar/Aparência/Vistas); linha de comando retirada; exemplo base sem o ponto A; pontos da secção numerados (1₂… no traço, chamadas, 1₁…).

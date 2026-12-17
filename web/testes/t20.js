@@ -8,8 +8,8 @@ await p.route(/jsdelivr.*three@0\.128\.0\/(examples\/js\/.*\.js)/,r=>{const m=r.
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(800);
 await p.click('[data-add="shadow"]');await p.waitForTimeout(200);
 await p.selectOption('.ent.sel select[data-r="ob"]',{label:'S1'});await p.waitForTimeout(200);await p.click('.ent.sel [data-pick] .nm');
-await p.click('#ents .ent:nth-child(3) [data-pick] .nm');await p.click('.ent.sel [data-vlon]');await p.waitForTimeout(150);await p.fill('.ent.sel [data-vl]','A B C D E');await p.waitForTimeout(150);await p.click('.ent.sel [data-pick] .nm');
-await p.click('#ents .ent:nth-child(4) [data-pick] .nm');await p.click('.ent.sel [data-vlon]');await p.waitForTimeout(150);console.log('ph',await p.$eval('.ent.sel [data-vl]',e=>e.placeholder));await p.click('.ent.sel [data-pick] .nm');
+await p.click('#ents .ent:nth-child(2) [data-pick] .nm');await p.click('.ent.sel [data-vlon]');await p.waitForTimeout(150);await p.fill('.ent.sel [data-vl]','A B C D E');await p.waitForTimeout(150);await p.click('.ent.sel [data-pick] .nm');
+await p.click('#ents .ent:nth-child(3) [data-pick] .nm');await p.click('.ent.sel [data-vlon]');await p.waitForTimeout(150);console.log('ph',await p.$eval('.ent.sel [data-vl]',e=>e.placeholder));await p.click('.ent.sel [data-pick] .nm');
 await p.$eval('#op',e=>{e.value=30;e.dispatchEvent(new Event('input',{bubbles:true}))});await p.waitForTimeout(250);
 await p.screenshot({path:OUT+'/v1.png'});
 for(const m of['cav','mil']){await p.click(`[data-pm="${m}"]`);await p.waitForTimeout(200);const vp=await (await p.$('.vp[data-v=persp]')).boundingBox();
