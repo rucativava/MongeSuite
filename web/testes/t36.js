@@ -12,6 +12,6 @@ await p.screenshot({path:OUT+'/vh2.png',clip:{x:360,y:0,width:1080,height:90}});
 await p.setViewportSize({width:1100,height:800});await p.waitForTimeout(300);
 await p.screenshot({path:OUT+'/vh3.png',clip:{x:360,y:0,width:740,height:110}});
 await p.click('[data-epm="2"]');await p.waitForTimeout(200);
-console.log('ppp',await p.$eval('[data-epm="2"]',e=>e.className));
+console.log('ppp',await p.$eval('.vtg',e=>e.getAttribute('aria-checked')));
 await p.dblclick('.vp[data-v=ep] .t .tt');await p.waitForTimeout(200);console.log('max',await p.$eval('#views',e=>e.className));
 await b.close()})();

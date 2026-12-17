@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.17.7: épura com "PHP · PFP" fixo e interruptor □/■ PPP (em vez de dupla/tripla).
 - 0.17.6: cursores (abcissa do PPP, rotação do PFP) por baixo dos botões de modo, à esquerda; enquadrar sozinho à direita.
 - 0.17.5: o cursor da perspetiva passa a chamar-se "rodar para a épura" (não confundir com o método do rebatimento).
 - 0.17.4: amostra do preto e branco à direita (linha inteira, como as cores por projeção).

@@ -42,7 +42,7 @@ function vecView(k,bx){const v=VW[k],cam=exCam(k,bx.w/bx.h),Hpx=Math.max(50,v.el
  items.sort((a,b)=>a.z-b.z);const grp=[];for(const it of items){const gg=grp.find(gg=>Math.hypot(gg.x-it.x,gg.y-it.y)<3*kk);if(gg){if(!gg.t.includes(it.t))gg.t.push(it.t)}else grp.push({...it,t:[it.t]})}
  const labs=grp.map(gg=>({x:gg.x+5*kk,y:gg.y-3*kk,s:gg.t.join(' ≡ '),c:typeof gg.c==='number'?'#'+new THREE.Color(gg.c).getHexString():gg.c,a:gg.a,tk:gg.tk?{x:gg.x,y:gg.y,dx:gg.tk[0]*S.fs*.45*kk,dy:gg.tk[1]*S.fs*.45*kk}:null}));
  return{prims:out,labs,masks,fs:S.fs*kk,kk,bx}}
-function exTitleOf(k){const t=tr();return k==='ep'?`${t.v_ep} · ${S.show.ppp?t.ep3:t.ep2}`:(S.pm==='con'?t.v_persp:`${t.v_axo} · ${t.pm[S.pm]}`)}
+function exTitleOf(k){const t=tr();return k==='ep'?`${t.v_ep} · PHP · PFP${S.show.ppp?' · PPP':''}`:(S.pm==='con'?t.v_persp:`${t.v_axo} · ${t.pm[S.pm]}`)}
 // composição da folha
 function exSheet(){const[a,b]=PAPER[EXO.paper]||PAPER.A4,W=EXO.or==='l'?Math.max(a,b):Math.min(a,b),H=EXO.or==='l'?Math.min(a,b):Math.max(a,b),m=10,foot=11,top=5,
  vw=EXO.views||(S.lay==='ep'?'ep':S.lay==='persp'?'persp':'both'),ks=vw==='both'?['ep','persp']:[vw],gap=6,area={x:m,y:m+top,w:W-2*m,h:H-2*m-foot-top},bxs={};

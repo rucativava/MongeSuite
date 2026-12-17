@@ -7,6 +7,6 @@ await p.route(/cdnjs.*three.min.js/,r=>r.fulfill({path:PKG+'/build/three.min.js'
 await p.route(/jsdelivr.*three@0\.128\.0\/(examples\/js\/.*\.js)/,r=>{const m=r.request().url().match(/three@0\.128\.0\/(examples\/js\/.*\.js)/);r.fulfill({path:PKG+'/'+m[1],contentType:'text/javascript'})});await p.route(/fonts\./,r=>r.abort());
 await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(800);
 await p.screenshot({path:OUT+'/px.png'});
-for(const sel of ['[data-epm="3"]','[data-pm="iso"]','.vb .fit']){const bb=await (await p.$(sel)).boundingBox();const top=await p.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e?e.tagName+'.'+e.className+(e.closest('button')?' in '+e.closest('button').outerHTML.slice(0,40):''):'none'},[bb.x+bb.width/2,bb.y+bb.height/2]);
- await p.tap(sel);await p.waitForTimeout(300);console.log(sel,JSON.stringify(bb),'top:',top,'| on?',await p.$eval(sel,e=>e.className))}
+for(const sel of ['.vtg','[data-pm="iso"]','.vb .fit']){const bb=await (await p.$(sel)).boundingBox();const top=await p.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e?e.tagName+'.'+e.className+(e.closest('button')?' in '+e.closest('button').outerHTML.slice(0,40):''):'none'},[bb.x+bb.width/2,bb.y+bb.height/2]);
+ await p.tap(sel);await p.waitForTimeout(300);console.log(sel,JSON.stringify(bb),'top:',top,'| on?',await p.$$eval(sel,a=>a.length?a[0].className:"(trocado)"))}
 await b.close()})();
