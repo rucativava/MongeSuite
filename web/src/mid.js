@@ -97,12 +97,14 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
  const multiL=vis.filter(e=>e.k==='line').length>1,lines=[],planes=[],casters=[],shadows=[];
  for(const k of KORDER)for(const e of vis){if(e.k!==k)continue;const g=geo(String(e.id));if(!g)continue;const c=colOf(e.c);B.dim=S.sel!=null&&S.sel!==e.id?.5:1;
   let ei=IDX.get(String(e.id));if(k==='rebat'&&e.v.fg&&IDX.has(String(e.v.fg)))ei=Math.max(ei,IDX.get(String(e.v.fg)));B.tag={e:ei,p:0,own:IDX.get(String(e.id))};
-  if(k==='point'){if(g.rbc){rebCon(g.rbc.C,g.rbc.P,g.rbc.Pr,c);if(g.rbc.only){const q=(g.rbc.C.charn==='f'?P2:P1)(g.rbc.Pr),cr=pc(g.rbc.C.charn==='f'?2:1,c);ph(10);dot(q,cr,0,6);lab(q,e.name,cr);continue}}if(g.meth){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}drawPoint(g.p,e.name,c);B.tag.b=0;casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:[g.p],c,name:e.name,point:true})}
-  else if(k==='line'){lines.push(g);drawLine(g,e.name,c,multiL)}
-  else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c)}
+  if(k==='point'){if(g.rbc){rebCon(g.rbc.C,g.rbc.P,g.rbc.Pr,c);if(g.rbc.only){const q=(g.rbc.C.charn==='f'?P2:P1)(g.rbc.Pr),cr=pc(g.rbc.C.charn==='f'?2:1,c);ph(10);dot(q,cr,0,6);lab(q,e.name,cr);continue}}if(g.meth){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}else if(g.face){B.tag.b=drawFace(g.face,g.p,c,e.name);ph(0)}drawPoint(g.p,e.name,c);B.tag.b=0;casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:[g.p],c,name:e.name,point:true})}
+  else if(k==='line'){lines.push(g);if(g.seg)drawSeg(g,e,c);else drawLine(g,e.name,c,multiL);const sg=segOf(g);if(sg)casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:sg,seg:sg,en:segNames(e)||(g.seg?null:(()=>{const T_=traces(g);return sg.map((p,i)=>T_.H&&p.distanceTo(T_.H)<1e-6?'H':T_.F&&p.distanceTo(T_.F)<1e-6?'F':'AB'[i])})()),c,name:e.name})}
+  else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c);const q=plane1D(g);if(q)casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:q,c,name:e.name,plane:true})}
   else if(k==='polygon'){if(used.has(String(e.id))){const vl=vlNames(e,g);if(vl){if(S.show.space&&!B.ep)vlLab(g.pts,vl,c,0);if(S.show.proj)for(const k3 of(S.show.ppp?[1,2,3]:[1,2]))vlLab(g.pts.map(PM[k3]),vl,pc(k3,c),k3)}continue}drawPolygon(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
   else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
   else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.meth&&g.meth.so&&g.pts&&g.pts.length){B.tag.b=drawRS(g.meth,c,g.pts);ph(0)}else if(g.meth&&g.pts&&g.pts.length===1){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,g.pts.length===1?e.name:'XY'[i],c));B.tag.b=0;if(g.line){lines.push(g.line);if(S.show.proj){const T_=traces(g.line);let q=1;for(const[nm,P]of[['H',T_.H],['F',T_.F]]){if(!P)continue;ph(q++);dot(P1(P),pc(1,c),0,5);dot(P2(P),pc(2,c),0,5);lab(P1(P),nm+'₁',pc(1,c));lab(P2(P),nm+'₂',pc(2,c));ph(q++);if(S.show.calls)call12(P,c,.45)}ph(q)}drawLine(g.line,e.name,c,multiL)}if(g.curve)drawCurve(g.curve,c)}
+  else if(k==='rebat'&&g.kind==='mudanca')drawMud(g,c,e.name);
+  else if(k==='rebat'&&g.kind==='rotacao')drawRot(g,c,e.name);
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
   else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
  B.dim=1;
@@ -111,7 +113,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
   for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}
  B.shd=1;if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=(S_.g.ob?casters.filter(x=>x.id===S_.g.ob||x.alias===S_.g.ob):casters.filter(x=>x.sh)).map(x=>({...x,c:S_.c}));
-  let ti=0;cs.forEach((s,i)=>{B.dim=S_.dim;const b0=i*20;B.tag={e:S_.ei,p:b0};if(S_.g.rays)drawLightAids([s],L_,{rays:1});if(S_.g.tg&&s.so){B.tag.b=b0+1;ti=drawTangent(s,L_,S_.g.tg,ti);B.tag.b=0}ph(b0+10);if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(b0+11);if(S_.g.own&&s.so)drawOwn(s,L_);ph(b0+12);if(ep&&!s.point&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
+  let ti=0;cs.forEach((s,i)=>{B.dim=S_.dim;const b0=i*20;B.tag={e:S_.ei,p:b0};if(S_.g.rays)drawLightAids([s],L_,{rays:1});if(S_.g.tg&&s.so){B.tag.b=b0+1;ti=drawTangent(s,L_,S_.g.tg,ti);B.tag.b=0}ph(b0+10);if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(b0+11);if(S_.g.own&&s.so)drawOwn(s,L_);ph(b0+12);if(ep&&!s.point&&!s.plane&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
  B.shd=0;B.dim=1;
  B.tag=null}
 
@@ -158,17 +160,88 @@ function drawSolid(so,n,c,vl){const sh=S.show,gd=so.gd&&so.gd.base.length<40?so.
   if(sh.proj){thin(bp,kb);ph(1);callV(bp,c);ph(2);thin(bp,ko);ph(3);thin(tp,kb);if(gd.apex)lab(PM[kb](gd.apex),(vl?vl[vl.length-1]:'V')+'₁₂'[kb-1],pc(kb,c));ph(4);callV(tp,c);ph(5);thin(tp,ko);if(gd.apex)lab(PM[ko](gd.apex),(vl?vl[vl.length-1]:'V')+'₁₂'[ko-1],pc(ko,c))}
   ph(6)}
  if(sh.space&&!B.ep){const pos=[];so.F.forEach(f=>{for(let i=1;i<f.length-1;i++)pos.push(...so.V[f[0]].toArray(),...so.V[f[i]].toArray(),...so.V[f[i+1]].toArray())});
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();if(so.sphere){const P=g.attributes.position,Nn=g.attributes.normal,O=so.sphere.c;for(let i=0;i<P.count;i++){const d=new V(P.getX(i),P.getY(i),P.getZ(i)).sub(O).normalize();Nn.setXYZ(i,d.x,d.y,d.z)}Nn.needsUpdate=true}
   const m=new THREE.Mesh(g,SOLIDMAT);m.renderOrder=10;m.layers.set(1);B.g.add(m);
   const rec={so,C:so.F.map(f=>cen(f.map(j=>so.V[j]))),ed:[]};for(const e of so.E){const P=[so.V[e.a],so.V[e.b]],smo=so.sm[e.f[0]]&&so.sm[e.f[1]];rec.ed.push({e,smo,a:seg(P,c,{layer:1}),b:sh.hidden&&!smo?seg(P,c,{layer:1,dash:true,nd:true,o:.8}):null})}B.sv.push(rec);
   if(vl)vlLab(so.V,vl,c,0);else{const top=so.V.reduce((a,b)=>b.z>a.z?b:a);lab(top,n,c,1)}}
  if(!sh.proj)return;
+ if(so.sphere){const{c:O,r}=so.sphere;ph(1);for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],ci=[];for(let i=0;i<=72;i++){const a=i*Math.PI/36,ca=r*Math.cos(a),sa=r*Math.sin(a);ci.push(M(O.clone().add(k===1?new V(ca,sa,0):k===2?new V(ca,0,sa):new V(0,ca,sa))))}epFill(ci.slice(0,72),pc(k,c),.16);seg(ci,pc(k,c));lab(ci[9],n+'₁₂₃'[k-1],pc(k,c))}return}
  for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],ax=k===1?'z':k===2?'y':'x',seen=f=>f!==undefined&&so.N[f][ax]>1e-6,vis=[],hid=[];
   for(const e of so.E){const[f1,f2]=e.f,v1=seen(f1),v2=f2===undefined?v1:seen(f2);
    if(so.sm[f1]&&so.sm[f2]&&v1===v2)continue;(v1||v2?vis:hid).push(e)}
   ph(pF);epFill(so.V.map(M),pc(k,c),.16);ph(gd?pF:1);if(sh.hidden)for(const e of hid)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c),{dash:true,o:.8});ph(pF);
   for(const e of vis)seg([M(so.V[e.a]),M(so.V[e.b])],pc(k,c));if(vl)vlLab(so.V.map(M),vl,pc(k,c),k)}
  if(!gd&&so.V.length<40){ph(2);callV(so.V,c)}}
+/* ---------- 0.14: segmento, sombras de retas/segmentos/planos, ponto numa face, mudança de diedro, rotação ---------- */
+function segNames(e){const n=e.name||'';if(e.type==='segPontos'){const a=byId(e.v.pA),b=byId(e.v.pB);if(a&&b)return[a.name,b.name]}if([...n].length===2)return[...n];return null}
+function drawSeg(g,e,c){const sh=S.show,[A,Bp]=g.seg,nm=segNames(e)||['A','B'],own=e.type!=='segPontos',b0=B.tag.b||0;
+ if(own){if(g.on&&sh.proj){/* A levado à reta */}drawPoint(A,nm[0],c);B.tag.b=b0+4;ph(0);drawPoint(Bp,nm[1],c);B.tag.b=b0+8;ph(0)}
+ if(sh.space&&!B.ep){seg([A,Bp],c,{layer:1,w:1.6});if(!segNames(e))lab(A.clone().lerp(Bp,.5),e.name,c,1)}
+ if(sh.proj)for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k];seg([M(A),M(Bp)],pc(k,c),{w:1.6});if(!segNames(e))lab(M(A).lerp(M(Bp),.5),e.name+'₁₂₃'[k-1],pc(k,c))}
+ B.tag.b=b0}
+function segOf(g){if(g.seg)return g.seg.map(p=>p.clone());const s=clipLine(g.p,g.d);if(!s)return null;const[a,b]=s,d=b.clone().sub(a);let t0=0,t1=1;
+ for(const ax of['y','z']){if(Math.abs(d[ax])<1e-12){if(a[ax]<-1e-9)return null;continue}const tt=-a[ax]/d[ax];if(d[ax]>0)t0=Math.max(t0,tt);else t1=Math.min(t1,tt)}
+ if(t1-t0<1e-6)return null;return[a.clone().addScaledVector(d,t0),a.clone().addScaledVector(d,t1)]}
+function plane1D(pl){let P=clipPlane(pl.n,pl.h);if(!P)return null;for(const ax of['y','z']){const R=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if(a[ax]>=-1e-9)R.push(a);if((a[ax]>1e-9&&b[ax]<-1e-9)||(a[ax]<-1e-9&&b[ax]>1e-9))R.push(a.clone().lerp(b,a[ax]/(a[ax]-b[ax])))}P=R;if(P.length<3)return null}return P}
+function shPt(p,L_){const tz=L_.z<-1e-9&&p.z>-1e-9?Math.max(0,-p.z/L_.z):Infinity,ty=L_.y<-1e-9&&p.y>-1e-9?Math.max(0,-p.y/L_.y):Infinity;if(!isFinite(Math.min(tz,ty)))return null;
+ const onH=tz<=ty,q=p.clone().addScaledVector(L_,Math.min(tz,ty));if(onH)q.z=0;else q.y=0;
+ return{q,onH,vh:L_.z<-1e-9?p.clone().addScaledVector(L_,-p.z/L_.z):null,vf:L_.y<-1e-9?p.clone().addScaledVector(L_,-p.y/L_.y):null}}
+function drawSegShadow(s,L_){const sh=S.show,[A,Bq]=s.seg,a=shPt(A,L_),b=shPt(Bq,L_);if(!a||!b)return;const nm=s.en||['A','B'],b0=B.tag.p;B.tag.b=b0;
+ ph(0);drawShadow({...s,seg:null,point:true,pts:[A],name:nm[0]},L_);ph(1);drawShadow({...s,seg:null,point:true,pts:[Bq],name:nm[1]},L_);
+ const M=on=>on?P1:P2,cc=on=>pc(on?1:2,s.c),put=(p,q,on)=>{if(sh.proj)seg([M(on)(p),M(on)(q)],cc(on),{w:1.8,o:.95});if(sh.space&&!B.ep)seg([p,q],s.c,{layer:1,w:1.8,o:.95})};
+ if(a.onH===b.onH){ph(3);put(a.q,b.q,a.onH);B.tag.b=0;return}
+ // quebra na LT: sombra virtual de B no plano de A; a reta As(Bs) corta a LT em Q
+ const vq=(a.onH?b.vh:b.vf);if(!vq){B.tag.b=0;return}vq[a.onH?'z':'y']=0;const ax=a.onH?'y':'z',t=a.q[ax]/(a.q[ax]-vq[ax]),Q=a.q.clone().lerp(vq,t);Q.y=0;Q.z=0;
+ ph(2);if(sh.proj){const Mk=M(a.onH),k=a.onH?1:2,ck=cc(a.onH);seg([P1(Bq),P1(vq)],pc(1,s.c),{dash:true,o:.35});seg([P2(Bq),P2(vq)],pc(2,s.c),{dash:true,o:.35});
+  dot(Mk(vq),ck,0,4);lab(Mk(vq),'('+nm[1]+'s)'+'₁₂'[k-1],ck);seg([Mk(a.q),Mk(vq)],ck,{dash:true,o:.6});dot(Q,0x000000,0,5);lab(Q,'Q',0x000000)}
+ if(sh.space&&!B.ep){seg([Bq,vq],s.c,{dash:true,layer:1,o:.35});dot(vq,s.c,1,4)}
+ ph(3);put(a.q,Q,a.onH);put(Q,b.q,b.onH);B.tag.b=0}
+/* ponto numa face: dada uma projeção, a outra por uma reta da face (na esfera, por um paralelo) */
+function drawFace(f,P,c,nm){const sh=S.show,k=f.k,ko=k===1?2:1,Mk=PM[k],Mo=PM[ko],ck=pc(k,c),co_=pc(ko,c);if(!sh.proj)return 0;
+ ph(0);dot(Mk(P),ck,0,5);lab(Mk(P),nm+'₁₂'[k-1],ck);
+ if(f.sph){const{c:O,r}=f.so.sphere,ax=k===1?'z':'y',dv=P.clone().sub(O);dv[ax]=0;const rho=dv.length(),h=P[ax],e1=k===1?new V(1,0,0):new V(1,0,0);
+  ph(1);const ci=[];for(let i=0;i<=72;i++){const a=i*Math.PI/36;ci.push(Mk(O.clone().add(k===1?new V(rho*Math.cos(a),rho*Math.sin(a),0):new V(rho*Math.cos(a),0,rho*Math.sin(a)))))}seg(ci,ck,{dash:true,o:.7});lab(ci[18],'p'+'₁₂'[k-1],ck);
+  const N=O.clone().addScaledVector(e1,rho);N[ax]=h;ph(2);dot(Mk(N),ck,0,4);lab(Mk(N),'N'+'₁₂'[k-1],ck);if(sh.calls)call12(N,c,.45);dot(Mo(N),co_,0,4);lab(Mo(N),'N'+'₁₂'[ko-1],co_);
+  ph(3);const a=O.clone().addScaledVector(e1,-rho),b=O.clone().addScaledVector(e1,rho);a[ax]=h;b[ax]=h;seg([Mo(a),Mo(b)],co_,{o:.8});lab(Mo(a),'p'+'₁₂'[ko-1],co_);return 4}
+ const so=f.so,F=so.F[f.fi].map(i=>so.V[i]),n=so.N[f.fi].clone().normalize(),gd=so.gd;
+ // face projetante na outra projeção: lê-se diretamente
+ if(Math.abs(n[k===1?'y':'z'])>.9999)return 1;
+ let D=null,A=null;const ap=gd&&gd.apex&&F.find(q=>q.distanceTo(gd.apex)<1e-6);
+ if(ap){A=ap;D=P.clone().sub(ap)}else if(gd&&gd.top){const d=gd.top[0].clone().sub(gd.base[0]);if(Math.abs(d.dot(n))<1e-6&&F.some(q=>gd.base.some(b=>b.distanceTo(q)<1e-6))&&F.some(q=>gd.top.some(b=>b.distanceTo(q)<1e-6)))D=d}
+ const flat=q=>{const r=q.clone();r[k===1?'z':'y']=0;return r};
+ if(!D){let best=-1;for(const q of F){const dd=flat(q).distanceTo(flat(P));if(dd>best){best=dd;A=q}}D=P.clone().sub(A)}
+ if(flat(D).length()<1e-6)return 1;D.normalize();
+ const hits=[];for(let i=0;i<F.length;i++){const a=F[i],b=F[(i+1)%F.length],e=b.clone().sub(a),w=a.clone().sub(P),dd=D.dot(e),den=e.dot(e)-dd*dd;if(Math.abs(den)<1e-12)continue;
+  const s_=(D.dot(w)*e.dot(e)-dd*e.dot(w))/den,u=(dd*D.dot(w)-e.dot(w))/den;if(u<-1e-6||u>1+1e-6)continue;hits.push({s:s_,q:a.clone().addScaledVector(e,Math.max(0,Math.min(1,u)))})}
+ if(hits.length<2)return 1;hits.sort((x,y)=>x.s-y.s);const Ma=hits[0].q,Mb=hits[hits.length-1].q;
+ ph(1);seg([Mk(Ma),Mk(Mb)],ck,{o:.8});dot(Mk(Mb),ck,0,4);lab(Mk(Mb),'M'+'₁₂'[k-1],ck);if(Ma.distanceTo(A||Ma)>1e-6||!ap){dot(Mk(Ma),ck,0,4);lab(Mk(Ma),'N'+'₁₂'[k-1],ck)}
+ ph(2);if(sh.calls){call12(Mb,c,.45);if(!ap)call12(Ma,c,.45)}dot(Mo(Mb),co_,0,4);lab(Mo(Mb),'M'+'₁₂'[ko-1],co_);if(!ap){dot(Mo(Ma),co_,0,4);lab(Mo(Ma),'N'+'₁₂'[ko-1],co_)}
+ ph(3);seg([Mo(Ma),Mo(Mb)],co_,{o:.8});if(sh.space&&!B.ep)seg([Ma,Mb],c,{layer:1,dash:true,o:.6});return 4}
+/* nomes dos pontos do objeto de origem */
+function srcNames(g){const e=byId(g.srcId),L=i=>String.fromCharCode(65+i%26)+(i>=26?'′':'');if(!e)return g.P.map((_,i)=>L(i));
+ if(e.k==='point')return[e.name];if(e.k==='line')return segNames(e)||['A','B'];const vn=vlNames(e,geo(String(e.id)));return vn&&vn.length===g.P.length?vn:g.P.map((_,i)=>L(i))}
+const rotX=p=>new V(p.x,p.y*Math.cos(FA)-p.z*Math.sin(FA),p.y*Math.sin(FA)+p.z*Math.cos(FA));
+function drawMud(g,c,nm){const sh=S.show,k=g.k,ko=k===1?2:1,Mk=PM[k],Mo=PM[ko],ck=pc(k,c),c4=pc(ko,c),D=k===1?(p=>p):rotX,names=srcNames(g),few=g.P.length<=24;
+ const P4=i=>D(g.foot[i].clone().addScaledVector(g.mS,-g.dist[i]*Math.sin(FA)).addScaledVector(g.N,g.dist[i]*Math.cos(FA)));
+ ph(0);const s=clipLine(g.Q,g.u);if(s){const a=D(s[0]),b=D(s[1]);seg([a,b],0x000000,{o:.9});const tm=Math.max(...g.foot.map(f=>f.clone().sub(g.Q).dot(g.u))),e1=g.Q.clone().addScaledVector(g.u,tm+1.5);
+  lab(D(e1.clone().addScaledVector(g.mS,.5)),String(k),0x000000);lab(D(e1.clone().addScaledVector(g.mS,-.5)),'4',0x000000);lab(D(g.Q.clone().addScaledVector(g.u,tm+2.6)),'x′',0x000000)}
+ if(sh.space&&!B.ep){const pl=clipPlane(g.mS.clone(),g.mS.dot(g.Q));if(pl)seg(loop(pl),c,{layer:1,dash:true,o:.35})}
+ g.P.forEach((p,i)=>{const b=few?3*i:0,n=names[i]||'';
+  ph(1+b);if(sh.proj&&sh.calls)seg([Mk(p),D(g.foot[i]),P4(i)],ck,{o:.45});if(sh.space&&!B.ep&&sh.calls)seg([p,g.foot[i].clone().addScaledVector(g.N,g.dist[i])],c,{layer:1,dash:true,o:.6});
+  ph(2+b);if(sh.proj){const o=new V(p.x,0,0);seg([Mo(o),Mo(p)],c4,{w:2.2,o:.9})}
+  ph(3+b);if(sh.proj){seg([D(g.foot[i]),P4(i)],c4,{w:2.2,o:.9});dot(P4(i),c4,0,5);if(few)lab(P4(i),n+'₄',c4)}});
+ ph(few?3*g.P.length+1:4);if(sh.proj)g.E.forEach(([a,b],j)=>{if(g.sm&&g.sm[j])return;seg([P4(a),P4(b)],c4)});
+ if(sh.space&&!B.ep)g.E.forEach(([a,b],j)=>{if(g.sm&&g.sm[j])return;seg([g.foot[a].clone().addScaledVector(g.N,g.dist[a]),g.foot[b].clone().addScaledVector(g.N,g.dist[b])],c,{layer:1,o:.7})})}
+function drawRot(g,c,nm){const sh=S.show,k=g.k,ko=k===1?2:1,Mk=PM[k],Mo=PM[ko],ck=pc(k,c),co_=pc(ko,c),names=srcNames(g),few=g.P.length<=24;
+ ph(0);if(sh.proj){dot(Mk(g.C),ck,0,6);lab(Mk(g.C),'e'+'₁₂'[k-1],ck);const s=clipLine(g.C,g.N);if(s){seg([Mo(s[0]),Mo(s[1])],co_,{o:.8});lab(Mo(s[0]).lerp(Mo(s[1]),.92),'e'+'₁₂'[ko-1],co_)}}
+ if(sh.space&&!B.ep){const s=clipLine(g.C,g.N);if(s)seg(s,c,{layer:1,dash:true,o:.8})}
+ const arc=(p,M)=>{const o=[];for(let i=0;i<=24;i++)o.push(M(g.rot(p,g.th*i/24)));return o};
+ g.P.forEach((p,i)=>{const b=few?3*i:0,n=(names[i]||'')+'′',pr=g.Pr[i];
+  ph(1+b);if(sh.proj){seg(arc(p,Mk),ck,{dash:true,o:.7});dot(Mk(pr),ck,0,5);if(few)lab(Mk(pr),n+'₁₂'[k-1],ck)}if(sh.space&&!B.ep)seg(arc(p,q=>q),c,{layer:1,dash:true,o:.6});
+  ph(2+b);if(sh.proj&&sh.calls)call12(pr,c,.45);
+  ph(3+b);if(sh.proj){seg([Mo(p),Mo(pr)],co_,{dash:true,o:.5});dot(Mo(pr),co_,0,5);if(few)lab(Mo(pr),n+'₁₂'[ko-1],co_)}});
+ ph(few?3*g.P.length+1:4);g.E.forEach(([a,b],j)=>{if(g.sm&&g.sm[j])return;if(sh.proj)for(const kk of[1,2])seg([PM[kk](g.Pr[a]),PM[kk](g.Pr[b])],pc(kk,c));if(sh.space&&!B.ep)seg([g.Pr[a],g.Pr[b]],c,{layer:1})});
+ if(sh.space&&!B.ep&&g.P.length===1)dot(g.Pr[0],c,1)}
 function drawRebat(g,n,c0){const c=pc(g.charn==='f'?2:1,c0),sh=S.show,M=g.charn==='f'?P2:P1,sub=g.charn==='f'?'₂':'₁',hn=(g.charn==='f'?'f':'h')+n,ee=B.tag.e;B.tag.e=B.tag.own;ph(0);
  const s=clipLine(g.hinge.p,g.hinge.d);if(s){const a=M(s[0]),b=M(s[1]),hc=c;seg([a,b],hc,{o:.9});lab(a.clone().lerp(b,.06),'e'+sub+' ≡ '+hn+sub,hc)}
  if(g.ot){const s2=clipLine(g.ot.p,g.ot.d);if(s2){const a=M(s2[0]),b=M(s2[1]);seg([a,b],c,{dash:true,o:.8});lab(a.clone().lerp(b,.9),(g.charn==='f'?'h':'f')+n+'ᵣ',c)}}
@@ -260,6 +333,7 @@ function drawShadow(s,L_){const sh=S.show;if(L_.z>-1e-6&&L_.y>-1e-6)return;
   if(sh.space&&!B.ep)seg([p,q],s.c,{dash:true,layer:1,o:.7});
   if(sh.proj){const a=P1(q1),b=P2(q2),c1=pc(1,s.c),c2=pc(2,s.c);dot(a,c1,0,5);dot(b,c2,0,5);lab(a,s.name+'s₁',c1);lab(b,s.name+'s₂',c2);seg([P1(p),a],c1,{o:.4});seg([P2(p),b],c2,{o:.4})}
   return}
+ if(s.seg){drawSegShadow(s,L_);return}
  const out=[];
  if(L_.z<-1e-9){let H=hull2(s.pts.map(p=>{const t=-p.z/L_.z;return[p.x+t*L_.x,p.y+t*L_.y]}));H=clipHalf(H,q=>q[1]);if(H.length>=3)out.push(H.map(q=>new V(q[0],q[1],0)))}
  if(L_.y<-1e-9){let H=hull2(s.pts.map(p=>{const t=-p.y/L_.y;return[p.x+t*L_.x,p.z+t*L_.z]}));H=clipHalf(H,q=>q[1]);if(H.length>=3)out.push(H.map(q=>new V(q[0],0,q[1])))}

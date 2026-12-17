@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.14.0: segmento de reta (coordenadas; dois pontos; ponto e comprimento numa reta); sombras de segmentos e retas com quebra na LT (sombra virtual e ponto Q) e de planos (parte no 1.º diedro); mudança de diedro (novo plano frontal ou horizontal) e rotação (eixo vertical ou de topo) passo a passo; esfera; ponto numa face de um sólido ou na esfera (reta da face / paralelo); tutoriais t9–t16.
 - 0.13.1: paleta em grelha de 12 colunas que se ajusta à largura do painel (12 cores numa fila, neutros na seguinte); sem barra de deslocamento horizontal no painel.
 - 0.13.0: paleta de cores com 12 cores, fila de neutros (preto, três cinzentos, castanho), "outra cor…" pelo seletor nativo do sistema e fila de recentes; cores livres guardadas em hex no código do exercício (códigos antigos abrem iguais).
 - 0.12.4: opacidade contínua até 100 % (a superfície do sólido é desenhada por último; arestas invisíveis por cima).

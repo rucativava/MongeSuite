@@ -96,31 +96,31 @@ const tr=()=>T[S.lang]||T.en;
 
 const XYZ=['at','x','y','z'];
 const TYPES={
- point:{coords:['x','y','z'],bissetor:['bis','x','giv','val'],naReta:['lA','cv','val'],noPlano:['pl','unk','x','y','z'],interRetaPlano:['lA','pl'],interRetas:['lA','lB'],traco:['lA','tr'],medio:['pA','pB'],distancia:['lA','pA','d'],rebatido:['rb','pA'],contraRebatido:['rb','pA']},
+ point:{coords:['x','y','z'],bissetor:['bis','x','giv','val'],naReta:['lA','cv','val'],noPlano:['pl','unk','x','y','z'],interRetaPlano:['lA','pl'],interRetas:['lA','lB'],traco:['lA','tr'],naFace1:['so','vis','x','y'],naFace2:['so','vis','x','z'],medio:['pA','pB'],distancia:['lA','pA','d'],rebatido:['rb','pA'],contraRebatido:['rb','pA']},
  line:{horizontal:[...XYZ,'a'],frontal:[...XYZ,'a'],topo:['at','x','z'],vertical:['at','x','y'],fh:['at','y','z'],perfil:['x','y','z','y2','z2'],perfilAng:[...XYZ,'aP','sobe'],
   obliqua:['x','y','z','x2','y2','z2'],angulos:[...XYZ,'a1','a2'],passante:['x0','x2','y2','z2'],pontos:['pA','pB'],paralela:[...XYZ,'lA'],perpPlano:[...XYZ,'pl'],
-  maiorDeclive:['pl',...XYZ],maiorInclinacao:['pl',...XYZ],interPlanos:['pl','pl2']},
+  maiorDeclive:['pl',...XYZ],maiorInclinacao:['pl',...XYZ],interPlanos:['pl','pl2'],segmento:['x','y','z','x2','y2','z2'],segPontos:['pA','pB'],segComp:['lA','pA','d']},
  plane:{horizontal:['at','z'],frontal:['at','y'],perfil:['at','x'],topo:['x0','af'],vertical:['x0','ah'],rampa:['yh','zf'],rampaPonto:[...XYZ,'trc','val'],rampaPontos:['pA','pB'],rampaAngulo:[...XYZ,'aP','sobe'],
   passante:['a'],passantePonto:XYZ,obliquo:['x0','ah','af'],obliquoTraco:['x0','trc','a',...XYZ],perpBissetor:['bis','x0','ah'],tresPontos:['pA','pB','pC'],retaPonto:['lA','pA'],duasRetas:['lA','lB'],
   maiorDeclive:['lA'],maiorInclinacao:['lA'],paralelo:[...XYZ,'pl'],perpReta:[...XYZ,'lA'],bissetor:['bis']},
  polygon:{regular:['pl','ctr','n','s','a'],vertice:['pl','ctr','vtx','n'],lado:['pl','pA','pB','n','side'],verticeLado:['pl','pA','n','s','a','side'],verticeRaio:['pl','pA','n','r','a'],diagonal:['pl','pA','pC','n'],retangulo:['pl','pA','pB','s','side'],losango:['pl','pA','pC','s'],circulo:['pl','ctr','r'],pontos:['p1','p2','p3','p4','p5','p6']},
- solid:{piramide:['pg','h'],piramideV:['pg','apex'],prisma:['pg','h'],prismaObl:['pg','top'],prismaAresta:['pg','ap'],cubo:['pg']},
+ solid:{piramide:['pg','h'],piramideV:['pg','apex'],prisma:['pg','h'],prismaObl:['pg','top'],prismaAresta:['pg','ap'],cubo:['pg'],esfera:['ctr','r']},
  section:{inter:['oA','oB'],seccao:['so','pl','keep'],retaSolido:['lA','so']},
- rebat:{rebat:['pl','charn','sent','fg','modo','constr']},
+ rebat:{rebat:['pl','charn','sent','fg','modo','constr'],mudancaF:['src','x','y','a'],mudancaH:['src','x','z','a'],rotacaoV:['src','x','y','rot'],rotacaoT:['src','x','z','rot']},
  shadow:{conv:['ob','rays','tg','sepr','own'],vetor:['lx','ly','lz','ob','rays','tg','sepr','own']}};
 const DEFTYPE={point:'coords',line:'obliqua',plane:'obliquo',polygon:'regular',solid:'piramide',section:'inter',rebat:'rebat',shadow:'conv'};
-const REFK={at:'point',pA:'point',pB:'point',pC:'point',ctr:'point',vtx:'point',apex:'point',top:'point',ap:'point',p1:'point',p2:'point',p3:'point',p4:'point',p5:'point',p6:'point',lA:'line',lB:'line',pl:'plane',pl2:'plane',pg:'polygon',so:'solid',fg:'figure',rb:'rebat',ob:'caster',oA:'any',oB:'any'};
-const SELK=new Set(['bis','giv','cv','unk','tr','trc','sobe','side','keep','charn','sent','modo','constr','rays','sepr','tg','own']);
+const REFK={at:'point',pA:'point',pB:'point',pC:'point',ctr:'point',vtx:'point',apex:'point',top:'point',ap:'point',p1:'point',p2:'point',p3:'point',p4:'point',p5:'point',p6:'point',lA:'line',lB:'line',pl:'plane',pl2:'plane',pg:'polygon',so:'solid',fg:'figure',rb:'rebat',ob:'caster',oA:'any',oB:'any',src:'src'};
+const SELK=new Set(['vis','bis','giv','cv','unk','tr','trc','sobe','side','keep','charn','sent','modo','constr','rays','sepr','tg','own']);
 const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
 const DEF={x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
- ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0',tg:'0',own:'0',vlon:'0',vl:''};
+ ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0',tg:'0',own:'0',vlon:'0',vl:'',vis:'1',rot:90,src:''};
 const OPTIONAL=new Set(['at','p4','p5','p6','fg','ob']);
 const SHOWG={obj:['space','proj','traces','inter','shv','hidden'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','fill']};
 const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow'];
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.13.1',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.14.0',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(1,'A',8,2,5,0),P_(2,'O',1,4,1,1),
@@ -169,8 +169,26 @@ const PRESETS={
   {id:4,k:'shadow',name:'Sb',type:'conv',v:{...DEF,ob:'3',tg:'1',sepr:'1'},c:7}],
  t8:()=>[P_(1,'O',0,5,0,1),{id:2,k:'polygon',name:'ABCD',type:'regular',v:{...DEF,pl:'@h',ctr:'1',n:4,s:4,a:20},c:3},
   {id:3,k:'solid',name:'S',type:'prisma',v:{...DEF,pg:'2',h:5},c:3},
-  {id:4,k:'shadow',name:'Sb',type:'conv',v:{...DEF,ob:'3',tg:'1',sepr:'1'},c:7}],};
-const SEL0={ex:null,e24a:null,e24b:null,t1:null,t2:null,t3:null,t4:null,t5:null,t6:null,t7:null,t8:null};
+  {id:4,k:'shadow',name:'Sb',type:'conv',v:{...DEF,ob:'3',tg:'1',sepr:'1'},c:7}],
+ t9:()=>[{id:1,k:'line',name:'AB',type:'segmento',v:{...DEF,x:5,y:2,z:1,x2:-3,y2:5,z2:6},c:0},
+  {id:2,k:'line',name:'f',type:'frontal',v:{...DEF,x:2,y:3,z:2,a:35,ao:'d'},c:2},P_(3,'P',4,3,1,4),
+  {id:4,k:'line',name:'CD',type:'segComp',v:{...DEF,lA:'2',pA:'3',d:6},c:3}],
+ t10:()=>[{id:1,k:'line',name:'AB',type:'segmento',v:{...DEF,x:5,y:4,z:2,x2:-2,y2:1,z2:5},c:0},
+  {id:2,k:'shadow',name:'Sb',type:'conv',v:{...DEF,ob:'1'},c:7}],
+ t11:()=>[{id:1,k:'line',name:'r',type:'obliqua',v:{...DEF,x:6,y:5,z:0,x2:-4,y2:0,z2:6},c:0},
+  {id:2,k:'shadow',name:'Sb',type:'conv',v:{...DEF,ob:'1'},c:7}],
+ t12:()=>[{id:1,k:'plane',name:'α',type:'vertical',v:{...DEF,x0:-2,ah:55,aho:'e'},c:4},
+  {id:2,k:'shadow',name:'Sb',type:'conv',v:{...DEF,ob:'1'},c:7}],
+ t13:()=>[{id:1,k:'line',name:'AB',type:'segmento',v:{...DEF,x:4,y:1,z:1,x2:-3,y2:3,z2:4},c:0},
+  {id:2,k:'rebat',name:'Md',type:'mudancaF',v:{...DEF,src:'1',x:0,y:5.5,a:15.95,ao:'d'},c:3}],
+ t14:()=>[{id:1,k:'line',name:'AB',type:'segmento',v:{...DEF,x:4,y:1,z:1,x2:-3,y2:3,z2:4},c:0},
+  {id:2,k:'rebat',name:'Rt',type:'rotacaoV',v:{...DEF,src:'1',x:4,y:1,rot:15.95},c:3}],
+ t15:()=>[P_(1,'O',0,5,5,1),{id:2,k:'solid',name:'E',type:'esfera',v:{...DEF,ctr:'1',r:4},c:3},
+  {id:3,k:'point',name:'P',type:'naFace1',v:{...DEF,so:'2',vis:'1',x:-1.5,y:6.5},c:0}],
+ t16:()=>[P_(1,'O',0,4,0,1),{id:2,k:'polygon',name:'ABCD',type:'regular',v:{...DEF,pl:'@h',ctr:'1',n:4,s:5,a:15},c:3},
+  {id:3,k:'solid',name:'S',type:'piramide',v:{...DEF,pg:'2',h:7},c:3},
+  {id:4,k:'point',name:'P',type:'naFace1',v:{...DEF,so:'3',vis:'1',x:-1,y:5},c:0}],};
+const SEL0={ex:null,e24a:null,e24b:null,t1:null,t2:null,t3:null,t4:null,t5:null,t6:null,t7:null,t8:null,t9:null,t10:null,t11:null,t12:null,t13:null,t14:null,t15:null,t16:null};
 function fresh(p='ex'){const ents=PRESETS[p]();return{ents,nid:Math.max(...ents.map(e=>e.id))+1,sel:SEL0[p],preset:p,fold:0,lang:sysLang(),lay:'h',light:[-1,-1,-1],cav:{a:45,k:.5},mil:30,
  show:{shv:true,pcol:false,space:true,proj:true,traces:true,inter:false,fill:true,shadow:false,hidden:true,planes:true,pl234:false,ppp:false,diedros:true,bis:false,grid:false,labels:true,calls:true,spaceOrtho:true}}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}

@@ -50,6 +50,20 @@ function rebatCalc(v,R){const pl=R('pl','plane'),C=rebatCore(v,pl);if(!C)return 
  return{...C,kind:'rebat',din:Math.max(0,Math.min(100,+(v.din??100)))/100,ot,src,rb,pts:src,n:pl.n.clone(),circle:false,modo:v.modo,fgId,one:src&&src.length===1,fgName:(byId(v.fg)||{}).name}}
 function planeDir(n,ang){let h=Math.abs(n.z)>.999?new V(1,0,0):new V().crossVectors(n,new V(0,0,1)).normalize();if(h.x<-EPS||(Math.abs(h.x)<EPS&&h.y<0))h.negate();
  let up=new V().crossVectors(n,h).normalize();if(Math.abs(n.z)>.999?up.y<0:up.z<-EPS||(Math.abs(up.z)<EPS&&up.y<0))up.negate();const[c_,s_]=cs(ang);return h.multiplyScalar(c_).addScaledVector(up,s_)}
+/* mudança de diedro e rotação: pontos e arestas do objeto de origem */
+function srcPE(g){if(!g)return null;if(g.kind==='section'){if(g.solid)g=g.solid;else if(g.fig)g={kind:'polygon',pts:g.fig};else if(g.pts&&g.pts.length)return{P:g.pts.map(p=>p.clone()),E:[]};else return null}
+ if(g.kind==='point')return{P:[g.p.clone()],E:[]};
+ if(g.kind==='line'){const s=g.seg||clipLine(g.p,g.d);return s?{P:s.map(p=>p.clone()),E:[[0,1]],inf:!g.seg}:null}
+ if(g.kind==='polygon')return{P:g.pts.map(p=>p.clone()),E:g.pts.map((_,i)=>[i,(i+1)%g.pts.length])};
+ if(g.kind==='solid')return{P:g.V.map(p=>p.clone()),E:g.E.map(e=>[e.a,e.b]),sm:g.E.map(e=>g.sm[e.f[0]]&&g.sm[e.f[1]])};return null}
+function transCalc(v,t,st){const s=srcPE(geo(String(v.src??''),st));if(!s||!s.P.length)return null;const srcId=String(v.src);
+ if(t==='mudancaF'||t==='mudancaH'){const k=t==='mudancaF'?1:2,N=k===1?Z_.clone():Y_.clone(),Q=k===1?new V(+v.x,+v.y,0):new V(+v.x,0,+v.z),[c_,s_]=cs(ANGV(v,'a')),u=k===1?new V(c_,s_,0):new V(c_,0,s_);
+  const m=new V().crossVectors(u,N).normalize(),C=cen(s.P.map(p=>p.clone())),sg=m.dot(C.clone().sub(Q))<0?-1:1,mS=m.multiplyScalar(sg);
+  const foot=s.P.map(p=>Q.clone().addScaledVector(u,p.clone().sub(Q).dot(u))),dist=s.P.map(p=>N.dot(p));
+  return{kind:'mudanca',k,N,Q,u,mS,...s,foot,dist,srcId}}
+ if(t==='rotacaoV'||t==='rotacaoT'){const k=t==='rotacaoV'?1:2,N=k===1?Z_.clone():Y_.clone(),C=k===1?new V(+v.x,+v.y,0):new V(+v.x,0,+v.z),th=(+v.rot||0)*D2R;
+  const rot=(p,a)=>p.clone().sub(C).applyAxisAngle(N,a).add(C);return{kind:'rotacao',k,N,C,th,rot,...s,Pr:s.P.map(p=>rot(p,th)),srcId}}
+ return null}
 let MEMO=new Map();
 const byId=id=>S.ents.find(x=>String(x.id)===String(id));
 function geo(id,stack=new Set()){if(MEMO.has(id))return MEMO.get(id);const e=byId(id);if(!e||stack.has(e.id))return null;
@@ -72,6 +86,11 @@ function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const[id,ix]=String(v[k
   else if(t==='rebatido'||t==='contraRebatido'){const C=coreOf(v.rb),a=R('pA','point');if(!C||!a)return null;
    if(t==='rebatido'){const P=C.onPl(a.p);return{kind:'point',p:C.reb(P),rbc:{C,P,Pr:C.reb(P),only:true}}}
    const Pr=C.flat(a.p),P=C.con(Pr);return{kind:'point',p:P,rbc:{C,P,Pr}}}
+  else if(t==='naFace1'||t==='naFace2'){const so=R('so','solid');if(!so)return null;const k=t==='naFace1'?1:2,dir=k===1?Z_.clone():Y_.clone(),base=k===1?new V(+v.x,+v.y,0):new V(+v.x,0,+v.z),up=v.vis!=='2';
+   if(so.sphere){const{c,r}=so.sphere,dv=base.clone().sub(c);dv[k===1?'z':'y']=0;const rho=dv.length();if(rho>r+1e-9)return null;const h=Math.sqrt(Math.max(0,r*r-rho*rho))*(up?1:-1);return{kind:'point',p:c.clone().add(dv).addScaledVector(dir,h),face:{so,k,sph:true}}}
+   let t0=-1e9,t1=1e9,f0=-1,f1=-1;for(let i=0;i<so.F.length;i++){const n=so.N[i],h=n.dot(so.V[so.F[i][0]]),den=n.dot(dir),num=h-n.dot(base);
+    if(Math.abs(den)<1e-12){if(num<0)return null;continue}const tt=num/den;if(den<0){if(tt>t0){t0=tt;f0=i}}else if(tt<t1){t1=tt;f1=i}}
+   if(t1-t0<1e-9)return null;return{kind:'point',p:base.clone().addScaledVector(dir,up?t1:t0),face:{so,k,fi:up?f1:f0}}}
   if(p&&t==='interRetaPlano')return{kind:'point',p,meth:{l:R('lA','line'),pl:R('pl','plane')}};
   return p?{kind:'point',p}:null}
  if(e.k==='line'){
@@ -91,6 +110,9 @@ function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const[id,ix]=String(v[k
   case'perpPlano':{const pl=R('pl','plane');return pl?lnOf(P0,pl.n.clone()):null}
   case'maiorDeclive':case'maiorInclinacao':{const pl=R('pl','plane');if(!pl)return null;const ax=t==='maiorDeclive'?Z_:Y_;
    const d=ax.clone().addScaledVector(pl.n,-pl.n.dot(ax));return lnOf(P0.clone().addScaledVector(pl.n,pl.h-pl.n.dot(P0)),d)}
+  case'segmento':{const A=P0.clone(),B=new V(+v.x2,+v.y2,+v.z2),l=lnOf(A.clone(),B.clone().sub(A));return l?{...l,seg:[A,B]}:null}
+  case'segPontos':{const a=R('pA','point'),b=R('pB','point');if(!a||!b)return null;const l=lnOf(a.p.clone(),b.p.clone().sub(a.p));return l?{...l,seg:[a.p.clone(),b.p.clone()]}:null}
+  case'segComp':{const l=R('lA','line'),a=R('pA','point');if(!l||!a||!(+v.d))return null;const A=l.p.clone().addScaledVector(l.d,a.p.clone().sub(l.p).dot(l.d)),B=A.clone().addScaledVector(l.d,+v.d);return{...lnOf(A.clone(),l.d.clone()),seg:[A,B],on:{l,P:a.p.clone()}}}
   case'interPlanos':{const a=R('pl','plane'),b=R('pl2','plane');if(!a||!b)return null;const q=pp(a.n,a.h,b.n,b.h);return q?lnOf(q.p,q.d):null}}
   return null}
  if(e.k==='plane'){const O=new V(+v.x0,0,0);
@@ -140,7 +162,10 @@ function calc(e,st){const v={...DEF,...e.v},R=(k,kind)=>{const[id,ix]=String(v[k
    else if(t==='retangulo'){pts=[A,B2,B2.clone().addScaledVector(perp,+v.s),A.clone().addScaledVector(perp,+v.s)]}
    else{const m=A.clone().add(B2).multiplyScalar(.5),q2=new V().crossVectors(n,e_).normalize().multiplyScalar(v.s/2);pts=[A,m.clone().add(q2),B2,m.clone().sub(q2)]}}
   return{kind:'polygon',pts,n:orientN(n.clone(),0).n,circle}}
- if(e.k==='rebat')return rebatCalc(v,R);
+ if(e.k==='rebat')return t==='rebat'?rebatCalc(v,R):transCalc(v,t,st);
+ if(e.k==='solid'&&t==='esfera'){const q=R('ctr','point'),r=+v.r;if(!q||!(r>0))return null;const c=q.p.clone(),nu=32,nv=16,pt=(i,j)=>{const th=Math.PI*j/nv,ph=2*Math.PI*i/nu;return c.clone().add(new V(r*Math.sin(th)*Math.cos(ph),r*Math.sin(th)*Math.sin(ph),r*Math.cos(th)))};
+  const F=[];for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=pt(i,j),b=pt(i+1,j),d=pt(i+1,j+1),e_=pt(i,j+1);F.push({pts:j===0?[a,d,e_]:j===nv-1?[a,b,d]:[a,b,d,e_],sm:true})}
+  const so=poly3(F);if(so)so.sphere={c,r};return so}
  if(e.k==='solid'){const b=R('pg','polygon')||R('pg','rebat');if(!b)return null;const B_=b.pts,c=cen(B_),F=[{pts:B_}];let gd=null;
   if(t.startsWith('piramide')){let ap;if(t==='piramide')ap=c.clone().addScaledVector(b.n,+v.h);else{const q=R('apex','point');if(!q)return null;ap=q.p.clone()}
    for(let i=0;i<B_.length;i++)F.push({pts:[B_[i],B_[(i+1)%B_.length],ap],sm:b.circle});gd={base:B_,apex:ap}}
@@ -191,9 +216,13 @@ function traces(ln){const r={};
 function summary(e){const t=tr();MEMO=new Map();const g=geo(String(e.id));if(!g)return t.bad3;
  if(e.k==='point')return co(g.p)+' · '+where(g.p);
  if(e.k==='shadow')return 'L'+co(g.L0)+(g.ob?' · '+(byId(g.ob)?.name||''):'');
+ if(e.k==='line'&&g.seg)return co(g.seg[0])+' – '+co(g.seg[1])+' · '+fmt(g.seg[0].distanceTo(g.seg[1]))+' cm';
  if(e.k==='line'){const r=traces(g);return(r.H?'H'+co(r.H):t.noH)+' · '+(r.F?'F'+co(r.F):t.noF)}
  if(e.k==='polygon')return g.circle?t.ty.polygon.circulo:g.pts.length+' '+t.sides;
  if(e.k==='solid')return g.V.length+' '+t.vtx;
+ if(e.k==='rebat'&&g.kind==='mudanca')return(byId(g.srcId)?.name||'')+' · '+g.P.length+' '+t.vtx;
+ if(e.k==='rebat'&&g.kind==='rotacao')return(byId(g.srcId)?.name||'')+' · '+Math.round(g.th/D2R)+'°';
+ if(e.k==='solid'&&g.sphere)return'r = '+fmt(g.sphere.r);
  if(e.k==='rebat')return g.one?t.f.charn+' '+(g.charn==='f'?'f':'h')+(byId(e.v.pl)?.name||'')+' · '+g.fgName+'ᵣ'+co(g.rb[0]):t.f.charn+' '+(g.charn==='f'?'f':'h')+(byId(e.v.pl)?.name||'')+' · '+(g.rb?g.rb.length+' '+t.vtx:t.noFig);
  if(e.k==='section'){if(g.line){const r=traces(g.line);return(r.H?'H'+co(r.H):t.noH)+' · '+(r.F?'F'+co(r.F):t.noF)}if(g.curve)return g.curve.length?g.curve.length+' '+t.sides:t.noCut;if(g.pts)return g.pts.length?(g.pts.length===1?co(g.pts[0])+' · '+where(g.pts[0]):g.pts.map((p,i)=>'XY'[i]+co(p)).join(' · ')):t.noHit;return g.fig?g.fig.length+' '+t.vtx:t.noCut}
  const tr_=(n2)=>{const q=pp(g.n,g.h,n2,0);return q};
