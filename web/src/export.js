@@ -65,7 +65,8 @@ function exSVG(sh){const{W,H}=sh,L=[];let cid=0;
    else{const st=p.st&&v.masks[p.st.bit]?(p.st.inv?` clip-path="url(#${id}i${p.st.bit})"`:` mask="url(#${id}o${p.st.bit})"`):'';
     L.push(`<path d="M${p.pts.map(q=>n2(q[0])+' '+n2(q[1])).join('L')}" fill="none" stroke="${p.c}" stroke-width="${n2(Math.max(.08,p.w))}"${p.o<1?` stroke-opacity="${n2(p.o)}"`:''}${p.d?` stroke-dasharray="${n2(1.1*v.kk/0.2)} ${n2(.8*v.kk/0.2)}"`:''}${st}/>`)}}
   for(const l of v.labs){if(l.tk)L.push(`<path d="M${n2(l.tk.x-l.tk.dx)} ${n2(l.tk.y-l.tk.dy)}L${n2(l.tk.x+l.tk.dx)} ${n2(l.tk.y+l.tk.dy)}" stroke="${l.c}" stroke-width="${n2(1.2*v.kk)}"/>`);
-   L.push(`<text x="${n2(l.x)}" y="${n2(l.y)}" font-size="${n2(v.fs)}" fill="${l.c}"${l.a<1?` fill-opacity="${n2(l.a)}"`:''} stroke="#fff" stroke-width="${n2(v.fs*.18)}" stroke-opacity=".75" paint-order="stroke">${xe(l.s)}</text>`)}
+   {const tt=xe(l.s).replace(/ᵣ/g,`<tspan font-size="${n2(v.fs*.7)}" dy="${n2(v.fs*.18)}">r</tspan><tspan dy="${n2(-v.fs*.18)}"></tspan>`);
+    L.push(`<text x="${n2(l.x)}" y="${n2(l.y)}" font-size="${n2(v.fs)}" fill="#fff" fill-opacity=".75" stroke="#fff" stroke-width="${n2(v.fs*.18)}" stroke-opacity=".75" stroke-linejoin="round">${tt}</text><text x="${n2(l.x)}" y="${n2(l.y)}" font-size="${n2(v.fs)}" fill="${l.c}"${l.a<1?` fill-opacity="${n2(l.a)}"`:''}>${tt}</text>`)}}
   L.push(`</g><rect x="${n2(b.x)}" y="${n2(b.y)}" width="${n2(b.w)}" height="${n2(b.h)}" fill="none" stroke="#000" stroke-width="0.2"/><text x="${n2(b.x+2)}" y="${n2(b.y+4)}" font-size="2.6" fill="#000">${xe(v.title)}</text>`)}
  const f=sh.foot,y=f.y,m=sh.m;
  L.push(`<path d="M${m} ${n2(y-8)}H${n2(W-m)}" stroke="#000" stroke-width="0.2"/>`);
@@ -89,12 +90,35 @@ function exDXF(sh){const{H}=sh,E=[],lay=new Map(),aci=hex=>{const c=new THREE.Co
  const ly=`0\nTABLE\n2\nLAYER\n70\n${lay.size+1}\n0\nLAYER\n2\n0\n70\n0\n62\n7\n6\nCONTINUOUS`+[...lay].map(([n,c])=>`\n0\nLAYER\n2\n${n}\n70\n0\n62\n${c}\n6\nCONTINUOUS`).join('')+`\n0\nENDTAB`;
  return`0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$EXTMIN\n10\n0\n20\n0\n9\n$EXTMAX\n10\n${n2(sh.W)}\n20\n${n2(H)}\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n${lt}\n${ly}\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n${E.join('\n')}\n0\nENDSEC\n0\nEOF\n`}
 function exName(ext){const d=new Date(),p=n=>String(n).padStart(2,'0');return`MongeSuite_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.${ext}`}
-function exDownload(txt,type,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const EXLIB={jspdf:'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',svg2pdf:'https://cdn.jsdelivr.net/npm/svg2pdf.js@2.2.3/dist/svg2pdf.umd.min.js',font:'https://cdn.jsdelivr.net/npm/@expo-google-fonts/jetbrains-mono@0.4.1/300Light/JetBrainsMono_300Light.ttf'};
+const exScript=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+let exLibP=null;function exLibs(){return exLibP||(exLibP=(async()=>{if(!window.jspdf)await exScript(EXLIB.jspdf);if(!window.svg2pdf)await exScript(EXLIB.svg2pdf);const r=await fetch(EXLIB.font);if(!r.ok)throw new Error('font');const u=new Uint8Array(await r.arrayBuffer());let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(b)})().catch(e=>{exLibP=null;throw e}))}
+async function exPDF(sh){const f64=await exLibs(),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:[sh.W,sh.H],orientation:sh.W>sh.H?'l':'p',compress:true});
+ doc.addFileToVFS('JBM.ttf',f64);doc.addFont('JBM.ttf','JetBrains Mono','normal');doc.addFont('JBM.ttf','JetBrains Mono','bold');doc.setFont('JetBrains Mono','normal');
+ const el=new DOMParser().parseFromString(exSVG(sh),'image/svg+xml').documentElement;el.setAttribute('font-family','JetBrains Mono');el.setAttribute('font-weight','normal');const host=document.createElement('div');host.style.cssText='position:fixed;left:-99999px;top:0';host.appendChild(document.importNode(el,true));document.body.appendChild(host);
+ try{await (window.svg2pdf.svg2pdf||window.svg2pdf)(host.firstChild,doc,{x:0,y:0,width:sh.W,height:sh.H})}finally{host.remove()}
+ doc.setProperties({title:'MongeSuite'+(sh.foot.title?' · '+sh.foot.title:''),creator:'MongeSuite · '+EXSITE});return doc.output('blob')}
+let exDL;function exSaver(){return exDL!==undefined?Promise.resolve(exDL):(window.claude&&claude.use?Promise.race([claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null):Promise.resolve(null)).then(d=>exDL=d)}
+// zip simples (sem compressão), para formatos que o visualizador não aceita (DXF)
+function exZip(name,txt){const enc=new TextEncoder(),nm=enc.encode(name),data=enc.encode(txt);let c,crc=-1;const T=exZip.T||(exZip.T=[...Array(256)].map((_,n)=>{c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0}));for(const b of data)crc=T[(crc^b)&255]^(crc>>>8);crc=(crc^-1)>>>0;
+ const h=(sig,extra)=>{const a=new DataView(new ArrayBuffer(extra));a.setUint32(0,sig,true);return a};
+ const lf=h(0x04034b50,30);lf.setUint16(4,20,true);lf.setUint16(8,0,true);lf.setUint32(14,crc,true);lf.setUint32(18,data.length,true);lf.setUint32(22,data.length,true);lf.setUint16(26,nm.length,true);
+ const cd=h(0x02014b50,46);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint32(16,crc,true);cd.setUint32(20,data.length,true);cd.setUint32(24,data.length,true);cd.setUint16(28,nm.length,true);
+ const off=30+nm.length+data.length,ed=h(0x06054b50,22);ed.setUint16(8,1,true);ed.setUint16(10,1,true);ed.setUint32(12,46+nm.length,true);ed.setUint32(16,off,true);
+ return new Blob([lf,nm,data,cd,nm,ed],{type:'application/zip'})}
+async function exSave(name,data,type){const dl=await exSaver();
+ if(dl){let n=name,d=data;if(/\.dxf$/.test(name)){d=exZip(name,data);n=name.replace(/\.dxf$/,'.zip')}try{await dl.save({filename:n,data:d});return true}catch(e){const c=e&&e.code;if(c==='declined')return true;exMsg(c==='host_unavailable'?tr().ex[8]:tr().ex[7]);return false}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);return true}
+function exMsg(t){const p=document.querySelector('#expm .exmsg');if(p)p.textContent=t||''}
 function exPrint(sh){let r=document.getElementById('printroot');if(r)r.remove();r=document.createElement('div');r.id='printroot';r.innerHTML=exSVG(sh);document.body.appendChild(r);
  let st=document.getElementById('printstyle');if(!st){st=document.createElement('style');st.id='printstyle';document.head.appendChild(st)}
  st.textContent=`#printroot{display:none}@page{size:${n2(sh.W)}mm ${n2(sh.H)}mm;margin:0}@media print{html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#printroot){display:none!important}#printroot{display:block!important}#printroot svg{display:block;width:${n2(sh.W)}mm;height:${n2(sh.H)}mm}}`;
  const done=()=>{removeEventListener('afterprint',done);const q=document.getElementById('printroot');if(q)q.remove()};addEventListener('afterprint',done);setTimeout(()=>{try{print()}catch(e){}},60)}
-function exRun(fmt){const sh=exSheet();if(fmt==='svg')return exDownload(exSVG(sh),'image/svg+xml',exName('svg'));if(fmt==='dxf')return exDownload(exDXF(sh),'application/dxf',exName('dxf'));exPrint(sh)}
+async function exRun(fmt){const sh=exSheet();exMsg('');
+ if(fmt==='svg')return exSave(exName('svg'),exSVG(sh),'image/svg+xml');if(fmt==='dxf')return exSave(exName('dxf'),exDXF(sh),'application/dxf');
+ if(['ar','zh','ja'].includes(S.lang))return exPrint(sh);
+ const b=document.querySelector('#expm [data-fmt="pdf"]');if(b){b.disabled=true;b.textContent='PDF…'}
+ try{const blob=await exPDF(sh);await exSave(exName('pdf'),blob,'application/pdf')}catch(e){exPrint(sh)}finally{if(b&&b.isConnected){b.disabled=false;b.textContent='PDF'}}}
 function showExport(on){let m=document.getElementById('expm');if(!on){if(m)m.remove();return}const t=tr(),X=t.ex;
  if(!m){EXO.views=S.lay==='ep'?'ep':S.lay==='persp'?'persp':'both';if(EXO.preset!==S.preset){EXO.preset=S.preset;EXO.title=(t.presets[S.preset]||'')}}
  if(!m){m=document.createElement('div');m.id='expm';document.body.appendChild(m);
@@ -108,6 +132,6 @@ function showExport(on){let m=document.getElementById('expm');if(!on){if(m)m.rem
  <h3>${X[1]}</h3>${seg('ep',EXO.paper,Object.keys(PAPER).map(k=>[k,k]))}
  <h3>${X[2]}</h3>${seg('eo',EXO.or,[['p',X[3]],['l',X[4]]])}
  <h3>${X[5]}</h3><input id="extitle" value="${xe(EXO.title)}" placeholder="${xe(t.presets[S.preset]||'')}">
- <p class="cp">${X[6]}</p>
+ <p class="cp">${X[6]}</p><p class="cp exmsg" role="status" aria-live="polite"></p>
  <div class="exf"><button data-fmt="pdf">PDF</button><button data-fmt="svg">SVG</button><button data-fmt="dxf">DXF</button></div></div>`;
  const f=m.querySelector('[data-fmt="pdf"]');if(f)f.focus()}
