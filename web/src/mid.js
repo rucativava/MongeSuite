@@ -284,7 +284,7 @@ function drawFigure(P,c){const sh=S.show;
  if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});fill(P,c,.35,2)}
  if(!sh.proj)return;const area=k=>{const M=P.map(PM[k]);let a=0;for(let i=0;i<M.length;i++){const p=M[i],q=M[(i+1)%M.length];a+=p.x*q.y-q.x*p.y}return Math.abs(a)};
  const ks=sh.ppp?[1,2,3]:[1,2],k0=area(1)<1e-6?1:area(2)<1e-6?2:0;// primeiro a projeção em que a figura se reduz ao traço do plano
- if(k0){const M=P.map(PM[k0]);seg(loop(M),pc(k0,c));ph(1);callV(P,c);ph(2);for(const k of ks)if(k!==k0)seg(loop(P.map(PM[k])),pc(k,c));ph(3);if(B.ep)for(const k of ks)if(k!==k0)hatch(P.map(PM[k]),pc(k,c),.22)}
+ if(k0){const M=P.map(PM[k0]),nm=P.map((_,i)=>String(i+1)),pt=k=>P.forEach(q=>dot(PM[k](q),pc(k,c),0,5));seg(loop(M),pc(k0,c));pt(k0);if(sh.labels)vlLab(M,nm,pc(k0,c),k0);ph(1);callV(P,c);ph(2);for(const k of ks)if(k!==k0){pt(k);vlLab(P.map(PM[k]),nm,pc(k,c),k)}ph(3);for(const k of ks)if(k!==k0)seg(loop(P.map(PM[k])),pc(k,c));if(sh.space&&!B.ep)vlLab(P,nm,c,0);ph(4);if(B.ep)for(const k of ks)if(k!==k0)hatch(P.map(PM[k]),pc(k,c),.22)}
  else{for(const k of ks)seg(loop(P.map(PM[k])),pc(k,c));ph(1);callV(P,c);ph(2);if(B.ep)for(const k of ks)hatch(P.map(PM[k]),pc(k,c),.22)}}
 function shadowPt(p,L_){const tz=L_.z<-1e-9&&p.z>-1e-9?Math.max(0,-p.z/L_.z):Infinity,ty=L_.y<-1e-9&&p.y>-1e-9?Math.max(0,-p.y/L_.y):Infinity,t=Math.min(tz,ty);return isFinite(t)?p.clone().addScaledVector(L_,t):null}
 function drawLightAids(casters,L_,fl){const sh=S.show;

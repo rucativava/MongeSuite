@@ -47,7 +47,7 @@ h1 .sub{font-size:11px}
 .ic{min-height:26px;width:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:transparent}.ic:hover{border-color:#fff;color:var(--fg,#000)}
 .grid{align-items:end}
 #cmdd{border-top:1px solid #fff;margin:18px 0 6px;padding-top:10px}#cmdd h2{border:0;margin:0;padding:0}#cmdd input{margin-top:6px}
-summary{cursor:pointer;list-style:none;padding:2px 0}summary::-webkit-details-marker{display:none}summary h2::before{content:'▸ ';}details[open] summary h2::before{content:'▾ '}
+summary{cursor:pointer;list-style:none;padding:2px 0}summary::-webkit-details-marker{display:none}summary h2::before,summary h3::before{content:'▸ ';}details[open] summary h2::before,details[open]>summary h3::before{content:'▾ '}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #views{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr);height:100vh;background:#fff}
 #hovtip{position:absolute;display:none;z-index:20;pointer-events:none;background:#fff;border:1px solid #bbb;padding:5px 8px;font:11px/1.45 "JetBrains Mono",monospace;color:#222;max-width:300px;box-shadow:0 2px 6px rgba(0,0,0,.08)}#hovtip .sub{color:#666}

@@ -24,7 +24,7 @@ function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]
  return`<label>${lb}${inp}</label>`}
 function showAbout(on){let m=document.getElementById('aboutm');if(!on){if(m)m.remove();return}const a=ABOUT[S.lang]||ABOUT.en;if(!m){m=document.createElement('div');m.id='aboutm';document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-x]'))showAbout(false)})}
  m.dir=S.lang==='ar'?'rtl':'ltr';m.innerHTML=`<div class="abx" role="dialog" aria-modal="true" aria-labelledby="abt"><button class="x" data-x aria-label="×">×</button><h2 id="abt">MongeSuite web <span>v${VERSION}</span></h2>${[1,3,5,9].map(i=>`<h3>${a[i]}</h3><p>${a[i+1]}</p>`).join('')}<p class="cp">${a[11]}<br><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></p></div>`;m.querySelector('.x').focus()}
-let cmdOpen=false,colOpen=null,greekOpen=false,caret=null;const GREEK=[...'αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΠΣΦΨΩᵣ₁₂₃′″'];
+let dnaOpen=false,cmdOpen=false,colOpen=null,greekOpen=false,caret=null;const GREEK=[...'αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΠΣΦΨΩᵣ₁₂₃′″'];
 function card(e){const t=tr(),sel=S.sel===e.id,kind=e.k==='point'?t.K.point:Object.keys(TYPES[e.k]).length>1?t.K[e.k]+' '+t.ty[e.k][e.type]:t.ty[e.k][e.type];let body='';
  if(sel){const TY=TYPES[e.k],F=TY[e.type];
   body=`<div class="eb"><div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><label>${t.name}<span class="nmr"><input data-f="name" value="${esc(e.name)}" maxlength="40"><button class="ic gk${greekOpen?' on':''}" data-greek title="${t.greek}" aria-label="${t.greek}" aria-expanded="${greekOpen}">αβ</button></span></label>
@@ -38,7 +38,7 @@ function card(e){const t=tr(),sel=S.sel===e.id,kind=e.k==='point'?t.K.point:Obje
  return`<div class="ent${sel?' sel':''}${e.hide?' off':''}" data-id="${e.id}"><div class="eh" data-pick><button class="hd" data-hd title="${t.reorder}" aria-label="${t.reorder} ${esc(e.name)}">⋮⋮</button><button class="sw" data-sw style="background:${colOf(e.c)}" title="${t.color}" aria-label="${t.color} ${esc(e.name)}" aria-expanded="${colOpen===e.id}"></button>${icon(e.k)}<span class="nm">${esc(e.name)}</span><span class="sub">${esc(kind)}</span><span class="sm">${esc(summary(e))}</span><button class="ic${e.hide?'':' on0'}" data-hide title="${t.visible}" aria-label="${t.visible} ${esc(e.name)}" aria-pressed="${!e.hide}">${e.hide?EYEX:EYE}</button><button class="ic" data-del title="${t.del}" aria-label="${t.del} ${esc(e.name)}">${TRASH}</button></div>${colOpen===e.id?palHTML(e):''}${body}</div>`}
 const stepTxt=k=>{const t=tr(),n=STEPS.length,st=k>0?STEPS[k-1]:null,e=st!=null?S.ents[Math.floor(st/100)]:null;return`${t.stepOf} ${k}/${n}${e?' · '+e.name+' · '+(st%100+1):''}`};
 function timeline(){const t=tr(),n=STEPS.length,k=S.step==null?n:S.step;
- return`<input type="range" id="step" min="0" max="${n}" step="1" value="${k}" aria-label="${t.build_}"><div class="row"><button data-play class="${playing?'on':''}">${playing?t.pause:t.play}</button><button data-stepback aria-label="${t.prev}">◀</button><button data-stepfwd aria-label="${t.next}">▶</button><button data-stepall class="${S.step==null?'on':''}">${t.allSteps}</button><span class="sub" id="stepv">${esc(stepTxt(k))}</span></div><p class="sub">${t.buildHint}</p>`}
+ return`<input type="range" id="step" min="0" max="${n}" step="1" value="${k}" aria-label="${t.build_}"><div class="row"><button data-play class="${playing?'on':''}">${playing?t.pause:t.play}</button><button data-stepback aria-label="${t.prev}">◀</button><button data-stepfwd aria-label="${t.next}">▶</button><button data-stepall class="${S.step==null?'on':''}">${t.allSteps}</button><span class="sub" id="stepv">${esc(stepTxt(k))}</span></div>`}
 function setStep(k){const n=STEPS.length;S.step=k>=n?null:Math.max(0,k);applyStep();const kk=S.step==null?n:S.step;
  const r=$('#step');if(r){r.max=n;r.value=kk}const sv=$('#stepv');if(sv)sv.textContent=stepTxt(kk);
  const a=P.querySelector('[data-stepall]');if(a)a.classList.toggle('on',S.step==null)}
@@ -46,17 +46,16 @@ let playing=false,playT=0;
 function play(on){playing=on;clearTimeout(playT);if(on){if(S.step==null)setStep(0);const tick=()=>{if(!playing)return;const n=STEPS.length,k=(S.step==null?n:S.step)+1;setStep(k);if(k>=n){playing=false;panel();return}playT=setTimeout(tick,matchMedia('(prefers-reduced-motion: reduce)').matches?300:650)};playT=setTimeout(tick,400)}panel()}
 function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').dir=S.lang==='ar'?'rtl':'ltr';const pn0=$('#panel'),sc=pn0.scrollTop,fa=document.activeElement,fk=fa&&pn0.contains(fa)?[...fa.attributes].filter(x=>x.name.startsWith('data-')).map(x=>'['+x.name+'="'+CSS.escape(x.value)+'"]').join(''):'';
  $('#panel').innerHTML=`<h1>MongeSuite web <span class="sub">v${VERSION}</span><button class="lnk" data-about aria-haspopup="dialog">${(ABOUT[S.lang]||ABOUT.en)[0]}</button></h1><p class="sub">${t.sketch}</p><div class="row ur"><button data-undo ${HIST.length?'':'disabled'} title="Ctrl+Z">↶ ${t.undo}</button><button data-redo ${REDO.length?'':'disabled'} title="Ctrl+Shift+Z">↷ ${t.redo}</button></div>
- <details id="cmdd"${cmdOpen?" open":""}><summary><h2 style="display:inline">${t.cmd}</h2></summary><input id="cmd" placeholder="P(3; 2; 4)" autocomplete="off"><p class="sub" id="msg">${t.cmdHint}</p></details>
+ <h2>${t.file}</h2><div class="row"><select id="preset" aria-label="${t.file}" style="flex:1;min-width:0">${Object.keys(PRESETS).map(k=>`<option value="${k}"${S.preset===k?' selected':''}>${t.presets[k]}</option>`).join('')}</select><button data-preset>${t.load}</button><button data-clear>${t.clear}</button></div>
+ <details id="dnad"${dnaOpen?" open":""}><summary><h3 style="display:inline">${t.dna}</h3></summary><textarea id="dna" rows="3" spellcheck="false" aria-label="${t.dna}" placeholder="MS1.…"></textarea><div class="row" style="margin-top:4px"><button data-dna>${t.copy}</button><button data-undna>${t.open_}</button></div><p class="sub" id="dnamsg">${t.dnaHint}</p></details>
+ <h2>${t.build_}</h2>${timeline()}
  <h2>${t.add}</h2><div class="row">${KORDER.map(k=>`<button data-add="${k}" class="addb">${icon(k)}${t.K[k]}</button>`).join('')}</div>
  <h2>${t.entities}</h2><div id="ents">${S.ents.map(card).join('')||`<p class="sub">${t.none}</p>`}</div>
- <h2>${t.build_}</h2>${timeline()}
  <h2>${t.showH}</h2><h3>${t.objH}</h3><div class="row">${tog(SHOWG.obj)}</div><h3>${t.refH}</h3><div class="row">${tog(SHOWG.ref)}</div>
  <h2>${t.lookH}</h2><div class="row">${tog(SHOWG.look)}</div><label style="display:block;margin-top:6px">${t.op} <span id="opv">${S.opa}%</span><input type="range" id="op" min="0" max="100" step="1" value="${S.opa}"></label>
  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:6px"><label>${t.lw} <span id="lwv">${fmt(S.lw)}</span><input type="range" id="lw" min=".5" max="5" step=".25" value="${S.lw}"></label><label>${t.fs} <span id="fsv">${S.fs}</span><input type="range" id="fs" min="8" max="32" step="1" value="${S.fs}"></label></div>
  <h2>${t.views}</h2><div class="row"><button data-vw="ep" class="${S.lay!=='persp'?'on':''}">${t.v_ep}</button><button data-vw="persp" class="${S.lay!=='ep'?'on':''}">${t.v_persp}</button></div>
  <p class="sub">${t.tips}</p>
- <h2>${t.file}</h2><div class="row"><select id="preset" aria-label="${t.file}" style="flex:1;min-width:0">${Object.keys(PRESETS).map(k=>`<option value="${k}"${S.preset===k?' selected':''}>${t.presets[k]}</option>`).join('')}</select><button data-preset>${t.load}</button><button data-clear>${t.clear}</button></div>
- <h3>${t.dna}</h3><textarea id="dna" rows="3" spellcheck="false" aria-label="${t.dna}" placeholder="MS1.…"></textarea><div class="row" style="margin-top:4px"><button data-dna>${t.copy}</button><button data-undna>${t.open_}</button></div><p class="sub" id="dnamsg">${t.dnaHint}</p>
  <h2>${t.lang}</h2><select id="langsel" aria-label="${t.lang}">${LORDER.map(k=>`<option value="${k}"${S.lang===k?' selected':''}>${LANGN[k]}</option>`).join('')}</select>${S.lang!=='pt'&&S.lang!=='en'?`<p class="sub">${S.lang==='en'?'':'Machine-assisted translation: please report wrong terms.'}</p>`:''}
  <p class="sub">${t.conv}</p>
  <div class="foot"><h2></h2><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a><p class="sub">${(ABOUT[S.lang]||ABOUT.en)[11]}</p></div>`;
@@ -85,7 +84,7 @@ function commit(full){save(full);build();if(full)panel()}
 const ent=el=>byId(el.closest('.ent')?.dataset.id);
 const P=$('#panel');
 P.addEventListener('mousedown',ev=>{if(ev.target.closest('[data-greek],[data-gl]'))ev.preventDefault()});
-P.addEventListener('toggle',ev=>{if(ev.target.id==='cmdd')cmdOpen=ev.target.open},true);
+P.addEventListener('toggle',ev=>{if(ev.target.id==='dnad')dnaOpen=ev.target.open},true);
 P.addEventListener('focusout',ev=>{const el=ev.target;if(el.dataset&&el.dataset.f==='name'){const e=ent(el);if(e)caret={id:e.id,s:el.selectionStart,e:el.selectionEnd}}});
 P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');if(!b)return;const d=b.dataset;
  if('sw'in d){ev.stopPropagation();const e=ent(b);colOpen=colOpen===e.id?null:e.id;return panel()}

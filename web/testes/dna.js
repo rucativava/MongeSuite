@@ -7,8 +7,8 @@ await p.route(/cdnjs.*three.min.js/,r=>r.fulfill({path:PKG+'/build/three.min.js'
 await p.goto('file://'+require("path").resolve(__dirname,"../index.html")+'');await p.waitForTimeout(800);
 await p.selectOption('#preset','e24b');await p.click('[data-preset]');await p.waitForTimeout(300);
 const before=await p.$$eval('.ent .sm',e=>e.map(x=>x.textContent).join('|'));
-await p.click('[data-dna]');await p.waitForTimeout(300);const code=await p.$eval('#dna',e=>e.value);console.log(code.length,code,await p.$eval('#dnamsg',e=>e.textContent));
-await p.click('[data-clear]');await p.fill('#dna',code);await p.click('[data-undna]');await p.waitForTimeout(400);
+await p.$eval('#dnad',e=>e.open=true);await p.waitForTimeout(100);await p.click('[data-dna]');await p.waitForTimeout(300);const code=await p.$eval('#dna',e=>e.value);console.log(code.length,code,await p.$eval('#dnamsg',e=>e.textContent));
+await p.click('[data-clear]');await p.$eval('#dnad',e=>e.open=true);await p.waitForTimeout(100);await p.fill('#dna',code);await p.click('[data-undna]');await p.waitForTimeout(400);
 const after=await p.$$eval('.ent .sm',e=>e.map(x=>x.textContent).join('|'));console.log(before===after,after,await p.$eval('#dnamsg',e=>e.textContent));
 await p.fill('#dna','MS1.abc');await p.click('[data-undna]');await p.waitForTimeout(300);console.log(await p.$eval('#dnamsg',e=>e.textContent));
 await p.$eval('#dna',e=>e.scrollIntoView());await p.screenshot({path:OUT+'/dna.png',clip:{x:0,y:0,width:400,height:900}});
