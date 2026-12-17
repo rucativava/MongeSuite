@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.17.5: o cursor da perspetiva passa a chamar-se "rodar para a épura" (não confundir com o método do rebatimento).
 - 0.17.4: amostra do preto e branco à direita (linha inteira, como as cores por projeção).
 - 0.17.3: preto e branco logo a seguir a cores por projeção, com amostra de traços (grosso, fino, tracejado); os dois modos excluem-se.
 - 0.17.2: enquadrar na perspetiva ajusta ao conteúdo (cónica, isométrica, cavaleira, militar; planos e retas infinitas não contam); enquadrar de cada vista só mexe nessa vista; Aparência: preto e branco (só espessura e tracejado hierarquizam).
