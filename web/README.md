@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.17.4: amostra do preto e branco à direita (linha inteira, como as cores por projeção).
 - 0.17.3: preto e branco logo a seguir a cores por projeção, com amostra de traços (grosso, fino, tracejado); os dois modos excluem-se.
 - 0.17.2: enquadrar na perspetiva ajusta ao conteúdo (cónica, isométrica, cavaleira, militar; planos e retas infinitas não contam); enquadrar de cada vista só mexe nessa vista; Aparência: preto e branco (só espessura e tracejado hierarquizam).
 - 0.17.1: fonte JetBrains Mono embutida para o PDF (sem pedido externo); erro do PDF aparece na janela de exportação.
