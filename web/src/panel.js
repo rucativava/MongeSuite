@@ -24,7 +24,7 @@ function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]
  return`<label>${lb}${inp}</label>`}
 function showAbout(on){let m=document.getElementById('aboutm');if(!on){if(m)m.remove();return}const a=ABOUT[S.lang]||ABOUT.en;if(!m){m=document.createElement('div');m.id='aboutm';document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-x]'))showAbout(false)})}
  m.dir=S.lang==='ar'?'rtl':'ltr';m.innerHTML=`<div class="abx" role="dialog" aria-modal="true" aria-labelledby="abt"><button class="x" data-x aria-label="×">×</button><h2 id="abt">MongeSuite <span>v${VERSION}</span></h2>${[1,3,5,9].map(i=>`<h3>${a[i]}</h3><p>${a[i+1]}</p>`).join('')}<h3>${tr().views}</h3><p>${tr().tips}</p><p>${tr().conv}</p><p class="cp">${a[11]}<br><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></p></div>`;m.querySelector('.x').focus()}
-let DARK=localStorage.getItem('ms_theme')==='dark';document.documentElement.classList.toggle('dark',DARK);
+let DARK=localStorage.getItem('ms_theme')!=='light';document.documentElement.classList.toggle('light',!DARK);
 let visOpen=localStorage.getItem('ms_vis')!=='0',dnaOpen=false,cmdOpen=false,colOpen=null,greekOpen=false,caret=null;const GREEK=[...'αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΠΣΦΨΩᵣ₁₂₃′″'];
 const kindLine=e=>{const t=tr(),kind=e.k==='point'?t.K.point:['solid','section','rebat'].includes(e.k)?t.ty[e.k][e.type]:t.K[e.k]+' '+t.ty[e.k][e.type],smy=summary(e);return kind+(smy&&!kind.includes(smy)?' · '+smy:'')};
 function card(e){const t=tr(),sel=S.sel===e.id,kl=kindLine(e);let body='';
@@ -107,7 +107,7 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if(d.show){S.show[d.show]=!S.show[d.show];setLayers();return commit(true)}
  if(d.fold!==undefined)return animFold(+d.fold);
  if(d.lay!==undefined){S.lay=d.lay;save();return panel()}
- if(d.theme!==undefined){DARK=d.theme==='dark';document.documentElement.classList.toggle('dark',DARK);try{localStorage.setItem('ms_theme',d.theme)}catch(_){}return panel()}
+ if(d.theme!==undefined){DARK=d.theme==='dark';document.documentElement.classList.toggle('light',!DARK);try{localStorage.setItem('ms_theme',d.theme)}catch(_){}return panel()}
  if(d.vm!==undefined){if(S.lay==='h'||S.lay==='v')S.ori=S.lay;S.lay=d.vm==='both'?(S.ori||'h'):d.vm;save();return panel()}
  if(d.vw!==undefined){const on={ep:S.lay!=='persp',persp:S.lay!=='ep'},o=S.ori||'h';on[d.vw]=!on[d.vw];if(!on.ep&&!on.persp)return;if(S.lay==='h'||S.lay==='v')S.ori=S.lay;S.lay=on.ep&&on.persp?(S.ori||'h'):on.ep?'ep':'persp';save();return panel()}
  if('reset'in d)return camsReset();
