@@ -262,7 +262,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.20.2',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.20.3',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -1387,26 +1387,35 @@ function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
  for(const g of grp){if(g.tk){const r_=S.fs*.45;ctx.save();ctx.strokeStyle=g.c;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(g.x-g.tk[0]*r_,g.y-g.tk[1]*r_);ctx.lineTo(g.x+g.tk[0]*r_,g.y+g.tk[1]*r_);ctx.stroke();ctx.restore()}const s=g.t.join(' ≡ ');ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,g.x+5.6,g.y-2.6);ctx.fillStyle=g.c;ctx.fillText(s,g.x+5,g.y-3)}ctx.globalAlpha=1;ctx.restore()}
 
 /* ---------- 0.20: régua na épura (ideia do Miguel, GEOMETER) ---------- */
-const RUL={on:false,pend:null};
-function rulerSet(on){RUL.on=on;RUL.pend=null;if(VW.ep.el)VW.ep.el.classList.toggle('rul',on)}
+const RUL={on:false,pend:null,hov:null};
+function rulerSet(on){RUL.on=on;RUL.pend=null;RUL.hov=null;if(VW.ep.el)VW.ep.el.classList.toggle('rul',on)}
 function rulerSnap(mx,my,r,cam){const rs=S.rsnap||{p:1,i:1,l:0,g:0},scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*r.width,(1-q.y)/2*r.height]},raw=new V(mx/r.width*2-1,1-my/r.height*2,0).unproject(cam);raw.z=0;
  const H=(G.ep.userData.snp||[]).filter(h=>stepOK(h.st)),PV=h=>h.pt||h.P.length<=25?h.P:[h.P[0],h.P[h.P.length-1]];let best=12,p=null;
  if(rs.p)for(const h of H)for(const q of PV(h)){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=new V(q.x,q.y,0)}}
- if(p)return p;
+ if(p){p.sn='p';return p}
  const S2=[];for(const h of H)if(!h.pt)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1],A=scr(a),B2=scr(b2),dx=B2[0]-A[0],dy=B2[1]-A[1],L2=dx*dx+dy*dy;if(L2<1)continue;const t=Math.max(0,Math.min(1,((mx-A[0])*dx+(my-A[1])*dy)/L2)),d=Math.hypot(A[0]+t*dx-mx,A[1]+t*dy-my);if(d<16)S2.push({a,b:b2,d,t})}
  if(rs.i){best=12;for(let i=0;i<S2.length;i++)for(let j=i+1;j<S2.length;j++){const s1=S2[i],s2=S2[j],d1x=s1.b.x-s1.a.x,d1y=s1.b.y-s1.a.y,d2x=s2.b.x-s2.a.x,d2y=s2.b.y-s2.a.y,den=d1x*d2y-d1y*d2x;if(Math.abs(den)<1e-9)continue;
    const u=((s2.a.x-s1.a.x)*d2y-(s2.a.y-s1.a.y)*d2x)/den,w=((s2.a.x-s1.a.x)*d1y-(s2.a.y-s1.a.y)*d1x)/den;if(u<-1e-6||u>1+1e-6||w<-1e-6||w>1+1e-6)continue;const q=new V(s1.a.x+u*d1x,s1.a.y+u*d1y,0),c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=q}}
-  if(p)return p}
- if(rs.l){best=8;for(const s1 of S2)if(s1.d<best){best=s1.d;p=s1.a.clone().lerp(s1.b,s1.t);p.z=0}if(p)return p}
- if(rs.g)return new V(Math.round(raw.x*2)/2,Math.round(raw.y*2)/2,0);
+  if(p){p.sn='i';return p}}
+ if(rs.l){best=8;for(const s1 of S2)if(s1.d<best){best=s1.d;p=s1.a.clone().lerp(s1.b,s1.t);p.z=0}if(p){p.sn='l';return p}}
+ if(rs.g){const q=new V(Math.round(raw.x*2)/2,Math.round(raw.y*2)/2,0);q.sn='g';return q}
  return raw}
 function rulerClick(ev){const v=VW.ep,r=v.el.getBoundingClientRect(),p=rulerSnap(ev.clientX-r.left,ev.clientY-r.top,r,v.cam);
  if(RUL.pend){if(RUL.pend.distanceTo(p)>1e-6){S.rul=(S.rul||[]).concat([[[+RUL.pend.x.toFixed(4),+RUL.pend.y.toFixed(4)],[+p.x.toFixed(4),+p.y.toFixed(4)]]]);RUL.pend=null;commit(true);return}RUL.pend=null}else RUL.pend=p}
-function drawRuler(cam,x,y,w,h){const L=S.rul||[];if(!L.length&&!RUL.pend)return;const S_=p=>{const q=p.clone().project(cam);return[x+(q.x+1)/2*w,y+(1-q.y)/2*h]},cross=c=>{ctx.beginPath();ctx.moveTo(c[0]-5,c[1]);ctx.lineTo(c[0]+5,c[1]);ctx.moveTo(c[0],c[1]-5);ctx.lineTo(c[0],c[1]+5);ctx.stroke()};
+function rulerMove(ev){const v=VW.ep,r=v.el.getBoundingClientRect();RUL.hov=rulerSnap(ev.clientX-r.left,ev.clientY-r.top,r,v.cam)}
+function drawRuler(cam,x,y,w,h){const L=S.rul||[],hv=RUL.on?RUL.hov:null;if(!L.length&&!RUL.pend&&!hv)return;const S_=p=>{const q=p.clone().project(cam);return[x+(q.x+1)/2*w,y+(1-q.y)/2*h]},cross=c=>{ctx.beginPath();ctx.moveTo(c[0]-5,c[1]);ctx.lineTo(c[0]+5,c[1]);ctx.moveTo(c[0],c[1]-5);ctx.lineTo(c[0],c[1]+5);ctx.stroke()};
+ const box=(t,tx,ty)=>{const tw=ctx.measureText(t).width;ctx.fillStyle='#fff';ctx.fillRect(tx-3,ty-S.fs-1,tw+6,S.fs+3);ctx.strokeRect(tx-3,ty-S.fs-1,tw+6,S.fs+3);ctx.fillStyle='#111';ctx.fillText(t,tx,ty)};
+ // régua com marcações: de 0,5 em 0,5 cm (ou 1 / 5 cm quando ficam apertadas), maiores a cada cm e a cada 5 cm
+ const ruler=(a,b)=>{const A=S_(a),Bq=S_(b),Lw=a.distanceTo(b),Ls=Math.hypot(Bq[0]-A[0],Bq[1]-A[1]);ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...Bq);ctx.stroke();if(Lw<1e-6||Ls<1)return{A,Bq,Lw};
+  const ux=(Bq[0]-A[0])/Ls,uy=(Bq[1]-A[1])/Ls,nx=uy,ny=-ux,pxcm=Ls/Lw,step=pxcm*.5>=5?.5:pxcm>=5?1:5;ctx.beginPath();
+  for(let k=1;k*step<=Lw+1e-9;k++){const d=k*step,big=Math.abs(d/5-Math.round(d/5))<1e-9,cm=Math.abs(d-Math.round(d))<1e-9,tl=big?8:cm?5:3,px=A[0]+ux*d*pxcm,py=A[1]+uy*d*pxcm;ctx.moveTo(px,py);ctx.lineTo(px+nx*tl,py+ny*tl)}ctx.stroke();return{A,Bq,Lw}};
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle='#111';ctx.lineWidth=1;
- for(const[a0,b0]of L){const a=new V(a0[0],a0[1],0),b=new V(b0[0],b0[1],0),A=S_(a),Bq=S_(b),t=fmt(a.distanceTo(b))+' cm',tw=ctx.measureText(t).width,tx=(A[0]+Bq[0])/2+6,ty=(A[1]+Bq[1])/2-4;
-  ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...Bq);ctx.stroke();cross(A);cross(Bq);ctx.fillStyle='#fff';ctx.fillRect(tx-3,ty-S.fs-1,tw+6,S.fs+3);ctx.strokeRect(tx-3,ty-S.fs-1,tw+6,S.fs+3);ctx.fillStyle='#111';ctx.fillText(t,tx,ty)}
- if(RUL.pend)cross(S_(RUL.pend));ctx.restore()}
+ for(const[a0,b0]of L){const{A,Bq,Lw}=ruler(new V(a0[0],a0[1],0),new V(b0[0],b0[1],0));cross(A);cross(Bq);box(fmt(Lw)+' cm',(A[0]+Bq[0])/2+6,(A[1]+Bq[1])/2-4)}
+ if(RUL.pend){const P0=S_(RUL.pend);cross(P0);if(hv){const{Bq,Lw}=ruler(RUL.pend,hv);box(fmt(Lw)+' cm',Bq[0]+12,Bq[1]-8)}}
+ if(hv&&hv.sn){const c=S_(hv);ctx.save();ctx.strokeStyle='#111';ctx.beginPath();
+  if(hv.sn==='p')ctx.rect(c[0]-5,c[1]-5,10,10);else if(hv.sn==='i'){ctx.moveTo(c[0]-5,c[1]-5);ctx.lineTo(c[0]+5,c[1]+5);ctx.moveTo(c[0]+5,c[1]-5);ctx.lineTo(c[0]-5,c[1]+5)}else if(hv.sn==='l'){ctx.moveTo(c[0],c[1]-6);ctx.lineTo(c[0]+6,c[1]);ctx.lineTo(c[0],c[1]+6);ctx.lineTo(c[0]-6,c[1]);ctx.closePath()}else{ctx.arc(c[0],c[1],4,0,Math.PI*2)}
+  ctx.stroke();ctx.restore()}
+ ctx.restore()}
 window.MSDBG={VW,G,scene,RUL,geo:id=>{MEMO=new Map();return geo(String(id))}};
 
 /* ---------- hover: valores declarados ---------- */
@@ -1419,7 +1428,7 @@ function hovText(e){const t=tr(),F=(TYPES[e.k]||{})[e.type]||[],v={...DEF,...e.v
  return{h:e.name+' · '+(e.k==='point'?t.K.point:t.ty[e.k][e.type]),b:out}}
 {const tip=document.createElement('div');tip.id='hovtip';views.appendChild(tip);let raf=0,last=null;
  const segD=(px,py,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((px-a.x)*dx+(py-a.y)*dy)/l)):0;return Math.hypot(px-a.x-u*dx,py-a.y-u*dy)};
- const run=()=>{raf=0;const ev=last;if(!ev)return;const vp=ev.target.closest&&ev.target.closest('.vp');if(!vp||ev.buttons){tip.style.display='none';return}
+ const run=()=>{raf=0;const ev=last;if(!ev)return;const vp=ev.target.closest&&ev.target.closest('.vp');if(!vp||ev.buttons||RUL.on&&vp.dataset.v==='ep'){tip.style.display='none';return}
   const k=vp.dataset.v,cam=VW[k]&&VW[k].cam,H=G[k]&&G[k].userData.hov;if(!cam||!H){tip.style.display='none';return}
   const r=vp.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top,sc=q=>{const v=q.clone().project(cam);return{x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height,z:v.z}};
   let best=null,bd=7;for(const h of H){if(h.layer!==0&&k!=='persp')continue;if(!stepOK(h.st))continue;const e=S.ents[h.e];if(!e||e.hide)continue;
@@ -1871,7 +1880,7 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
  const sp=$('#split');sp.hidden=mx;sp.className=v?'v':'h';sp.style.left=v?'':`calc(${a*100}% - 5px)`;sp.style.top=v?`calc(${a*100}% - 5px)`:'';
  for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
 views.querySelectorAll('.vb').forEach(b=>['pointerdown','touchstart','touchmove','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));views.querySelectorAll('.vp .t').forEach(b=>['pointerdown','touchstart','touchmove','wheel'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
-{let rp=null;const inEp=ev=>ev.target.closest&&ev.target.closest('.vp[data-v="ep"]');views.addEventListener('pointerdown',ev=>{rp=RUL.on&&ev.button===0&&inEp(ev)?[ev.clientX,ev.clientY]:null},true);views.addEventListener('pointerup',ev=>{if(rp&&Math.hypot(ev.clientX-rp[0],ev.clientY-rp[1])<4&&!ev.target.closest('.vb,.vp .t'))rulerClick(ev);rp=null},true)}
+{let rp=null;const inEp=ev=>ev.target.closest&&ev.target.closest('.vp[data-v="ep"]');views.addEventListener('pointerdown',ev=>{rp=RUL.on&&ev.button===0&&inEp(ev)?[ev.clientX,ev.clientY]:null},true);views.addEventListener('pointermove',ev=>{if(!RUL.on)return;if(inEp(ev)&&!ev.target.closest('.vb,.vp .t'))rulerMove(ev);else RUL.hov=null},true);views.addEventListener('pointerleave',()=>{RUL.hov=null});views.addEventListener('pointerup',ev=>{if(rp&&Math.hypot(ev.clientX-rp[0],ev.clientY-rp[1])<4&&!ev.target.closest('.vb,.vp .t'))rulerClick(ev);rp=null},true)}
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button,.vp .t button');if(!b)return;
  if(b.dataset.ruler!==undefined){rulerSet(!RUL.on);return panel()}
  if(b.dataset.rsnap){const rs=S.rsnap=S.rsnap||{p:1,i:1,l:0,g:0};rs[b.dataset.rsnap]=rs[b.dataset.rsnap]?0:1;save();return panel()}

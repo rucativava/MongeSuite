@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.20.3: régua dinâmica: depois do primeiro clique segue o cursor, com marcações (0,5 cm, 1 cm e 5 cm, conforme o zoom) e a distância junto ao cursor; marcador do tipo de atração (quadrado ponto, × interseção, losango linha, círculo grelha); as medições fixas também têm marcações.
 - 0.20.2: botões da régua quadrados com ícones, em coluna logo abaixo da régua (pontos, interseções, linhas, grelha, limpar); a atração apanha todos os pontos desenhados na épura, declarados ou não (vértices de figuras e sólidos, extremos e pés das linhas de chamada, traços, eixos), e interseções de quaisquer linhas.
 - 0.20.1: régua com opções de atração por baixo do botão (pontos, interseções, linhas, grelha 0,5 cm), botão "limpar medições", medições no desfazer/refazer e guardadas com o exercício local (não entram no código nem no .json).
 - 0.20.0 (ideias do Miguel, GEOMETER): medidas nos segmentos ("mostrar medidas": VG no espaço e comprimento de cada projeção, com VG na projeção em verdadeira grandeza); eixos dos sólidos a traço-ponto no espaço e na épura (esferas: três eixos), em Mostrar → objetos e em view.axes no formato; régua na épura (clicar em dois pontos mede a distância em cm, com atração aos pontos desenhados; Esc apaga). Especificação EN/PT atualizada (meas, axes). A sombra própria na épura e a invisibilidade da sombra projetada atrás do sólido já existiam.
