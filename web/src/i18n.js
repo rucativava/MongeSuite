@@ -370,3 +370,7 @@ en:{about:'What it is, what it does, licence and help',preset:'Choose an example
  pm:{con:'Central perspective: drag to rotate',iso:'Isometric axonometry (orthogonal)',cav:'Cavalier axonometry: drag in the view to change angle and ratio',mil:'Military axonometry: drag in the view to change the angle'},
  fold:'Rotates the frontal (and profile) plane about the ground line onto the horizontal plane: from space to the épure. Not the rebatimento method.',pxl:'Position of the profile plane (abscissa)'}};
 {const AX={pt:'Mostrar o eixo de cada sólido a traço-ponto, no espaço e na épura (nas esferas, os três eixos pelo centro)',en:'Show the axis of each solid as a dash-dot line, in space and in the épure (for spheres, the three axes through the centre)'};for(const k in AX)if(HINT[k]&&HINT[k].show)HINT[k].show.axes=AX[k]}
+
+{Object.assign(T.pt,{copy:'copiar código',cpJ:'copiar JSON',cpCT:'Código MS1. compacto: o exercício inteiro numa linha, para guardar ou partilhar',cpJT:'O exercício em JSON legível (formato aberto), para ler, editar à mão ou dar a uma IA',cpJok:'JSON copiado. Também fica na caixa acima.'});
+ Object.assign(T.en,{copy:'copy code',cpJ:'copy JSON',cpCT:'Compact MS1. code: the whole exercise in one line, to save or share',cpJT:'The exercise as readable JSON (open format), to read, edit by hand or give to an AI',cpJok:'JSON copied. It is also in the box above.'});
+ for(const k in T){const L=T[k];if(!L.cpJ)L.cpJ='JSON';if(!L.cpJok)L.cpJok=T.en.cpJok}}
