@@ -1,0 +1,21 @@
+// 0.10.0: interseção de dois objetos quaisquer (sólido × sólido, plano × sólido).
+const PKG=process.env.THREE_PKG||require('path').dirname(require.resolve('three/package.json')),OUT=process.env.OUT||require('os').tmpdir();
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1500,height:900},locale:'pt-PT'});
+p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route(/cdnjs.*three.min.js/,r=>r.fulfill({path:PKG+'/build/three.min.js',contentType:'text/javascript'}));
+await p.route(/jsdelivr.*three@0\.128\.0\/(examples\/js\/.*\.js)/,r=>{const m=r.request().url().match(/three@0\.128\.0\/(examples\/js\/.*\.js)/);r.fulfill({path:PKG+'/'+m[1],contentType:'text/javascript'})});await p.route(/fonts\./,r=>r.abort());
+await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(800);
+const sel=async(r,label)=>{await p.selectOption(`.ent.sel select[data-r="${r}"]`,label?{label}:undefined);await p.waitForTimeout(150)};
+await p.click('[data-add="polygon"]');await p.waitForTimeout(200);
+await p.selectOption('.ent.sel select[data-r="pl"]','@f');await p.waitForTimeout(150);await sel('ctr','O');
+await p.fill('.ent.sel input[data-k="n"]','4');await p.waitForTimeout(150);
+await p.click('[data-add="solid"]');await p.waitForTimeout(200);await p.selectOption('.ent.sel select[data-f="type"]','prisma');await p.waitForTimeout(150);
+const pgs=await p.$$eval('.ent.sel select[data-r="pg"] option',o=>o.map(x=>x.textContent));await p.selectOption('.ent.sel select[data-r="pg"]',{label:pgs[pgs.length-1]});await p.waitForTimeout(150);
+await p.click('[data-add="section"]');await p.waitForTimeout(200);
+console.log('type',await p.$eval('.ent.sel select[data-f="type"]',e=>e.value),'opts',await p.$$eval('.ent.sel select[data-r="oA"] option',o=>o.map(x=>x.textContent).join(',')));
+await sel('oA','S1');const ob=await p.$$eval('.ent.sel select[data-r="oB"] option',o=>o.map(x=>x.textContent));await p.selectOption('.ent.sel select[data-r="oB"]',{label:ob[ob.length-1]=== (await p.$eval('.ent.sel input[data-f="name"]',e=>e.value))?ob[ob.length-2]:ob[ob.length-1]});await p.waitForTimeout(300);
+console.log('sum',await p.$eval('.ent.sel',e=>e.innerText.split('\n').slice(0,3).join(' | ')));
+await p.screenshot({path:OUT+'/i1.png'});
+await sel('oB','θ');await p.waitForTimeout(200);await p.screenshot({path:OUT+'/i2.png'});
+await b.close()})();
