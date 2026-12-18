@@ -9,8 +9,8 @@ await p.goto('file://'+require('path').resolve(__dirname,'../index.html'));await
 await p.click('#dnad summary');await p.screenshot({path:OUT+'/spec0.png',clip:{x:0,y:80,width:360,height:260}});
 await p.click('#panel [data-spec]');await p.waitForTimeout(300);console.log('aberta',!!await p.$('#specm'),await p.$$eval('#specm .toc a',a=>a.length),'secções');
 await p.screenshot({path:OUT+'/spec1.png'});
-await p.click('#specm .toc a:nth-child(7)');await p.waitForTimeout(200);await p.screenshot({path:OUT+'/spec2.png'});
-const last=await p.$$('#specm .toc a');await last[last.length-2].click();await p.waitForTimeout(200);await p.screenshot({path:OUT+'/spec3.png'});
+await p.click('#specm .toc > a >> nth=6');await p.waitForTimeout(200);await p.screenshot({path:OUT+'/spec2.png'});
+const last=await p.$$('#specm .toc > a');await last[last.length-1].click();await p.waitForTimeout(200);await p.screenshot({path:OUT+'/spec3.png'});
 await p.keyboard.press('Escape');console.log('fechada',!await p.$('#specm'));
 await p.click('[data-about]');await p.click('#aboutm [data-spec]');await p.waitForTimeout(200);console.log('pelo Sobre',!!await p.$('#specm'),!await p.$('#aboutm'));
 await p.setViewportSize({width:412,height:860});await p.waitForTimeout(300);await p.screenshot({path:OUT+'/spec4.png'});
