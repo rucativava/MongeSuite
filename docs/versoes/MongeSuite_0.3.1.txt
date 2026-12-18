@@ -1,0 +1,13 @@
+MongeSuite 0.3.1 — versão de teste
+
+Inclui tudo da 0.3.0 e um componente novo.
+
+MONGE PLANE (MongeSuite > Planes)
+Entradas: Plane (o plano), Name (α por defeito), Size (extensão a partir da origem do plano, 20), 1st/2nd/3rd/4th dihedron (só o 1.º ligado por defeito), Colour, Transparency (0 opaco a 1 invisível, 0.6).
+Diedros: 1.º Y>=0, Z>=0; 2.º Y<=0, Z>=0; 3.º Y<=0, Z<=0; 4.º Y>=0, Z<=0.
+Saídas: Surfaces (uma superfície plana por diedro visível, limitada pelos traços), h (traço horizontal, em Z=0), f (traço frontal, em Y=0). Os traços só se estendem para os diedros ligados.
+Pré-visualização: na perspetiva, as superfícies transparentes e os dois traços com as anotações hα e fα. Na vista Top só aparece hα; na Front só fα. As letras seguem o MongeTextStyle mais próximo e a espessura segue o Curve width do MongeGeometryStyle.
+Para rebater o fα para -Y, ligar a saída f ao Monge Fold.
+
+LIMITAÇÕES
+Um plano paralelo a PHP ou PFP não tem o traço correspondente. O traço de perfil (no PPP) não é desenhado. Ainda não foi testado dentro do Rhino.

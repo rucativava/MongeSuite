@@ -1,0 +1,13 @@
+MongeSuite 0.4.4 — versão de teste
+
+Inclui tudo da 0.4.3.
+
+GRUPOS REORGANIZADOS (separador MongeSuite, por esta ordem)
+1. Projection: Monge Projection, Monge Fold, Monge Plane
+2. Shadows: Monge Tangent Planes, Monge Shadows
+3. Sections: Monge Section
+4. Utilities: Monge Hatch, Monge Rotation, Screen Text+, ScreenText, ScreenTextStyle (saem do separador Tools)
+5. Style: MongeTextStyle, MongeGeometryStyle, MongeDisplaySettings
+
+Os IDs não mudam: os .gh existentes abrem sem alterações.
+Ainda não foi testado dentro do Rhino.

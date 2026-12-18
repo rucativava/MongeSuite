@@ -23,9 +23,9 @@ internal static class Icons {
 }
 // Sombras: sombra própria, separatriz e sombra projetada nos planos de projeção, só no 1.º diedro.
 public sealed class MongeShadows:GH_Component {
- public MongeShadows():base("Monge Shadows","Shadows","Own and cast shadows on PHP and PFP (first dihedron only). The separatrix comes from the tangent (rasante) planes; use Monge Tangent Planes to see them.","MongeSuite","Shadows"){}
+ public MongeShadows():base("Monge Shadows","Shadows","Own and cast shadows on PHP and PFP (first dihedron only). The separatrix comes from the tangent (rasante) planes; use Monge Tangent Planes to see them.",Tabs.Suite,Tabs.Shadows){}
  public override Guid ComponentGuid=>new Guid("5f0c1d8e-6a3b-4f7e-9d21-3c8b7a4e9f10");
- protected override Bitmap Icon=>Icons.Shadow();
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(Icons.Shadow());
  public override GH_Exposure Exposure=>GH_Exposure.primary;
  readonly List<Curve> castH=new List<Curve>(),castF=new List<Curve>(),separatrix=new List<Curve>();
  readonly List<Point3d> points=new List<Point3d>();
@@ -117,11 +117,13 @@ public sealed class MongeShadows:GH_Component {
  public override BoundingBox ClippingBox {get{var b=BoundingBox.Empty;
   foreach(var c in castH.Concat(castF).Concat(separatrix))b.Union(c.GetBoundingBox(true));
   foreach(var l in hatch)b.Union(l.BoundingBox);foreach(var p in points)b.Union(p);if(source.IsValid)b.Union(source);return b;}}
- public override void DrawViewportMeshes(IGH_PreviewArgs a){
+ public override void DrawViewportMeshes(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawMeshes(a));
+ void DrawMeshes(IGH_PreviewArgs a){
   if(Hidden||Locked)return;var m=new DisplayMaterial(colour,0.55);
   foreach(var mesh in ownMeshes)a.Display.DrawMeshShaded(mesh,m);
  }
- public override void DrawViewportWires(IGH_PreviewArgs a){
+ public override void DrawViewportWires(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawWires(a));
+ void DrawWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
   foreach(var l in hatch)a.Display.DrawLine(l,colour,width);
   foreach(var c in castH.Concat(castF))a.Display.DrawCurve(c,colour,width+1);
@@ -132,9 +134,9 @@ public sealed class MongeShadows:GH_Component {
 }
 // Planos tangentes (cones, cilindros, esfera) e rasantes (pirâmides, prismas) que contêm raios luminosos.
 public sealed class MongeTangentPlanes:GH_Component {
- public MongeTangentPlanes():base("Monge Tangent Planes","Tangent","Planes tangent (rasante) to solids and containing light rays. They define the separatrix used by Monge Shadows.","MongeSuite","Shadows"){}
+ public MongeTangentPlanes():base("Monge Tangent Planes","Tangent","Planes tangent (rasante) to solids and containing light rays. They define the separatrix used by Monge Shadows.",Tabs.Suite,Tabs.Shadows){}
  public override Guid ComponentGuid=>new Guid("a3e7b9c2-1d4f-4a6b-8e90-7f2c5d1b3a64");
- protected override Bitmap Icon=>Icons.Tangent();
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(Icons.Tangent());
  public override GH_Exposure Exposure=>GH_Exposure.primary;
  readonly List<Curve> separatrix=new List<Curve>();readonly List<Plane> planes=new List<Plane>();
  readonly List<Brep> patches=new List<Brep>();readonly List<Line> rays=new List<Line>();
@@ -187,11 +189,13 @@ public sealed class MongeTangentPlanes:GH_Component {
  }
  public override BoundingBox ClippingBox {get{var b=BoundingBox.Empty;foreach(var c in separatrix)b.Union(c.GetBoundingBox(true));
   foreach(var p in patches)b.Union(p.GetBoundingBox(true));foreach(var r in rays)b.Union(r.BoundingBox);if(source.IsValid)b.Union(source);return b;}}
- public override void DrawViewportMeshes(IGH_PreviewArgs a){
+ public override void DrawViewportMeshes(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawMeshes(a));
+ void DrawMeshes(IGH_PreviewArgs a){
   if(Hidden||Locked||!showPlanes)return;var m=new DisplayMaterial(Color.Goldenrod,0.75);
   foreach(var p in patches)a.Display.DrawBrepShaded(p,m);
  }
- public override void DrawViewportWires(IGH_PreviewArgs a){
+ public override void DrawViewportWires(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawWires(a));
+ void DrawWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
   foreach(var c in separatrix)a.Display.DrawCurve(c,Color.FromArgb(190,70,58),2);
   if(showPlanes)foreach(var p in patches)a.Display.DrawBrepWires(p,Color.DarkGoldenrod,-1);

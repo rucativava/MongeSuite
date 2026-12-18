@@ -1,0 +1,10 @@
+MongeSuite 0.4.1 — versão de teste
+
+Inclui tudo da 0.4.0.
+
+1. Monge Projection: a entrada Names (N) é opcional. Sem N, a geometria é projetada sem legendas e sem aviso. Nomes vazios não recebem legenda.
+   Para nomear os vértices de um polígono ou de um sólido: ligar ao G a figura e os seus vértices como pontos (ex.: Discontinuity ou Deconstruct Brep > Vertices), e ao N um nome vazio para a figura seguido dos nomes dos vértices (ex.: "", A, B, C).
+2. Linhas de projeção e de chamada só nos vértices: arestas retas usam só os extremos, polilinhas os seus vértices, e os pontos repetidos entre arestas são eliminados. Curvas não poligonais continuam com 5 pontos.
+3. Ícone do Fold redesenhado: o plano vertical roda 90° para o horizontal.
+
+Ainda não foi testado dentro do Rhino.

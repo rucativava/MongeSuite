@@ -2,7 +2,7 @@
 
 Componentes de Grasshopper (Rhino 8) para ensinar Geometria Descritiva: projeções de Monge, rebatimentos, sombras, secções de sólidos e ferramentas de anotação no viewport.
 
-> Versão atual: **0.2.1** (versão de teste, compilada para .NET 8 contra RhinoCommon/Grasshopper 8). Descarregar em [Releases](https://github.com/rucativava/MongeSuite/releases/latest).
+> Versão atual: **0.5.0** (versão de teste, compilada para .NET 8 contra o SDK mais antigo do Rhino 8, 8.0.23304, para não dar aviso de "newer minor version" em Rhinos menos atualizados. Requer um Rhino 8 que corra em .NET 8 ou mais recente). Descarregar em [Releases](https://github.com/rucativava/MongeSuite/releases/latest).
 
 Há também um esboço web, sem Rhino, em [`web/`](web/README.md).
 
@@ -10,11 +10,11 @@ Há também um esboço web, sem Rhino, em [`web/`](web/README.md).
 
 | Separador > Grupo | Componentes |
 |---|---|
-| MongeSuite > Projection | Monge Projection, Monge Fold |
+| MongeSuite > Projection | Monge Projection, Monge Fold, Monge Rebatimento, Monge Contra-rebatimento |
 | MongeSuite > Shadows | Monge Tangent Planes, Monge Shadows |
-| MongeSuite > Solids | Monge Section |
-| Tools > Preview | Monge Rotation |
-| Tools > Dimensions | Screen Text+, ScreenText, ScreenTextStyle |
+| MongeSuite > Sections | Monge Section |
+| MongeSuite > Utilities | Monge Plane, Monge Hatch, Screen Text+, ScreenText |
+| MongeSuite > Style | MongeTextStyle, MongeGeometryStyle, MongeDisplaySettings |
 
 Os componentes do separador Tools vêm da antiga biblioteca MongeTools e mantêm os mesmos IDs, por isso os ficheiros `.gh` antigos abrem com a MongeSuite.
 
@@ -57,6 +57,11 @@ Os ficheiros `.gha` compilados não estão no repositório: cada versão tem o s
 
 | Tag | Versão | Notas |
 |---|---|---|
+| `v0.4.2` | MongeSuite 0.4.2 | Fold: PPP em torno de Z para o PFP; lista de planos já ligada |
+| `v0.4.1` | MongeSuite 0.4.1 | Names opcional; linhas de chamada só nos vértices; ícone do Fold a 90° |
+| `v0.4.0` | MongeSuite 0.4.0 | Fold sem G/N (dobra tudo o que está nas Projection), slider 0–90, arcos; cruz 30% mais fina; Monge Hatch |
+| `v0.3.1` | MongeSuite 0.3.1 | Monge Plane: plano por diedro, traços h e f, cor e transparência |
+| `v0.3.0` | MongeSuite 0.3.0 | Componentes de estilo (texto, pontos, visibilidade); PPP só na vista Right; Fold do PFP para -Y |
 | `v0.2.1` | MongeSuite 0.2.1 | Entradas opcionais voltam a ser opcionais ao abrir ficheiros antigos |
 | `v0.2.0` | MongeSuite 0.2.0 | Integra a MongeTools; sombras, planos tangentes, secção, pontos coincidentes |
 | `v0.1.0` | MongeSuite 0.1.0 | Monge Projection e Monge Fold |

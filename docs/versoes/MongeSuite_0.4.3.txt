@@ -1,0 +1,8 @@
+MongeSuite 0.4.3 — versão de teste
+
+Inclui tudo da 0.4.2.
+
+PREVIEW PROTEGIDO
+Se o desenho de um componente da MongeSuite falhar, o erro fica nesse componente (balão vermelho "Preview failed: ...") e é escrito na linha de comando do Rhino ("MongeSuite ... preview error: ..."). Os outros componentes do Grasshopper continuam a ser desenhados.
+
+Ainda não foi testado dentro do Rhino.

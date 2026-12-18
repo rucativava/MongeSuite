@@ -1,0 +1,5 @@
+MongeSuite 0.4.5 — versão de teste
+
+Inclui tudo da 0.4.4.
+Ícones próprios para o Monge Plane (plano oblíquo azul com o traço na linha de terra) e para o Monge Hatch (quadrado tramado).
+Ainda não foi testado dentro do Rhino.

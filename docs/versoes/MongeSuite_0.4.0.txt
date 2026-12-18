@@ -1,0 +1,20 @@
+MongeSuite 0.4.0 — versão de teste
+
+Inclui tudo da 0.3.1.
+
+MONGE FOLD (novo)
+- Já não tem as entradas Geometry e Names: dobra tudo o que existe em todos os Monge Projection da definição, com os mesmos nomes.
+- Ao colocar o componente na canvas, a entrada Angle vem ligada a um slider 0.00 < 90.00 < 90.00.
+- As trajetórias (Paths) são arcos de circunferência e usam a cor, espessura e padrão das Projection lines do MongeGeometryStyle.
+- Mantém Source plane (2 = PFP, rebatido para -Y; 3 = PPP) e Paths.
+- O Fold antigo (com G e N) continua escondido para os .gh anteriores abrirem. Nesses ficheiros, substituir pelo Fold novo.
+
+PONTOS
+A cruz do Point style Cross está 30% mais fina.
+
+MONGE HATCH (MongeSuite > Planes)
+Tramado de polilinhas ou curvas fechadas e planas. Curvas no mesmo plano são tramadas em conjunto, por isso uma curva interior fica como furo.
+Entradas: Curves, Hatch angle (graus a partir da linha de terra, 45), Hatch spacing (0.5), Hatch width (px), Hatch colour, Outline (desenha o contorno).
+Saída: as linhas do tramado.
+
+Ainda não foi testado dentro do Rhino.

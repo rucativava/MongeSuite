@@ -1,0 +1,10 @@
+MongeSuite 0.4.2 — versão de teste
+
+Inclui tudo da 0.4.1.
+
+MONGE FOLD
+- Nova opção: PPP em torno de Z, rebatido para o PFP. A 90°, (0,y,z) passa a (y,0,z), ou seja, fica do lado +X.
+- A entrada Source plane vem ligada a uma lista: PFP around X (para -Y no PHP), PPP around Y (para o PHP), PPP around Z (para o PFP). O Angle continua ligado ao slider 0–90.
+- As listas e os sliders só são criados ao colocar um Fold novo na canvas; num Fold já existente, usar o menu do componente > Create missing controls depois de desligar a entrada.
+
+Ainda não foi testado dentro do Rhino.

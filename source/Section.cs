@@ -9,9 +9,9 @@ using Rhino.Geometry.Intersect;
 namespace MongeSuite {
 // Secção e truncagem: parte de um sólido de um lado de um plano, ou entre dois planos.
 public sealed class MongeSection:GH_Component {
- public MongeSection():base("Monge Section","Section","Cut a solid with a plane and keep one side, or keep the part between two planes (truncagem). Outputs the section figure.","MongeSuite","Solids"){}
+ public MongeSection():base("Monge Section","Section","Cut a solid with a plane and keep one side, or keep the part between two planes (truncagem). Outputs the section figure.",Tabs.Suite,Tabs.Sections){}
  public override Guid ComponentGuid=>new Guid("d41b6e2a-9c73-4b58-a0f1-2e6c8d9b7a35");
- protected override Bitmap Icon=>Icons.Section();
+ protected override Bitmap Icon=>MongeSuite.SuiteIcon.Mono(Icons.Section());
  public override GH_Exposure Exposure=>GH_Exposure.primary;
  readonly List<Brep> kept=new List<Brep>(),removed=new List<Brep>(),faces=new List<Brep>();
  readonly List<Curve> section=new List<Curve>();bool showRemoved=true;
@@ -79,12 +79,14 @@ public sealed class MongeSection:GH_Component {
   return joined!=null&&joined.Length>0?joined:result;
  }
  public override BoundingBox ClippingBox {get{var b=BoundingBox.Empty;foreach(var x in kept.Concat(removed))b.Union(x.GetBoundingBox(true));return b;}}
- public override void DrawViewportMeshes(IGH_PreviewArgs a){
+ public override void DrawViewportMeshes(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawMeshes(a));
+ void DrawMeshes(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
   foreach(var b in kept)a.Display.DrawBrepShaded(b,a.ShadeMaterial);
   var m=new DisplayMaterial(Color.FromArgb(190,70,58),0.3);foreach(var f in faces)a.Display.DrawBrepShaded(f,m);
  }
- public override void DrawViewportWires(IGH_PreviewArgs a){
+ public override void DrawViewportWires(IGH_PreviewArgs a)=>PreviewGuard.Run(this,()=>DrawWires(a));
+ void DrawWires(IGH_PreviewArgs a){
   if(Hidden||Locked)return;
   foreach(var b in kept)a.Display.DrawBrepWires(b,a.WireColour,-1);
   if(showRemoved)foreach(var b in removed)a.Display.DrawBrepWires(b,Color.Gray,-1);

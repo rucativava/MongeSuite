@@ -1,0 +1,17 @@
+MongeSuite 0.3.0 — versão de teste
+
+INSTALAÇÃO
+Substituir MongeSuite.gha em Grasshopper/Libraries e reiniciar o Rhino. Os IDs dos componentes mantêm-se: os .gh da 0.2.x e os estilos da 0.8–0.10 abrem com esta versão.
+Compilado para .NET 8 contra RhinoCommon/Grasshopper 8.38 (NuGet). Ainda não foi testado dentro do Rhino.
+
+NOVIDADES
+1. Separador MongeSuite > Style, recuperado da 0.10.1:
+   - MongeTextStyle: fonte, tamanho e offset das letras.
+   - MongeGeometryStyle: cores PHP/PFP/PPP e do original, espessura das curvas, tipo de ponto (cruz, ponto, nenhum), diâmetro dos pontos, cor/espessura/padrão das linhas de projeção.
+   - MongeDisplaySettings: original, legendas, PHP/PFP/PPP na perspetiva, linhas de projeção e linhas de chamada em cada vista e no Fold.
+   Cada Projection e cada Fold usa o componente de cada tipo mais próximo na canvas. Ao colocar um estilo novo são criados sliders, toggles e listas ligados às entradas.
+2. PPP fora da dupla projeção ortogonal: nas vistas Top (XY) e Front (XZ) só aparece a projeção desse plano. O PPP aparece apenas na vista Right (YZ), com o J₁ sobre o eixo Y e as linhas de chamada aos eixos Y e Z. Na perspetiva o PPP vem desligado por defeito (PPP in perspective no MongeDisplaySettings).
+3. Monge Fold: o PFP rebate agora para -Y. A 90°, o ponto (x,0,z) passa a (x,-z,0). O rebatimento do PPP não muda.
+4. Sem componentes de estilo, os valores por defeito são os da 0.10.1: cruz de 50 px, texto de 20 px, cores PHP azul, PFP verde, PPP vermelho.
+
+Mantém-se tudo o que a 0.2.1 tinha: sombras, planos tangentes, secção, Tools, etiquetas A₁ ≡ B₁ e a entrada Lines da Projection.
