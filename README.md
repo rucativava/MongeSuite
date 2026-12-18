@@ -4,7 +4,9 @@ Componentes de Grasshopper (Rhino 8) para ensinar Geometria Descritiva: projeç�
 
 > Versão atual: **0.2.1** (versão de teste, compilada para .NET 8 contra RhinoCommon/Grasshopper 8). Descarregar em [Releases](https://github.com/rucativava/MongeSuite/releases/latest).
 
-Há também um esboço web, sem Rhino, em [`web/`](web/README.md).
+Há também uma app web, sem Rhino, em [`web/`](web/README.md).
+
+Histórico das versões (web e Grasshopper): [Notas de versão](CHANGELOG.md).
 
 ## Componentes
 
