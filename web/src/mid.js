@@ -408,16 +408,15 @@ function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
 /* ---------- 0.20: régua na épura (ideia do Miguel, GEOMETER) ---------- */
 const RUL={on:false,pend:null,hov:null};
 function rulerSet(on){RUL.on=on;RUL.pend=null;RUL.hov=null;if(VW.ep.el)VW.ep.el.classList.toggle('rul',on)}
-function rulerSnap(mx,my,r,cam){const rs=S.rsnap||{p:1,i:1,l:0,g:0},scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*r.width,(1-q.y)/2*r.height]},raw=new V(mx/r.width*2-1,1-my/r.height*2,0).unproject(cam);raw.z=0;
+function rulerSnap(mx,my,r,cam){const rs=S.rsnap||{p:1,i:1},scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*r.width,(1-q.y)/2*r.height]},raw=new V(mx/r.width*2-1,1-my/r.height*2,0).unproject(cam);raw.z=0;
  const H=(G.ep.userData.snp||[]).filter(h=>stepOK(h.st)),PV=h=>h.pt||h.P.length<=25?h.P:[h.P[0],h.P[h.P.length-1]];let best=12,p=null;
- if(rs.p)for(const h of H)for(const q of PV(h)){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=new V(q.x,q.y,0)}}
+ if(rs.p){const Q=[];for(const h of H){for(const q of PV(h))Q.push(q);if(!h.pt)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1];if((a.y>1e-9&&b2.y<-1e-9)||(a.y<-1e-9&&b2.y>1e-9)){const t=a.y/(a.y-b2.y);Q.push(new V(a.x+(b2.x-a.x)*t,0,0))}}}
+  for(const q of Q){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=new V(q.x,q.y,0)}}}
  if(p){p.sn='p';return p}
  const S2=[];for(const h of H)if(!h.pt)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1],A=scr(a),B2=scr(b2),dx=B2[0]-A[0],dy=B2[1]-A[1],L2=dx*dx+dy*dy;if(L2<1)continue;const t=Math.max(0,Math.min(1,((mx-A[0])*dx+(my-A[1])*dy)/L2)),d=Math.hypot(A[0]+t*dx-mx,A[1]+t*dy-my);if(d<16)S2.push({a,b:b2,d,t})}
  if(rs.i){best=12;for(let i=0;i<S2.length;i++)for(let j=i+1;j<S2.length;j++){const s1=S2[i],s2=S2[j],d1x=s1.b.x-s1.a.x,d1y=s1.b.y-s1.a.y,d2x=s2.b.x-s2.a.x,d2y=s2.b.y-s2.a.y,den=d1x*d2y-d1y*d2x;if(Math.abs(den)<1e-9)continue;
    const u=((s2.a.x-s1.a.x)*d2y-(s2.a.y-s1.a.y)*d2x)/den,w=((s2.a.x-s1.a.x)*d1y-(s2.a.y-s1.a.y)*d1x)/den;if(u<-1e-6||u>1+1e-6||w<-1e-6||w>1+1e-6)continue;const q=new V(s1.a.x+u*d1x,s1.a.y+u*d1y,0),c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=q}}
   if(p){p.sn='i';return p}}
- if(rs.l){best=8;for(const s1 of S2)if(s1.d<best){best=s1.d;p=s1.a.clone().lerp(s1.b,s1.t);p.z=0}if(p){p.sn='l';return p}}
- if(rs.g){const q=new V(Math.round(raw.x*2)/2,Math.round(raw.y*2)/2,0);q.sn='g';return q}
  return raw}
 function rulerClick(ev){const v=VW.ep,r=v.el.getBoundingClientRect(),p=rulerSnap(ev.clientX-r.left,ev.clientY-r.top,r,v.cam);
  if(RUL.pend){if(RUL.pend.distanceTo(p)>1e-6){S.rul=(S.rul||[]).concat([[[+RUL.pend.x.toFixed(4),+RUL.pend.y.toFixed(4)],[+p.x.toFixed(4),+p.y.toFixed(4)]]]);RUL.pend=null;commit(true);return}RUL.pend=null}else RUL.pend=p}
@@ -435,7 +434,7 @@ function drawRuler(cam,x,y,w,h){const L=S.rul||[],hv=RUL.on?RUL.hov:null;if(!L.l
   if(hv.sn==='p')ctx.rect(c[0]-5,c[1]-5,10,10);else if(hv.sn==='i'){ctx.moveTo(c[0]-5,c[1]-5);ctx.lineTo(c[0]+5,c[1]+5);ctx.moveTo(c[0]+5,c[1]-5);ctx.lineTo(c[0]-5,c[1]+5)}else if(hv.sn==='l'){ctx.moveTo(c[0],c[1]-6);ctx.lineTo(c[0]+6,c[1]);ctx.lineTo(c[0],c[1]+6);ctx.lineTo(c[0]-6,c[1]);ctx.closePath()}else{ctx.arc(c[0],c[1],4,0,Math.PI*2)}
   ctx.stroke();ctx.restore()}
  ctx.restore()}
-window.MSDBG={VW,G,scene,RUL,geo:id=>{MEMO=new Map();return geo(String(id))}};
+window.MSDBG={VW,G,scene,RUL,snap:(...a)=>rulerSnap(...a),geo:id=>{MEMO=new Map();return geo(String(id))}};
 
 /* ---------- hover: valores declarados ---------- */
 function hovText(e){const t=tr(),F=(TYPES[e.k]||{})[e.type]||[],v={...DEF,...e.v},out=[];

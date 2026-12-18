@@ -18,9 +18,9 @@ await p.click('[data-ruler]');const r=await p.evaluate(()=>{const v=MSDBG.VW.ep,
 const rul=()=>p.evaluate(()=>JSON.stringify((JSON.parse(localStorage.getItem('mongesuite-web-sketch-v4')).rul||[]).map(([a,b])=>+Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(3))));
 for(const [x,y] of r)await p.mouse.click(x+3,y+2);await p.waitForTimeout(300);console.log('régua',await rul(),'esperado [8.062]');
 console.log('opções',await p.$$eval('[data-rsnap]',b=>b.map(x=>x.dataset.rsnap+(x.classList.contains('on')?'■':'□')).join(' ')),'limpar ativo',await p.$eval('[data-rclr]',b=>!b.disabled));
-// sem atração a pontos, com grelha: clique perto de A₂ cai na grelha
-await p.click('[data-rsnap="p"]');await p.click('[data-rsnap="i"]');await p.click('[data-rsnap="g"]');await p.waitForTimeout(200);
-await p.mouse.click(r[0][0]+3,r[0][1]+2);await p.mouse.click(r[0][0]+60,r[0][1]+2);await p.waitForTimeout(300);console.log('grelha',await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('mongesuite-web-sketch-v4')).rul[1])));
+// sem atração: o clique fica onde se clica
+await p.click('[data-rsnap="p"]');await p.click('[data-rsnap="i"]');await p.waitForTimeout(200);
+await p.mouse.click(r[0][0]+3,r[0][1]+2);await p.mouse.click(r[0][0]+60,r[0][1]+2);await p.waitForTimeout(300);console.log('sem atração',await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('mongesuite-web-sketch-v4')).rul[1])));
 await p.screenshot({path:OUT+'/t48.png'});
 await p.keyboard.press(process.platform==='darwin'?'Meta+z':'Control+z');await p.waitForTimeout(300);console.log('desfazer',await rul());
 await p.keyboard.press(process.platform==='darwin'?'Meta+Shift+z':'Control+y');await p.waitForTimeout(300);console.log('refazer',await rul());

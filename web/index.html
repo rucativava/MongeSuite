@@ -262,7 +262,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.20.3',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.20.4',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -1389,16 +1389,15 @@ function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
 /* ---------- 0.20: régua na épura (ideia do Miguel, GEOMETER) ---------- */
 const RUL={on:false,pend:null,hov:null};
 function rulerSet(on){RUL.on=on;RUL.pend=null;RUL.hov=null;if(VW.ep.el)VW.ep.el.classList.toggle('rul',on)}
-function rulerSnap(mx,my,r,cam){const rs=S.rsnap||{p:1,i:1,l:0,g:0},scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*r.width,(1-q.y)/2*r.height]},raw=new V(mx/r.width*2-1,1-my/r.height*2,0).unproject(cam);raw.z=0;
+function rulerSnap(mx,my,r,cam){const rs=S.rsnap||{p:1,i:1},scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*r.width,(1-q.y)/2*r.height]},raw=new V(mx/r.width*2-1,1-my/r.height*2,0).unproject(cam);raw.z=0;
  const H=(G.ep.userData.snp||[]).filter(h=>stepOK(h.st)),PV=h=>h.pt||h.P.length<=25?h.P:[h.P[0],h.P[h.P.length-1]];let best=12,p=null;
- if(rs.p)for(const h of H)for(const q of PV(h)){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=new V(q.x,q.y,0)}}
+ if(rs.p){const Q=[];for(const h of H){for(const q of PV(h))Q.push(q);if(!h.pt)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1];if((a.y>1e-9&&b2.y<-1e-9)||(a.y<-1e-9&&b2.y>1e-9)){const t=a.y/(a.y-b2.y);Q.push(new V(a.x+(b2.x-a.x)*t,0,0))}}}
+  for(const q of Q){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=new V(q.x,q.y,0)}}}
  if(p){p.sn='p';return p}
  const S2=[];for(const h of H)if(!h.pt)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1],A=scr(a),B2=scr(b2),dx=B2[0]-A[0],dy=B2[1]-A[1],L2=dx*dx+dy*dy;if(L2<1)continue;const t=Math.max(0,Math.min(1,((mx-A[0])*dx+(my-A[1])*dy)/L2)),d=Math.hypot(A[0]+t*dx-mx,A[1]+t*dy-my);if(d<16)S2.push({a,b:b2,d,t})}
  if(rs.i){best=12;for(let i=0;i<S2.length;i++)for(let j=i+1;j<S2.length;j++){const s1=S2[i],s2=S2[j],d1x=s1.b.x-s1.a.x,d1y=s1.b.y-s1.a.y,d2x=s2.b.x-s2.a.x,d2y=s2.b.y-s2.a.y,den=d1x*d2y-d1y*d2x;if(Math.abs(den)<1e-9)continue;
    const u=((s2.a.x-s1.a.x)*d2y-(s2.a.y-s1.a.y)*d2x)/den,w=((s2.a.x-s1.a.x)*d1y-(s2.a.y-s1.a.y)*d1x)/den;if(u<-1e-6||u>1+1e-6||w<-1e-6||w>1+1e-6)continue;const q=new V(s1.a.x+u*d1x,s1.a.y+u*d1y,0),c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=q}}
   if(p){p.sn='i';return p}}
- if(rs.l){best=8;for(const s1 of S2)if(s1.d<best){best=s1.d;p=s1.a.clone().lerp(s1.b,s1.t);p.z=0}if(p){p.sn='l';return p}}
- if(rs.g){const q=new V(Math.round(raw.x*2)/2,Math.round(raw.y*2)/2,0);q.sn='g';return q}
  return raw}
 function rulerClick(ev){const v=VW.ep,r=v.el.getBoundingClientRect(),p=rulerSnap(ev.clientX-r.left,ev.clientY-r.top,r,v.cam);
  if(RUL.pend){if(RUL.pend.distanceTo(p)>1e-6){S.rul=(S.rul||[]).concat([[[+RUL.pend.x.toFixed(4),+RUL.pend.y.toFixed(4)],[+p.x.toFixed(4),+p.y.toFixed(4)]]]);RUL.pend=null;commit(true);return}RUL.pend=null}else RUL.pend=p}
@@ -1416,7 +1415,7 @@ function drawRuler(cam,x,y,w,h){const L=S.rul||[],hv=RUL.on?RUL.hov:null;if(!L.l
   if(hv.sn==='p')ctx.rect(c[0]-5,c[1]-5,10,10);else if(hv.sn==='i'){ctx.moveTo(c[0]-5,c[1]-5);ctx.lineTo(c[0]+5,c[1]+5);ctx.moveTo(c[0]+5,c[1]-5);ctx.lineTo(c[0]-5,c[1]+5)}else if(hv.sn==='l'){ctx.moveTo(c[0],c[1]-6);ctx.lineTo(c[0]+6,c[1]);ctx.lineTo(c[0],c[1]+6);ctx.lineTo(c[0]-6,c[1]);ctx.closePath()}else{ctx.arc(c[0],c[1],4,0,Math.PI*2)}
   ctx.stroke();ctx.restore()}
  ctx.restore()}
-window.MSDBG={VW,G,scene,RUL,geo:id=>{MEMO=new Map();return geo(String(id))}};
+window.MSDBG={VW,G,scene,RUL,snap:(...a)=>rulerSnap(...a),geo:id=>{MEMO=new Map();return geo(String(id))}};
 
 /* ---------- hover: valores declarados ---------- */
 function hovText(e){const t=tr(),F=(TYPES[e.k]||{})[e.type]||[],v={...DEF,...e.v},out=[];
@@ -1867,9 +1866,9 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  VW.persp.el.querySelector('.t').innerHTML=`<span class="tt">${S.pm==='con'?t.v_persp:t.v_axo}</span><span class="vseg" role="group" aria-label="${t.v_persp}">${Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}" aria-pressed="${S.pm===m}">${t.pm[m]}</button>`).join('')}</span>${S.pm==='con'?'':`<span class="ax">${axoT()}</span>`}`;
  const fit=`<button data-reset class="fit" title="${t.fit}" aria-label="${t.fit}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></button>`;
  const rul=`<button data-ruler class="rulb${RUL.on?' on':''}" aria-pressed="${RUL.on}" title="${t.rulerT}" aria-label="${t.rulerB}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1.5 11.5l10-10 3 3-10 10z"/><path d="M4.5 8.5l1.5 1.5M6.5 6.5l1 1M8.5 4.5l1.5 1.5M10.5 2.5l1 1"/></svg></button>`;
-const rs=S.rsnap||{p:1,i:1,l:0,g:0},IC={p:'<rect x="4.5" y="4.5" width="7" height="7"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/>',i:'<path d="M2 3l12 10M2 13L14 3"/><circle cx="8" cy="8" r="2.2"/>',l:'<path d="M1.5 12.5l13-9"/><path d="M6 6.5l2 2M8 6.5l-2 2" transform="translate(1 1)"/>',g:'<path d="M1.5 5.5h13M1.5 10.5h13M5.5 1.5v13M10.5 1.5v13"/>',c:'<path d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.7 9h6.6l.7-9M6.8 7v4.5M9.2 7v4.5"/>'},svg=k=>`<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">${IC[k]}</svg>`,
+const rs=S.rsnap||{p:1,i:1},IC={p:'<rect x="4.5" y="4.5" width="7" height="7"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/>',i:'<path d="M2 3l12 10M2 13L14 3"/><circle cx="8" cy="8" r="2.2"/>',l:'<path d="M1.5 12.5l13-9"/><path d="M6 6.5l2 2M8 6.5l-2 2" transform="translate(1 1)"/>',g:'<path d="M1.5 5.5h13M1.5 10.5h13M5.5 1.5v13M10.5 1.5v13"/>',c:'<path d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.7 9h6.6l.7-9M6.8 7v4.5M9.2 7v4.5"/>'},svg=k=>`<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">${IC[k]}</svg>`,
   rtg=k=>`<button class="${rs[k]?'on':''}" data-rsnap="${k}" title="${t.rsH}: ${t.rs[k]}" aria-label="${t.rsH}: ${t.rs[k]}" aria-pressed="${!!rs[k]}">${svg(k)}</button>`,
-  rcol=RUL.on?`<span class="rcol">${['p','i','l','g'].map(rtg).join('')}<button data-rclr title="${t.rClr}" aria-label="${t.rClr}" ${(S.rul||[]).length?'':'disabled'}>${svg('c')}</button></span>`:'';
+  rcol=RUL.on?`<span class="rcol">${['p','i'].map(rtg).join('')}<button data-rclr title="${t.rClr}" aria-label="${t.rClr}" ${(S.rul||[]).length?'':'disabled'}>${svg('c')}</button></span>`:'';
  VW.ep.el.querySelector('.vb').innerHTML=`<span class="rbox">${rul}${rcol}</span>`+fit;VW.ep.el.querySelector('.vs').innerHTML=`${pp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}`;
  VW.persp.el.querySelector('.vb').innerHTML=fit;VW.persp.el.querySelector('.vs').innerHTML=`<span title="${t.fold}">${t.fold}</span><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}"><span id="foldv" style="display:inline-block;min-width:4ch;text-align:right">${Math.round(S.fold)}°</span>`;
  const sb=$('#spbtn');sb.title=S.lay==='v'?t.toSide:t.toStack;sb.setAttribute('aria-label',sb.title);$('#split').title=t.splitT;
@@ -1883,7 +1882,7 @@ views.querySelectorAll('.vb').forEach(b=>['pointerdown','touchstart','touchmove'
 {let rp=null;const inEp=ev=>ev.target.closest&&ev.target.closest('.vp[data-v="ep"]');views.addEventListener('pointerdown',ev=>{rp=RUL.on&&ev.button===0&&inEp(ev)?[ev.clientX,ev.clientY]:null},true);views.addEventListener('pointermove',ev=>{if(!RUL.on)return;if(inEp(ev)&&!ev.target.closest('.vb,.vp .t'))rulerMove(ev);else RUL.hov=null},true);views.addEventListener('pointerleave',()=>{RUL.hov=null});views.addEventListener('pointerup',ev=>{if(rp&&Math.hypot(ev.clientX-rp[0],ev.clientY-rp[1])<4&&!ev.target.closest('.vb,.vp .t'))rulerClick(ev);rp=null},true)}
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button,.vp .t button');if(!b)return;
  if(b.dataset.ruler!==undefined){rulerSet(!RUL.on);return panel()}
- if(b.dataset.rsnap){const rs=S.rsnap=S.rsnap||{p:1,i:1,l:0,g:0};rs[b.dataset.rsnap]=rs[b.dataset.rsnap]?0:1;save();return panel()}
+ if(b.dataset.rsnap){const rs=S.rsnap=S.rsnap||{p:1,i:1};rs[b.dataset.rsnap]=rs[b.dataset.rsnap]?0:1;save();return panel()}
  if(b.dataset.rclr!==undefined){S.rul=[];RUL.pend=null;return commit(true)}
  if(b.dataset.reset!==undefined){if(b.closest('.vp').dataset.v==='persp')fitPersp();else{VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));ctlFor('ep');setLayers();fitEp()}return}
  if(b.dataset.pm){if(b.dataset.pm===S.pm&&(S.pm==='cav'||S.pm==='mil')){if(S.pm==='cav')S.cav={a:45,k:.5};else S.mil=30;axoSet();save();return panel()}setPM(b.dataset.pm);return panel()}
