@@ -6,7 +6,7 @@ Componentes de Grasshopper (Rhino 8) para ensinar Geometria Descritiva: projeç�
 
 Há também uma app web, sem Rhino, em [`web/`](web/README.md).
 
-Histórico das versões (web e Grasshopper): [Notas de versão](CHANGELOG.md).
+Release notes (web and Grasshopper): [CHANGELOG.md](CHANGELOG.md).
 
 ## Componentes
 
