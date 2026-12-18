@@ -262,7 +262,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.20.7',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.20.8',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -1108,7 +1108,7 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   else if(k==='plane'){planes.push(g);drawPlane(g,e.name,c);const q=plane1D(g);if(q)casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:q,c,name:e.name,plane:true})}
   else if(k==='polygon'){if(used.has(String(e.id))){const vl=vlNames(e,g);if(vl){if(S.show.space&&!B.ep)vlLab(g.pts,vl,c,0);if(S.show.proj)for(const k3 of(S.show.ppp?[1,2,3]:[1,2]))vlLab(g.pts.map(PM[k3]),vl,pc(k3,c),k3)}continue}drawPolygon(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.pts,c})}
   else if(k==='solid'){if(used.has(String(e.id)))continue;drawSolid(g,e.name,c,vlNames(e,g));casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.V,c,so:g})}
-  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c);if(g.meth&&g.meth.so&&g.pts&&g.pts.length){B.tag.b=drawRS(g.meth,c,g.pts);ph(0)}else if(g.meth&&g.pts&&g.pts.length===1){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,g.pts.length===1?e.name:'XY'[i],c));B.tag.b=0;if(g.line){lines.push(g.line);if(S.show.proj){const T_=traces(g.line);let q=1;for(const[nm,P]of[['H',T_.H],['F',T_.F]]){if(!P)continue;ph(q++);dot(P1(P),pc(1,c),0,5);dot(P2(P),pc(2,c),0,5);lab(P1(P),nm+'₁',pc(1,c));lab(P2(P),nm+'₂',pc(2,c));ph(q++);if(S.show.calls)call12(P,c,.45)}ph(q)}drawLine(g.line,e.name,c,multiL)}if(g.curve)drawCurve(g.curve,c)}
+  else if(k==='section'){if(g.solid){drawSolid(g.solid,e.name,c);casters.push({id:String(e.id),alias:String(e.v.so),sh:e.sh||!!byId(e.v.so)?.sh,dim:B.dim,ei,pts:g.solid.V,c,so:g.solid})}if(g.fig)drawFigure(g.fig,c,g.src);if(g.meth&&g.meth.so&&g.pts&&g.pts.length){B.tag.b=drawRS(g.meth,c,g.pts);ph(0)}else if(g.meth&&g.pts&&g.pts.length===1){drawRP(g.meth,c,e.name);B.tag.b=6;ph(0)}if(g.pts)g.pts.forEach((p,i)=>drawPoint(p,g.pts.length===1?e.name:'XY'[i],c));B.tag.b=0;if(g.line){lines.push(g.line);if(S.show.proj){const T_=traces(g.line);let q=1;for(const[nm,P]of[['H',T_.H],['F',T_.F]]){if(!P)continue;ph(q++);dot(P1(P),pc(1,c),0,5);dot(P2(P),pc(2,c),0,5);lab(P1(P),nm+'₁',pc(1,c));lab(P2(P),nm+'₂',pc(2,c));ph(q++);if(S.show.calls)call12(P,c,.45)}ph(q)}drawLine(g.line,e.name,c,multiL)}if(g.curve)drawCurve(g.curve,c)}
   else if(k==='rebat'&&g.kind==='mudanca')drawMud(g,c,e.name);
   else if(k==='rebat'&&g.kind==='rotacao')drawRot(g,c,e.name);
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
@@ -1314,11 +1314,27 @@ function keyPts(P){const n=P.length;if(n<=24)return P.map((_,i)=>({i,t:0}));
  const K=[];for(let k=0;k<8;k++){const th=k*Math.PI/4,T=[gx+ra*Math.cos(th)*u[0]+rb*Math.sin(th)*v[0],gy+ra*Math.cos(th)*u[1]+rb*Math.sin(th)*v[1]];K.push(near(T))}
  return K}
 const kAt=(arr,k)=>k.t>1e-9?arr[k.i].clone().lerp(arr[(k.i+1)%arr.length],k.t):arr[k.i]
-function drawFigure(P,c){const sh=S.show,KP=keyPts(P).map(k=>kAt(P,k));
+/* geratriz de um cone/cilindro (so.gd) que passa por cada ponto X: a,b = extremos a desenhar, B = pé na base; se a geratriz sair quase paralela às chamadas na outra projeção, usa o paralelo (secção do sólido pelo plano paralelo à base que passa por X) */
+function genAux(so,X,k0){const g=so.gd,n=g.n,h=g.h,bs=g.base;if(!g.apex&&!g.top)return null;const dir=g.top?g.top[0].clone().sub(bs[0]):null;
+ return X.map(x=>{let B_,a,b,s;
+  if(g.apex){const A=g.apex,dd=n.dot(x.clone().sub(A));if(Math.abs(dd)<1e-9)return null;s=(h-n.dot(A))/dd;B_=A.clone().addScaledVector(x.clone().sub(A),s);a=A;b=B_}
+  else{const dn=n.dot(dir);if(Math.abs(dn)<1e-9)return null;B_=x.clone().addScaledVector(dir,-(n.dot(x)-h)/dn);a=B_;b=B_.clone().add(dir)}
+  const bad=[1,2].filter(k=>k!==k0).some(k=>{const p=PM[k](a),q=PM[k](b),dx=Math.abs(p.x-q.x),L=p.distanceTo(q);return L>1e-6&&dx<.34*L});
+  if(!bad)return{a,b,B:B_};
+  const par=g.apex?bs.map(p=>g.apex.clone().addScaledVector(p.clone().sub(g.apex),(n.dot(x)-n.dot(g.apex))/(h-n.dot(g.apex)))):bs.map(p=>p.clone().addScaledVector(dir,(n.dot(x)-h)/n.dot(dir)));
+  return{par}}).filter(Boolean)}
+function drawFigure(P,c,so){const sh=S.show,KP=keyPts(P).map(k=>kAt(P,k));
  if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});fill(P,c,.35,2)}
  if(!sh.proj)return;const area=k=>{const M=P.map(PM[k]);let a=0;for(let i=0;i<M.length;i++){const p=M[i],q=M[(i+1)%M.length];a+=p.x*q.y-q.x*p.y}return Math.abs(a)};
  const ks=sh.ppp?[1,2,3]:[1,2],k0=area(1)<1e-6?1:area(2)<1e-6?2:0;// primeiro a projeção em que a figura se reduz ao traço do plano
- if(k0){const M=P.map(PM[k0]),nm=KP.map((_,i)=>String(i+1)),pt=k=>KP.forEach(q=>dot(PM[k](q),pc(k,c),0,5));seg(loop(M),pc(k0,c));pt(k0);if(sh.labels)vlLab(KP.map(PM[k0]),nm,pc(k0,c),k0);ph(1);callV(KP,c);ph(2);for(const k of ks)if(k!==k0){pt(k);vlLab(KP.map(PM[k]),nm,pc(k,c),k)}ph(3);for(const k of ks)if(k!==k0)seg(loop(P.map(PM[k])),pc(k,c));if(sh.space&&!B.ep)vlLab(KP,nm,c,0);ph(4);if(B.ep)for(const k of ks)if(k!==k0)hatch(P.map(PM[k]),pc(k,c),.22)}
+ if(k0){const M=P.map(PM[k0]),nm=KP.map((_,i)=>String(i+1)),pt=k=>KP.forEach(q=>dot(PM[k](q),pc(k,c),0,5));seg(loop(M),pc(k0,c));pt(k0);if(sh.labels)vlLab(KP.map(PM[k0]),nm,pc(k0,c),k0);
+  const G=so&&so.gd&&P.length>24?genAux(so,KP,k0):null;// secção de cone/cilindro: cada ponto pela sua geratriz (ou pelo paralelo, se a geratriz sair paralela às chamadas)
+  if(G){const ko=ks.filter(k=>k!==k0),o={o:.5};
+   ph(1);for(const g of G)if(g.par)seg(loop(g.par.map(PM[k0])),pc(k0,c),o);else{seg([PM[k0](g.a),PM[k0](g.b)],pc(k0,c),o);dot(PM[k0](g.B),pc(k0,c),0,4)}
+   ph(2);if(sh.calls)for(const g of G)if(!g.par){call12(g.B,c,.3);if(sh.ppp)call23(g.B,c,.3)}
+   ph(3);for(const k of ko)for(const g of G)if(g.par)seg(loop(g.par.map(PM[k])),pc(k,c),o);else{seg([PM[k](g.a),PM[k](g.b)],pc(k,c),o);dot(PM[k](g.B),pc(k,c),0,4)}
+   ph(4);callV(KP,c);ph(5);for(const k of ko){pt(k);vlLab(KP.map(PM[k]),nm,pc(k,c),k)}ph(6);for(const k of ko)seg(loop(P.map(PM[k])),pc(k,c));if(sh.space&&!B.ep)vlLab(KP,nm,c,0);ph(7);if(B.ep)for(const k of ko)hatch(P.map(PM[k]),pc(k,c),.22);return}
+  ph(1);callV(KP,c);ph(2);for(const k of ks)if(k!==k0){pt(k);vlLab(KP.map(PM[k]),nm,pc(k,c),k)}ph(3);for(const k of ks)if(k!==k0)seg(loop(P.map(PM[k])),pc(k,c));if(sh.space&&!B.ep)vlLab(KP,nm,c,0);ph(4);if(B.ep)for(const k of ks)if(k!==k0)hatch(P.map(PM[k]),pc(k,c),.22)}
  else{for(const k of ks)seg(loop(P.map(PM[k])),pc(k,c));ph(1);callV(KP,c);ph(2);if(B.ep)for(const k of ks)hatch(P.map(PM[k]),pc(k,c),.22)}}
 function shadowPt(p,L_){const tz=L_.z<-1e-9&&p.z>-1e-9?Math.max(0,-p.z/L_.z):Infinity,ty=L_.y<-1e-9&&p.y>-1e-9?Math.max(0,-p.y/L_.y):Infinity,t=Math.min(tz,ty);return isFinite(t)?p.clone().addScaledVector(L_,t):null}
 function drawLightAids(casters,L_,fl){const sh=S.show;
@@ -1433,7 +1449,7 @@ function drawRuler(cam,x,y,w,h){const L=S.rul||[],hv=RUL.on?RUL.hov:null;if(!L.l
   if(hv.sn==='p')ctx.rect(c[0]-5,c[1]-5,10,10);else if(hv.sn==='i'){ctx.moveTo(c[0]-5,c[1]-5);ctx.lineTo(c[0]+5,c[1]+5);ctx.moveTo(c[0]+5,c[1]-5);ctx.lineTo(c[0]-5,c[1]+5)}else if(hv.sn==='l'){ctx.moveTo(c[0],c[1]-6);ctx.lineTo(c[0]+6,c[1]);ctx.lineTo(c[0],c[1]+6);ctx.lineTo(c[0]-6,c[1]);ctx.closePath()}else{ctx.arc(c[0],c[1],4,0,Math.PI*2)}
   ctx.stroke();ctx.restore()}
  ctx.restore()}
-window.MSDBG={VW,G,scene,RUL,snap:(...a)=>rulerSnap(...a),geo:id=>{MEMO=new Map();return geo(String(id))}};
+window.MSDBG={VW,G,scene,RUL,steps:()=>STEPS,snap:(...a)=>rulerSnap(...a),geo:id=>{MEMO=new Map();return geo(String(id))}};
 
 /* ---------- hover: valores declarados ---------- */
 function hovText(e){const t=tr(),F=(TYPES[e.k]||{})[e.type]||[],v={...DEF,...e.v},out=[];
@@ -1688,11 +1704,11 @@ function fmtRead(o){const W=[];if(Array.isArray(o))o={entities:o};if(!o||typeof 
   const[n,ix]=s.split('#');const e=byName[n]||byName[fmtNorm(n)];if(!e){W.push('ref "'+s+'"');return''}return String(e.id)+(ix!=null?'#'+ix:'')};
  const byId={};
  list.forEach((x,i)=>{try{if(!x||typeof x!=='object')throw new Error('not an object');
-   const L={};for(const k in x)L[fmtNorm(k)]=x[k];if(x.params&&typeof x.params==='object')for(const k in x.params)L[fmtNorm(k)]=x.params[k];
+   const L={},O={};for(const k in x){L[fmtNorm(k)]=x[k];O[fmtNorm(k)]=k}if(x.params&&typeof x.params==='object')for(const k in x.params){L[fmtNorm(k)]=x.params[k];O[fmtNorm(k)]=k}
    const k=fmtKind(L.type??L.kind);if(!k)throw new Error('type "'+(L.type??L.kind)+'"');
    let t=fmtMethod(k,L.method??L.by);if(!t){if(L.method!=null||L.by!=null)throw new Error('method "'+(L.method??L.by)+'"');t=k==='point'&&'x'in L&&'y'in L&&'z'in L?'coords':DEFTYPE[k]}
-   const F=TYPES[k][t],v={...DEF};const fl={};for(const f of[...F,...Object.keys(DEF)])fl[fmtNorm(f)]=f;
-   for(const kk in L){if(FMT_RESERVED.has(kk)||/^x-/.test(kk))continue;const f=fl[kk];if(!f){W.push((x.name||'#'+(i+1))+': ? '+kk);continue}
+   const F=TYPES[k][t],v={...DEF};const fl={};for(const f of[...Object.keys(DEF),...F])fl[fmtNorm(f)]=f;// os parâmetros do tipo ganham (af ≠ aF só pela caixa)
+   for(const kk in L){if(FMT_RESERVED.has(kk)||/^x-/.test(kk))continue;const f=O[kk]in DEF||F.includes(O[kk])?O[kk]:fl[kk];if(!f){W.push((x.name||'#'+(i+1))+': ? '+kk);continue}
     let val=L[kk];if(REFK[f]){v[f]=look(val,REFK[f]);continue}
     if(typeof DEF[f]==='number'||(DEF[f]==null&&!SELK.has(f))){const n=typeof val==='number'?val:parseFloat(String(val).replace(',','.'));if(isFinite(n))v[f]=n;else W.push((x.name||'#'+(i+1))+': '+kk+'='+val);continue}
     if(typeof val==='boolean')val=val?'1':'0';v[f]=String(val)}

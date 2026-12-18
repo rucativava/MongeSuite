@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.20.8: secção de cone ou cilindro por plano projetante: cada ponto notável é achado pela sua geratriz (geratriz na projeção em que a secção se reduz ao traço, chamada do pé na base, geratriz na outra projeção, chamada do ponto), em passos separados; quando a geratriz sai quase paralela às chamadas usa-se o paralelo (plano paralelo à base). Corrigido o formato aberto: "af" era lido como "aF" (as chaves com a mesma grafia sem caixa trocavam-se).
 - 0.20.7: os 8 pontos notáveis das curvas são os extremos dos eixos maior e menor e os pontos a 45° (ângulo paramétrico), calculados pelos momentos da área da curva; 1 e 5 no eixo maior, 3 e 7 no menor.
 - 0.20.6: curvas (secções e rebatimentos de cones, cilindros, esferas) só com 8 pontos notáveis com ponto, nome, linha de chamada e construção (antes eram os 72); "pirâmide / cone (altura)" e "prisma / cilindro (altura)" em vez de "reto".
 - 0.20.5: sem pontos fantasma na régua: não atrai aos vértices interiores de curvas (arcos de rebatimento), às junções onde uma linha só continua noutra, nem a cruzamentos quase paralelos.

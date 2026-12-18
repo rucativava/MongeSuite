@@ -58,11 +58,11 @@ function fmtRead(o){const W=[];if(Array.isArray(o))o={entities:o};if(!o||typeof 
   const[n,ix]=s.split('#');const e=byName[n]||byName[fmtNorm(n)];if(!e){W.push('ref "'+s+'"');return''}return String(e.id)+(ix!=null?'#'+ix:'')};
  const byId={};
  list.forEach((x,i)=>{try{if(!x||typeof x!=='object')throw new Error('not an object');
-   const L={};for(const k in x)L[fmtNorm(k)]=x[k];if(x.params&&typeof x.params==='object')for(const k in x.params)L[fmtNorm(k)]=x.params[k];
+   const L={},O={};for(const k in x){L[fmtNorm(k)]=x[k];O[fmtNorm(k)]=k}if(x.params&&typeof x.params==='object')for(const k in x.params){L[fmtNorm(k)]=x.params[k];O[fmtNorm(k)]=k}
    const k=fmtKind(L.type??L.kind);if(!k)throw new Error('type "'+(L.type??L.kind)+'"');
    let t=fmtMethod(k,L.method??L.by);if(!t){if(L.method!=null||L.by!=null)throw new Error('method "'+(L.method??L.by)+'"');t=k==='point'&&'x'in L&&'y'in L&&'z'in L?'coords':DEFTYPE[k]}
-   const F=TYPES[k][t],v={...DEF};const fl={};for(const f of[...F,...Object.keys(DEF)])fl[fmtNorm(f)]=f;
-   for(const kk in L){if(FMT_RESERVED.has(kk)||/^x-/.test(kk))continue;const f=fl[kk];if(!f){W.push((x.name||'#'+(i+1))+': ? '+kk);continue}
+   const F=TYPES[k][t],v={...DEF};const fl={};for(const f of[...Object.keys(DEF),...F])fl[fmtNorm(f)]=f;// os parâmetros do tipo ganham (af ≠ aF só pela caixa)
+   for(const kk in L){if(FMT_RESERVED.has(kk)||/^x-/.test(kk))continue;const f=O[kk]in DEF||F.includes(O[kk])?O[kk]:fl[kk];if(!f){W.push((x.name||'#'+(i+1))+': ? '+kk);continue}
     let val=L[kk];if(REFK[f]){v[f]=look(val,REFK[f]);continue}
     if(typeof DEF[f]==='number'||(DEF[f]==null&&!SELK.has(f))){const n=typeof val==='number'?val:parseFloat(String(val).replace(',','.'));if(isFinite(n))v[f]=n;else W.push((x.name||'#'+(i+1))+': '+kk+'='+val);continue}
     if(typeof val==='boolean')val=val?'1':'0';v[f]=String(val)}
