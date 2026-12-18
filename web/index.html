@@ -261,7 +261,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.19.1',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.19.2',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -685,8 +685,8 @@ ja:['このツールについて','これは何か','ブラウザで動く、イ
 {const BW={pt:'preto e branco',en:'black and white',es:'blanco y negro',it:'bianco e nero',fr:'noir et blanc',de:'schwarz-weiß',cs:'černobíle',hr:'crno-bijelo',sl:'črno-belo',sr:'crno-belo',hu:'fekete-fehér',pl:'czarno-białe',el:'ασπρόμαυρο',ru:'чёрно-белое',tr:'siyah beyaz',ar:'أبيض وأسود',zh:'黑白',ja:'白黒'};for(const k in BW){const L=k==='pt'||k==='en'?T[k]:L10N[k];if(L&&L.show)L.show.bw=BW[k]}}
 {const FO={pt:'rotação do PFP',en:'frontal plane rotation',es:'rotación del PV',it:'rotazione del PV',fr:'rotation du PF',de:'Drehung der Aufrisstafel',cs:'otočení nárysny',hr:'rotacija nacrtne ravnine',sl:'zasuk narisne ravnine',sr:'rotacija frontalne ravni',hu:'a második képsík forgatása',pl:'obrót rzutni pionowej',el:'περιστροφή κατακόρυφου επιπέδου',ru:'поворот фронтальной плоскости',tr:'düşey düzlemin döndürülmesi',ar:'دوران المستوي الأمامي',zh:'正立面旋转',ja:'立画面の回転'};for(const k in FO){const L=k==='pt'||k==='en'?T[k]:L10N[k];if(L)L.fold=FO[k]}}
 {const LW={pt:['espessura','fina','normal','média','grossa'],en:['weight','thin','normal','medium','thick'],es:['grosor','fino','normal','medio','grueso'],it:['spessore','sottile','normale','medio','spesso'],fr:['épaisseur','fine','normale','moyenne','épaisse'],de:['Strichstärke','dünn','normal','mittel','dick'],cs:['tloušťka','tenká','normální','střední','silná'],hr:['debljina','tanka','normalna','srednja','debela'],sl:['debelina','tanka','običajna','srednja','debela'],sr:['debljina','tanka','normalna','srednja','debela'],hu:['vastagság','vékony','normál','közepes','vastag'],pl:['grubość','cienka','normalna','średnia','gruba'],el:['πάχος','λεπτή','κανονική','μεσαία','χοντρή'],ru:['толщина','тонкая','обычная','средняя','толстая'],tr:['kalınlık','ince','normal','orta','kalın'],ar:['السماكة','رفيع','عادي','متوسط','سميك'],zh:['线宽','细','正常','中','粗'],ja:['線の太さ','細','標準','中','太']};for(const k in LW){const L=k==='pt'||k==='en'?T[k]:L10N[k];if(L){L.lwE=LW[k][0];L.lwN=LW[k].slice(1)}}}
-{const FM={pt:{fmtPh:'Código MS1., JSON ou texto (ex.: A(3;2;4))',fmtFile:'abrir ficheiro…',fmtW:'Avisos',fmtH:'Formato de exercício',fmtP:'Os exercícios podem ser escritos fora da MongeSuite, à mão ou por uma IA, num formato aberto (JSON ou texto curto). Cola-os no código do exercício, abre o ficheiro ou arrasta-o para a página. Para uma IA: copia a especificação e cola-a junto com o enunciado.',fmtLink:'especificação do formato',fmtCopy:'copiar especificação para IA',fmtCopied:'copiada ✓',fmtSave:'Guardar o exercício num ficheiro .json (formato aberto)',fmtInfo:'formato',fmtSaveB:'guardar .json',fmtPage:'abrir numa página'},
- en:{fmtPh:'MS1. code, JSON or text (e.g. A(3;2;4))',fmtFile:'open file…',fmtW:'Warnings',fmtH:'Exercise format',fmtP:'Exercises can be written outside MongeSuite, by hand or by an AI, in an open format (JSON or short text). Paste them into the exercise code, open the file or drop it on the page. For an AI: copy the specification and paste it together with the problem statement.',fmtLink:'format specification',fmtCopy:'copy specification for AI',fmtCopied:'copied ✓',fmtSave:'Save the exercise as a .json file (open format)',fmtInfo:'format',fmtSaveB:'save .json',fmtPage:'open as a page'}};for(const k in FM)Object.assign(T[k],FM[k])}
+{const FM={pt:{fmtPh:'Código MS1., JSON ou texto (ex.: A(3;2;4))',fmtFile:'abrir ficheiro…',fmtW:'Avisos',fmtH:'Formato de exercício',fmtP:'Os exercícios podem ser escritos fora da MongeSuite, à mão ou por uma IA, num formato aberto (JSON ou texto curto). Cola-os no código do exercício, abre o ficheiro ou arrasta-o para a página. Para uma IA: copia a especificação e cola-a junto com o enunciado.',fmtLink:'especificação do formato',fmtCopy:'copiar especificação para IA',fmtCopied:'copiada ✓',fmtSave:'Guardar o exercício num ficheiro .json (formato aberto)',fmtInfo:'formato',fmtSaveB:'guardar .json',fmtPage:'abrir no GitHub'},
+ en:{fmtPh:'MS1. code, JSON or text (e.g. A(3;2;4))',fmtFile:'open file…',fmtW:'Warnings',fmtH:'Exercise format',fmtP:'Exercises can be written outside MongeSuite, by hand or by an AI, in an open format (JSON or short text). Paste them into the exercise code, open the file or drop it on the page. For an AI: copy the specification and paste it together with the problem statement.',fmtLink:'format specification',fmtCopy:'copy specification for AI',fmtCopied:'copied ✓',fmtSave:'Save the exercise as a .json file (open format)',fmtInfo:'format',fmtSaveB:'save .json',fmtPage:'open on GitHub'}};for(const k in FM)Object.assign(T[k],FM[k])}
 const LANGN={pt:'Português',en:'English',es:'Español',it:'Italiano',fr:'Français',de:'Deutsch',cs:'Čeština',hr:'Hrvatski',sl:'Slovenščina',sr:'Srpski',hu:'Magyar',pl:'Polski',el:'Ελληνικά',ru:'Русский',tr:'Türkçe',ar:'العربية',zh:'中文',ja:'日本語'};
 const LORDER='cs de en es fr hr it hu pl pt sl sr tr el ru ar zh ja'.split(' ');
 {const merge=(b,o)=>{const r=Array.isArray(b)?[...b]:{...b};for(const k in o){const v=o[k];r[k]=v&&typeof v==='object'&&!Array.isArray(v)&&b&&typeof b[k]==='object'?merge(b[k],v):v}return r};
@@ -1563,6 +1563,7 @@ var FMT_DOC="# Formato de exercício MongeSuite {{VERSION}}\n\nEspecificação d
    header is optional; unknown keys warn, x-* keys are ignored; one bad entity never
    stops the rest. */
 var FMT_VERSION='1.0.0';
+var FMT_URL='https://github.com/rucativava/MongeSuite/blob/main/web/FORMAT.md';
 var FMT_KIND={point:'point',line:'line',plane:'plane',polygon:'polygon',solid:'solid',section:'section',rebat:'auxiliary',shadow:'shadow'};
 var FMT_M={
  point:{coords:'coords',bissetor:'onBisector',naReta:'onLine',noPlano:'onPlane',interRetaPlano:'linePlane',interRetas:'lineLine',traco:'trace',naFace1:'onFaceTop',naFace2:'onFaceFront',medio:'midpoint',distancia:'atDistance',rebatido:'rabatted',contraRebatido:'counterRabatted'},
@@ -1696,8 +1697,8 @@ function fmtSpec(){const P_=T.pt,EN=T.en,f=P_.f||{},sel=P_.sel||{},ty=P_.ty||{},
   if(SELK.has(k)&&sel[k])d+=' — '+Object.entries(sel[k]).map(([a,b])=>'`"'+a+'"` '+b).join(', ');
   if(ANG.has(k))d+='; abertura em `'+k+'o`: `"e"` ou `"d"`';if(k==='pl'&&kk==='polygon')d+=' (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)';
   if(DEF[k]!==undefined&&DEF[k]!==''&&!REFK[k])d+='; por defeito `'+JSON.stringify(DEF[k])+'`';if(OPTIONAL.has(k))d+='; opcional';return d};
- let ref='';for(const k of KORDER){ref+='\n### '+FMT_KIND[k]+' · '+(K[k]||k)+'\n\n| método | descrição | parâmetros |\n|---|---|---|\n';
-  for(const t in TYPES[k]){const L=(ty[k]&&ty[k][t])||t;ref+='| `'+FMT_M[k][t]+'` ('+t+') | '+L+' | '+TYPES[k][t].map(p=>'`'+p+'`: '+fdoc(p,k)).join('<br>')+' |\n'}}
+ let ref='',ki=0;for(const k of KORDER){const nm=Object.keys(TYPES[k]).length;ref+='\n### 16.'+(++ki)+' '+FMT_KIND[k]+' · '+(K[k]||k)+'\n\n<details>\n<summary>'+nm+(nm===1?' método':' métodos')+': '+Object.keys(TYPES[k]).map(t=>FMT_M[k][t]).join(', ')+'</summary>\n\n| método | descrição | parâmetros |\n|---|---|---|\n';
+  for(const t in TYPES[k]){const L=(ty[k]&&ty[k][t])||t;ref+='| `'+FMT_M[k][t]+'` ('+t+') | '+L+' | '+TYPES[k][t].map(p=>'`'+p+'`: '+fdoc(p,k)).join('<br>')+' |\n'}ref+='\n</details>\n'}
  return String(typeof FMT_DOC==='string'?FMT_DOC:'').replace(/\{\{VERSION\}\}/g,FMT_VERSION).replace(/\{\{APPVERSION\}\}/g,typeof VERSION==='string'?VERSION:'').replace('{{REFERENCE}}',ref.trim())}
 /* minimal Markdown → HTML for the spec (headings with ids, lists, tables, ~~~ code, `code`, **bold**) */
 function fmtHTML(md,idp){const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -1709,13 +1710,14 @@ function fmtHTML(md,idp){const esc=s=>String(s).replace(/&/g,'&amp;').replace(/<
   if(/^(~~~|```)/.test(l)){if(code){h+='</code></pre>';code=false}else{closeL();closeT();h+='<pre><code>';code=true}continue}
   if(code){h+=esc(l)+'\n';continue}
   let m=l.match(/^(#{1,3}) (.*)$/);if(m){closeL();closeT();const n=m[1].length,id=slug(m[2]);if(n>1)toc.push({n,id,t:m[2]});h+=`<h${n} id="${id}">${inl(m[2])}</h${n}>`;continue}
+  m=l.match(/^<(\/?details)>$/);if(m){closeL();closeT();h+='<'+m[1]+'>';continue}m=l.match(/^<summary>(.*)<\/summary>$/);if(m){h+='<summary>'+inl(m[1])+'</summary>';continue}
   if(/^\|/.test(l)){closeL();const c=l.replace(/^\||\|$/g,'').split('|').map(x=>x.trim());if(c.every(x=>/^-+$/.test(x)))continue;
    if(!tbl){tbl=1;h+='<div class="tw"><table><thead><tr>'+c.map(x=>'<th>'+inl(x)+'</th>').join('')+'</tr></thead><tbody>';continue}h+='<tr>'+c.map(x=>'<td>'+inl(x)+'</td>').join('')+'</tr>';continue}
   closeT();
   m=l.match(/^(\s*)(- |\d+\. )(.*)$/);if(m){const d=m[1].length?2:1,tg=/\d/.test(m[2])?'ol':'ul';while(lists.length>d)h+='</'+lists.pop()+'>';while(lists.length<d){lists.push(tg);h+='<'+tg+'>'}h+='<li>'+inl(m[3])+'</li>';continue}
   if(!l.trim()){closeL();continue}closeL();h+='<p>'+inl(l)+'</p>'}
  closeL();closeT();if(code)h+='</code></pre>';
- const tocH='<nav class="toc">'+toc.filter(x=>x.n===2).map(x=>`<a href="#${x.id}">${inl(x.t)}</a>`).join('')+'</nav>';
+ let tocH='<nav class="toc">';for(let i=0;i<toc.length;i++){const x=toc[i];if(x.n!==2)continue;const sub=[];for(let j=i+1;j<toc.length&&toc[j].n===3;j++)sub.push(toc[j]);const A=`<a href="#${x.id}">${inl(x.t)}</a>`;tocH+=sub.length?`<details><summary>${A}</summary><div class="tsub">${sub.map(y=>`<a href="#${y.id}">${inl(y.t)}</a>`).join('')}</div></details>`:A}tocH+='</nav>';
  return{html:h,toc:tocH}}
 var FMT_CSS=`.sd{font-size:13px;line-height:1.6;color:#111}.sd h1{font-size:20px;font-weight:400;margin:0 0 10px;line-height:1.3}
 .sd h2{font-size:12px;font-weight:400;text-transform:uppercase;letter-spacing:.08em;margin:34px 0 12px;padding-top:10px;border-top:1px solid #111}
@@ -1723,7 +1725,8 @@ var FMT_CSS=`.sd{font-size:13px;line-height:1.6;color:#111}.sd h1{font-size:20px
 .sd pre{background:#f2f2f0;padding:10px 12px;overflow:auto;font-size:11.5px;line-height:1.45;margin:0 0 14px}.sd code{font-family:inherit;font-size:.94em;background:#f2f2f0;padding:0 3px}.sd pre code{background:none;padding:0}
 .sd .tw{overflow:auto;margin:0 0 14px}.sd table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.5}.sd th,.sd td{border-bottom:1px solid #ddd;padding:5px 10px 5px 0;text-align:start;vertical-align:top}
 .sd th{font-weight:400;color:#777;border-bottom:1px solid #111}.sd td code{white-space:nowrap}.sd b{font-weight:400;border-bottom:1px solid #111}
-.toc a{display:block;font-size:12px;line-height:1.45;color:#111;text-decoration:none;padding:3px 0}.toc a:hover{text-decoration:underline}`;
+.toc a{display:block;font-size:12px;line-height:1.45;color:#111;text-decoration:none;padding:3px 0}.toc a:hover{text-decoration:underline}.toc details>summary{list-style:none;cursor:pointer;position:relative;padding-inline-end:14px}.toc details>summary::-webkit-details-marker{display:none}.toc details>summary::after{content:'+';position:absolute;right:0;top:3px;font-size:12px;color:#777}.toc details[open]>summary::after{content:'−'}.toc .tsub{padding:0 0 4px 12px;border-inline-start:1px solid #ddd;margin-inline-start:4px}.toc .tsub a{font-size:11.5px;color:#444}
+.sd details{margin:0 0 14px}.sd details>summary{cursor:pointer;font-size:12px;color:#444;padding:4px 0;list-style:none}.sd details>summary::-webkit-details-marker{display:none}.sd details>summary::before{content:'+ ';color:#111}.sd details[open]>summary::before{content:'− '}`;
 /* ---------- panel ---------- */
 const POOL={point:'ABCDEGKLMNPQRSTUVWXYZ',line:'rstuvwmnabcde',plane:'αβγδπρσθωλμν'};
 const PREF={polygon:'pg',solid:'S',section:'C',rebat:'Rb',shadow:'Sb'};
@@ -1753,9 +1756,9 @@ function showAbout(on){let m=document.getElementById('aboutm');if(!on){if(m)m.re
 function showSpec(on){let m=document.getElementById('specm');if(!on){if(m)m.remove();return}const t=tr();
  if(!document.getElementById('fmtcss')){const st=document.createElement('style');st.id='fmtcss';st.textContent=FMT_CSS;document.head.appendChild(st)}
  const H=fmtHTML(fmtSpec(),'fs-');if(!m){m=document.createElement('div');m.id='specm';document.body.appendChild(m);
-  m.addEventListener('click',ev=>{const a=ev.target.closest('.toc a');if(a){ev.preventDefault();const el=m.querySelector(a.getAttribute('href'));if(el)el.scrollIntoView({block:'start'});return}
+  m.addEventListener('click',ev=>{const a=ev.target.closest('.toc a');if(a){ev.preventDefault();const el=m.querySelector(a.getAttribute('href'));if(el){const d=el.nextElementSibling;if(d&&d.tagName==='DETAILS')d.open=true;el.scrollIntoView({block:'start'})}return}
    const cs=ev.target.closest('[data-copyspec]');if(cs)return copySpec(cs);if(ev.target===m||ev.target.closest('[data-x]'))showSpec(false)})}
- m.innerHTML=`<div class="spx" role="dialog" aria-modal="true" aria-labelledby="spt"><div class="sph"><span id="spt">${t.fmtH} <span class="v">${FMT_VERSION}</span></span><span class="sp"></span><button data-copyspec>${t.fmtCopy}</button><a href="formato.html" target="_blank" rel="noopener">${t.fmtPage}</a><button class="x" data-x aria-label="×">×</button></div><div class="spb">${H.toc}<div class="sd" lang="pt">${H.html}</div></div></div>`;
+ m.innerHTML=`<div class="spx" role="dialog" aria-modal="true" aria-labelledby="spt"><div class="sph"><span id="spt">${t.fmtH} <span class="v">${FMT_VERSION}</span></span><span class="sp"></span><button data-copyspec>${t.fmtCopy}</button><a href="${FMT_URL}" target="_blank" rel="noopener" title="GitHub · web/FORMAT.md">${t.fmtPage}</a><button class="x" data-x aria-label="×">×</button></div><div class="spb">${H.toc}<div class="sd" lang="pt">${H.html}</div></div></div>`;
  m.querySelector('[data-copyspec]').focus()}
 async function openAny(txt){const t=tr(),msg=s=>{const m=$('#dnamsg');if(m)m.textContent=s};
  try{const r=await fmtOpen(txt);if(r.ms)return fromDNA(txt);fmtApply(r);const w=r.warn;msg(t.opened+(w.length?' '+t.fmtW+' ('+w.length+'): '+w.slice(0,4).join(' · ')+(w.length>4?' …':''):''));if(w.length)console.warn('MongeSuite:',w)}

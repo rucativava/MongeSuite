@@ -1,6 +1,6 @@
 # Formato de exercício MongeSuite 1.0.0
 
-Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.19.1.
+Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.19.2.
 
 ## 1. Introdução
 
@@ -44,7 +44,7 @@ O mesmo exercício, escrito por completo, como a aplicação o guarda:
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.19.1"},
+ "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.19.2"},
  "statement": "Represente a reta r, definida pelos pontos A(3; 2; 4) e B(-2; 5; 1).",
  "units": "cm",
  "entities": [
@@ -88,7 +88,7 @@ O campo `meta` tem os seguintes subcampos, todos de texto e todos opcionais:
 | `lang` | Língua do título e do enunciado (código ISO 639-1). | `"pt"` |
 | `source` | Origem: exame, livro, página, ficha. | `"Exame 708, 2025, 1.ª fase"` |
 | `created` | Data de criação, AAAA-MM-DD. | `"2026-12-18"` |
-| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.19.1"` |
+| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.19.2"` |
 
 ## 6. Entidades
 
@@ -305,7 +305,7 @@ Pirâmide pentagonal regular com a base no PHP, seccionada por um plano oblíquo
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.19.1"},
+ "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.19.2"},
  "statement": "Uma pirâmide pentagonal regular tem a base no PHP, centro O(0; 5; 0), um lado com 4 cm e altura 8 cm. Determine a secção produzida pelo plano oblíquo α e a sombra da pirâmide.",
  "units": "cm",
  "entities": [
@@ -324,7 +324,10 @@ Pirâmide pentagonal regular com a base no PHP, seccionada por um plano oblíquo
 
 Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome interno, também aceite), e os parâmetros de cada método. Os valores por defeito aplicam-se quando o parâmetro falta.
 
-### point · ponto
+### 16.1 point · ponto
+
+<details>
+<summary>13 métodos: coords, onBisector, onLine, onPlane, linePlane, lineLine, trace, onFaceTop, onFaceFront, midpoint, atDistance, rabatted, counterRabatted</summary>
 
 | método | descrição | parâmetros |
 |---|---|---|
@@ -342,7 +345,12 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 | `rabatted` (rebatido) | rebatido (de um ponto do plano) | `rb`: rebatimento — nome de método auxiliar<br>`pA`: ponto A — nome de ponto |
 | `counterRabatted` (contraRebatido) | contra-rebatido (dado no rebatimento) | `rb`: rebatimento — nome de método auxiliar<br>`pA`: ponto A — nome de ponto |
 
-### line · reta
+</details>
+
+### 16.2 line · reta
+
+<details>
+<summary>19 métodos: horizontal, frontal, perpPFP, vertical, parallelLT, profile, profileAngle, oblique, angles, throughLT, twoPoints, parallel, perpendicular, steepest, steepestFrontal, planePlane, segment, segmentPoints, segmentLength</summary>
 
 | método | descrição | parâmetros |
 |---|---|---|
@@ -366,7 +374,12 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 | `segmentPoints` (segPontos) | segmento (por dois pontos criados) | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto |
 | `segmentLength` (segComp) | segmento numa reta (ponto e comprimento) | `lA`: reta — nome de reta<br>`pA`: ponto A — nome de ponto<br>`d`: distância (cm); por defeito `5` |
 
-### plane · plano
+</details>
+
+### 16.3 plane · plano
+
+<details>
+<summary>22 métodos: horizontal, frontal, profile, perpPFP, perpPHP, ramp, rampPoint, rampPoints, rampAngle, throughLT, throughLTPoint, oblique, obliqueTrace, perpBisector, threePoints, linePoint, twoLines, fromSteepest, fromSteepestFrontal, parallel, perpendicular, bisector</summary>
 
 | método | descrição | parâmetros |
 |---|---|---|
@@ -393,7 +406,12 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 | `perpendicular` (perpReta) | perpendicular a uma reta | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`lA`: reta — nome de reta |
 | `bisector` (bissetor) | bissetor | `bis`: bissetor — `"13"` β1/3 (ímpares), `"24"` β2/4 (pares); por defeito `"13"` |
 
-### polygon · figura
+</details>
+
+### 16.4 polygon · figura
+
+<details>
+<summary>10 métodos: regular, centreVertex, side, vertexSide, vertexRadius, diagonal, rectangle, rhombus, circle, points</summary>
 
 | método | descrição | parâmetros |
 |---|---|---|
@@ -408,7 +426,12 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 | `circle` (circulo) | circunferência | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`ctr`: centro — nome de ponto<br>`r`: raio; por defeito `3` |
 | `points` (pontos) | pelos seus vértices | `p1`: ponto 1 — nome de ponto<br>`p2`: ponto 2 — nome de ponto<br>`p3`: ponto 3 — nome de ponto<br>`p4`: ponto 4 — nome de ponto; opcional<br>`p5`: ponto 5 — nome de ponto; opcional<br>`p6`: ponto 6 — nome de ponto; opcional |
 
-### solid · sólido
+</details>
+
+### 16.5 solid · sólido
+
+<details>
+<summary>7 métodos: pyramid, pyramidApex, prism, prismOblique, prismEdge, cube, sphere</summary>
 
 | método | descrição | parâmetros |
 |---|---|---|
@@ -420,7 +443,12 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 | `cube` (cubo) | cubo | `pg`: base — nome de figura |
 | `sphere` (esfera) | esfera | `ctr`: centro — nome de ponto<br>`r`: raio; por defeito `3` |
 
-### section · secção / interseção
+</details>
+
+### 16.6 section · secção / interseção
+
+<details>
+<summary>3 métodos: intersection, planeSection, lineSolid</summary>
 
 | método | descrição | parâmetros |
 |---|---|---|
@@ -428,7 +456,12 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 | `planeSection` (seccao) | secção / truncagem por um plano | `so`: sólido — nome de sólido<br>`pl`: plano — nome de plano<br>`keep`: resultado — `"0"` só a figura da secção, `"1"` corta: fica a parte acima / à frente / à esquerda, `"2"` corta: fica a parte abaixo / atrás / à direita; por defeito `"0"` |
 | `lineSolid` (retaSolido) | interseção de reta com sólido | `lA`: reta — nome de reta<br>`so`: sólido — nome de sólido |
 
-### auxiliary · método auxiliar
+</details>
+
+### 16.7 auxiliary · método auxiliar
+
+<details>
+<summary>5 métodos: rabatment, changeFrontal, changeHorizontal, rotationVertical, rotationPerpPFP</summary>
 
 | método | descrição | parâmetros |
 |---|---|---|
@@ -438,12 +471,19 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 | `rotationVertical` (rotacaoV) | rotação (eixo vertical) | `src`: objeto — nome de ponto, reta, figura ou sólido<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`rot`: ângulo de rotação (°); por defeito `90` |
 | `rotationPerpPFP` (rotacaoT) | rotação (eixo de topo) | `src`: objeto — nome de ponto, reta, figura ou sólido<br>`x`: abcissa; por defeito `2`<br>`z`: cota; por defeito `4`<br>`rot`: ângulo de rotação (°); por defeito `90` |
 
-### shadow · sombra
+</details>
+
+### 16.8 shadow · sombra
+
+<details>
+<summary>2 métodos: conventional, vector</summary>
 
 | método | descrição | parâmetros |
 |---|---|---|
 | `conventional` (conv) | luz convencional | `ob`: objeto (opcional) — nome de ponto, reta, figura ou sólido; opcional<br>`rays`: raios luminosos — `"0"` não, `"1"` sim; por defeito `"0"`<br>`tg`: planos tangentes — `"0"` não, `"1"` traços, `"2"` traços e superfície; por defeito `"0"`<br>`sepr`: separatriz — `"0"` não, `"1"` sim; por defeito `"0"`<br>`own`: sombra própria — `"0"` não, `"1"` sim; por defeito `"0"` |
 | `vector` (vetor) | direção luminosa dada | `lx`: luz x; por defeito `-1`<br>`ly`: luz y; por defeito `-1`<br>`lz`: luz z; por defeito `-1`<br>`ob`: objeto (opcional) — nome de ponto, reta, figura ou sólido; opcional<br>`rays`: raios luminosos — `"0"` não, `"1"` sim; por defeito `"0"`<br>`tg`: planos tangentes — `"0"` não, `"1"` traços, `"2"` traços e superfície; por defeito `"0"`<br>`sepr`: separatriz — `"0"` não, `"1"` sim; por defeito `"0"`<br>`own`: sombra própria — `"0"` não, `"1"` sim; por defeito `"0"` |
+
+</details>
 
 ## 17. Relação com o código MS1.
 

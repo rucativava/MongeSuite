@@ -27,9 +27,9 @@ function showAbout(on){let m=document.getElementById('aboutm');if(!on){if(m)m.re
 function showSpec(on){let m=document.getElementById('specm');if(!on){if(m)m.remove();return}const t=tr();
  if(!document.getElementById('fmtcss')){const st=document.createElement('style');st.id='fmtcss';st.textContent=FMT_CSS;document.head.appendChild(st)}
  const H=fmtHTML(fmtSpec(),'fs-');if(!m){m=document.createElement('div');m.id='specm';document.body.appendChild(m);
-  m.addEventListener('click',ev=>{const a=ev.target.closest('.toc a');if(a){ev.preventDefault();const el=m.querySelector(a.getAttribute('href'));if(el)el.scrollIntoView({block:'start'});return}
+  m.addEventListener('click',ev=>{const a=ev.target.closest('.toc a');if(a){ev.preventDefault();const el=m.querySelector(a.getAttribute('href'));if(el){const d=el.nextElementSibling;if(d&&d.tagName==='DETAILS')d.open=true;el.scrollIntoView({block:'start'})}return}
    const cs=ev.target.closest('[data-copyspec]');if(cs)return copySpec(cs);if(ev.target===m||ev.target.closest('[data-x]'))showSpec(false)})}
- m.innerHTML=`<div class="spx" role="dialog" aria-modal="true" aria-labelledby="spt"><div class="sph"><span id="spt">${t.fmtH} <span class="v">${FMT_VERSION}</span></span><span class="sp"></span><button data-copyspec>${t.fmtCopy}</button><a href="formato.html" target="_blank" rel="noopener">${t.fmtPage}</a><button class="x" data-x aria-label="×">×</button></div><div class="spb">${H.toc}<div class="sd" lang="pt">${H.html}</div></div></div>`;
+ m.innerHTML=`<div class="spx" role="dialog" aria-modal="true" aria-labelledby="spt"><div class="sph"><span id="spt">${t.fmtH} <span class="v">${FMT_VERSION}</span></span><span class="sp"></span><button data-copyspec>${t.fmtCopy}</button><a href="${FMT_URL}" target="_blank" rel="noopener" title="GitHub · web/FORMAT.md">${t.fmtPage}</a><button class="x" data-x aria-label="×">×</button></div><div class="spb">${H.toc}<div class="sd" lang="pt">${H.html}</div></div></div>`;
  m.querySelector('[data-copyspec]').focus()}
 async function openAny(txt){const t=tr(),msg=s=>{const m=$('#dnamsg');if(m)m.textContent=s};
  try{const r=await fmtOpen(txt);if(r.ms)return fromDNA(txt);fmtApply(r);const w=r.warn;msg(t.opened+(w.length?' '+t.fmtW+' ('+w.length+'): '+w.slice(0,4).join(' · ')+(w.length>4?' …':''):''));if(w.length)console.warn('MongeSuite:',w)}

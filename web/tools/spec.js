@@ -22,6 +22,6 @@ ${ctx.__css}</style></head><body><div class="wrap">
 <main class="sd">${ctx.__h.html}</main></div>
 <script>const SPEC=${JSON.stringify(ctx.__md).replace(/</g,'\\u003c')};const st=document.getElementById('st');
 document.getElementById('cp').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(SPEC);ok=true}catch(e){const t=document.createElement('textarea');t.value=SPEC;document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch(_){}t.remove()}st.textContent=ok?'copiada ✓':'não foi possível copiar'};
-document.getElementById('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([SPEC],{type:'text/markdown'}));a.download='FORMAT.md';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};</script></body></html>
+document.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',()=>{const el=document.querySelector(a.getAttribute('href'));const d=el&&el.nextElementSibling;if(d&&d.tagName==='DETAILS')d.open=true}));document.getElementById('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([SPEC],{type:'text/markdown'}));a.download='FORMAT.md';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};</script></body></html>
 `;
 fs.writeFileSync(W('formato.html'),page);console.log('FORMAT.md',ctx.__md.length,'formato.html',page.length);

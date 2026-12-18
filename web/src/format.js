@@ -3,6 +3,7 @@
    header is optional; unknown keys warn, x-* keys are ignored; one bad entity never
    stops the rest. */
 var FMT_VERSION='1.0.0';
+var FMT_URL='https://github.com/rucativava/MongeSuite/blob/main/web/FORMAT.md';
 var FMT_KIND={point:'point',line:'line',plane:'plane',polygon:'polygon',solid:'solid',section:'section',rebat:'auxiliary',shadow:'shadow'};
 var FMT_M={
  point:{coords:'coords',bissetor:'onBisector',naReta:'onLine',noPlano:'onPlane',interRetaPlano:'linePlane',interRetas:'lineLine',traco:'trace',naFace1:'onFaceTop',naFace2:'onFaceFront',medio:'midpoint',distancia:'atDistance',rebatido:'rabatted',contraRebatido:'counterRabatted'},
@@ -136,8 +137,8 @@ function fmtSpec(){const P_=T.pt,EN=T.en,f=P_.f||{},sel=P_.sel||{},ty=P_.ty||{},
   if(SELK.has(k)&&sel[k])d+=' — '+Object.entries(sel[k]).map(([a,b])=>'`"'+a+'"` '+b).join(', ');
   if(ANG.has(k))d+='; abertura em `'+k+'o`: `"e"` ou `"d"`';if(k==='pl'&&kk==='polygon')d+=' (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)';
   if(DEF[k]!==undefined&&DEF[k]!==''&&!REFK[k])d+='; por defeito `'+JSON.stringify(DEF[k])+'`';if(OPTIONAL.has(k))d+='; opcional';return d};
- let ref='';for(const k of KORDER){ref+='\n### '+FMT_KIND[k]+' · '+(K[k]||k)+'\n\n| método | descrição | parâmetros |\n|---|---|---|\n';
-  for(const t in TYPES[k]){const L=(ty[k]&&ty[k][t])||t;ref+='| `'+FMT_M[k][t]+'` ('+t+') | '+L+' | '+TYPES[k][t].map(p=>'`'+p+'`: '+fdoc(p,k)).join('<br>')+' |\n'}}
+ let ref='',ki=0;for(const k of KORDER){const nm=Object.keys(TYPES[k]).length;ref+='\n### 16.'+(++ki)+' '+FMT_KIND[k]+' · '+(K[k]||k)+'\n\n<details>\n<summary>'+nm+(nm===1?' método':' métodos')+': '+Object.keys(TYPES[k]).map(t=>FMT_M[k][t]).join(', ')+'</summary>\n\n| método | descrição | parâmetros |\n|---|---|---|\n';
+  for(const t in TYPES[k]){const L=(ty[k]&&ty[k][t])||t;ref+='| `'+FMT_M[k][t]+'` ('+t+') | '+L+' | '+TYPES[k][t].map(p=>'`'+p+'`: '+fdoc(p,k)).join('<br>')+' |\n'}ref+='\n</details>\n'}
  return String(typeof FMT_DOC==='string'?FMT_DOC:'').replace(/\{\{VERSION\}\}/g,FMT_VERSION).replace(/\{\{APPVERSION\}\}/g,typeof VERSION==='string'?VERSION:'').replace('{{REFERENCE}}',ref.trim())}
 /* minimal Markdown → HTML for the spec (headings with ids, lists, tables, ~~~ code, `code`, **bold**) */
 function fmtHTML(md,idp){const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -149,13 +150,14 @@ function fmtHTML(md,idp){const esc=s=>String(s).replace(/&/g,'&amp;').replace(/<
   if(/^(~~~|```)/.test(l)){if(code){h+='</code></pre>';code=false}else{closeL();closeT();h+='<pre><code>';code=true}continue}
   if(code){h+=esc(l)+'\n';continue}
   let m=l.match(/^(#{1,3}) (.*)$/);if(m){closeL();closeT();const n=m[1].length,id=slug(m[2]);if(n>1)toc.push({n,id,t:m[2]});h+=`<h${n} id="${id}">${inl(m[2])}</h${n}>`;continue}
+  m=l.match(/^<(\/?details)>$/);if(m){closeL();closeT();h+='<'+m[1]+'>';continue}m=l.match(/^<summary>(.*)<\/summary>$/);if(m){h+='<summary>'+inl(m[1])+'</summary>';continue}
   if(/^\|/.test(l)){closeL();const c=l.replace(/^\||\|$/g,'').split('|').map(x=>x.trim());if(c.every(x=>/^-+$/.test(x)))continue;
    if(!tbl){tbl=1;h+='<div class="tw"><table><thead><tr>'+c.map(x=>'<th>'+inl(x)+'</th>').join('')+'</tr></thead><tbody>';continue}h+='<tr>'+c.map(x=>'<td>'+inl(x)+'</td>').join('')+'</tr>';continue}
   closeT();
   m=l.match(/^(\s*)(- |\d+\. )(.*)$/);if(m){const d=m[1].length?2:1,tg=/\d/.test(m[2])?'ol':'ul';while(lists.length>d)h+='</'+lists.pop()+'>';while(lists.length<d){lists.push(tg);h+='<'+tg+'>'}h+='<li>'+inl(m[3])+'</li>';continue}
   if(!l.trim()){closeL();continue}closeL();h+='<p>'+inl(l)+'</p>'}
  closeL();closeT();if(code)h+='</code></pre>';
- const tocH='<nav class="toc">'+toc.filter(x=>x.n===2).map(x=>`<a href="#${x.id}">${inl(x.t)}</a>`).join('')+'</nav>';
+ let tocH='<nav class="toc">';for(let i=0;i<toc.length;i++){const x=toc[i];if(x.n!==2)continue;const sub=[];for(let j=i+1;j<toc.length&&toc[j].n===3;j++)sub.push(toc[j]);const A=`<a href="#${x.id}">${inl(x.t)}</a>`;tocH+=sub.length?`<details><summary>${A}</summary><div class="tsub">${sub.map(y=>`<a href="#${y.id}">${inl(y.t)}</a>`).join('')}</div></details>`:A}tocH+='</nav>';
  return{html:h,toc:tocH}}
 var FMT_CSS=`.sd{font-size:13px;line-height:1.6;color:#111}.sd h1{font-size:20px;font-weight:400;margin:0 0 10px;line-height:1.3}
 .sd h2{font-size:12px;font-weight:400;text-transform:uppercase;letter-spacing:.08em;margin:34px 0 12px;padding-top:10px;border-top:1px solid #111}
@@ -163,4 +165,5 @@ var FMT_CSS=`.sd{font-size:13px;line-height:1.6;color:#111}.sd h1{font-size:20px
 .sd pre{background:#f2f2f0;padding:10px 12px;overflow:auto;font-size:11.5px;line-height:1.45;margin:0 0 14px}.sd code{font-family:inherit;font-size:.94em;background:#f2f2f0;padding:0 3px}.sd pre code{background:none;padding:0}
 .sd .tw{overflow:auto;margin:0 0 14px}.sd table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.5}.sd th,.sd td{border-bottom:1px solid #ddd;padding:5px 10px 5px 0;text-align:start;vertical-align:top}
 .sd th{font-weight:400;color:#777;border-bottom:1px solid #111}.sd td code{white-space:nowrap}.sd b{font-weight:400;border-bottom:1px solid #111}
-.toc a{display:block;font-size:12px;line-height:1.45;color:#111;text-decoration:none;padding:3px 0}.toc a:hover{text-decoration:underline}`;
+.toc a{display:block;font-size:12px;line-height:1.45;color:#111;text-decoration:none;padding:3px 0}.toc a:hover{text-decoration:underline}.toc details>summary{list-style:none;cursor:pointer;position:relative;padding-inline-end:14px}.toc details>summary::-webkit-details-marker{display:none}.toc details>summary::after{content:'+';position:absolute;right:0;top:3px;font-size:12px;color:#777}.toc details[open]>summary::after{content:'−'}.toc .tsub{padding:0 0 4px 12px;border-inline-start:1px solid #ddd;margin-inline-start:4px}.toc .tsub a{font-size:11.5px;color:#444}
+.sd details{margin:0 0 14px}.sd details>summary{cursor:pointer;font-size:12px;color:#444;padding:4px 0;list-style:none}.sd details>summary::-webkit-details-marker{display:none}.sd details>summary::before{content:'+ ';color:#111}.sd details[open]>summary::before{content:'− '}`;
