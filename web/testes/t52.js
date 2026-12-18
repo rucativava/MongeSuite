@@ -1,4 +1,4 @@
-// 0.20.6: cone seccionado e rebatido: só 8 pontos notáveis com nome, chamada e construção.
+// 0.20.7: cone seccionado e rebatido: 8 pontos notáveis = extremos dos eixos maior e menor e pontos a 45°; 1ᵣ e 5ᵣ no eixo maior.
 const PKG=process.env.THREE_PKG||require('path').dirname(require.resolve('three/package.json')),OUT=process.env.OUT||require('os').tmpdir();const {chromium}=require('playwright');const W=require('path').resolve(__dirname,'..');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900},locale:'pt-PT'});
 p.on('pageerror',e=>console.log('ERR',e.message));
@@ -10,4 +10,4 @@ await p.fill('#dna',JSON.stringify({entities:[{type:'point',name:'O',x:0,y:5,z:0
 console.log(await p.textContent('#dnamsg'));
 console.log('etiquetas ep',await p.evaluate(()=>MSDBG.G.ep.userData.lab.length),'persp',await p.evaluate(()=>MSDBG.G.persp.userData.lab.length),'objetos ep',await p.evaluate(()=>MSDBG.G.ep.children.length),'persp',await p.evaluate(()=>MSDBG.G.persp.children.length));
 console.log(await p.evaluate(()=>{const c={};for(const l of MSDBG.G.persp.userData.lab){const k=l.t.replace(/\d+/g,'#');c[k]=(c[k]||0)+1}return JSON.stringify(Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,15))}));
-await p.screenshot({path:OUT+'/'+(process.argv[2]||'cone')+'.png'});await b.close()})();
+console.log('ᵣ',await p.evaluate(()=>{const L=MSDBG.G.ep.userData.lab.filter(l=>/^\dᵣ$/.test(l.t)).sort((a,b)=>a.t.localeCompare(b.t));const c=L.reduce((s,l)=>s.add(l.p),new THREE.Vector3()).divideScalar(L.length);return L.map(l=>l.t+':'+l.p.distanceTo(c).toFixed(3)).join(' ')}));await p.screenshot({path:OUT+'/'+(process.argv[2]||'cone')+'.png'});await b.close()})();
