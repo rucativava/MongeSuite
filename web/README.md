@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.20.5: sem pontos fantasma na régua: não atrai aos vértices interiores de curvas (arcos de rebatimento), às junções onde uma linha só continua noutra, nem a cruzamentos quase paralelos.
 - 0.20.4: régua só com atração a pontos e a interseções (retiradas linhas e grelha); pontos incluem os pés das linhas de chamada na LT (onde a chamada atravessa a LT). Teste t51: todos os pontos com nome na épura dos exemplos (vértices, V, pontos rebatidos) e os pés na LT são apanhados.
 - 0.20.3: régua dinâmica: depois do primeiro clique segue o cursor, com marcações (0,5 cm, 1 cm e 5 cm, conforme o zoom) e a distância junto ao cursor; marcador do tipo de atração (quadrado ponto, × interseção, losango linha, círculo grelha); as medições fixas também têm marcações.
 - 0.20.2: botões da régua quadrados com ícones, em coluna logo abaixo da régua (pontos, interseções, linhas, grelha, limpar); a atração apanha todos os pontos desenhados na épura, declarados ou não (vértices de figuras e sólidos, extremos e pés das linhas de chamada, traços, eixos), e interseções de quaisquer linhas.

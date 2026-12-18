@@ -410,11 +410,15 @@ const RUL={on:false,pend:null,hov:null};
 function rulerSet(on){RUL.on=on;RUL.pend=null;RUL.hov=null;if(VW.ep.el)VW.ep.el.classList.toggle('rul',on)}
 function rulerSnap(mx,my,r,cam){const rs=S.rsnap||{p:1,i:1},scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*r.width,(1-q.y)/2*r.height]},raw=new V(mx/r.width*2-1,1-my/r.height*2,0).unproject(cam);raw.z=0;
  const H=(G.ep.userData.snp||[]).filter(h=>stepOK(h.st)),PV=h=>h.pt||h.P.length<=25?h.P:[h.P[0],h.P[h.P.length-1]];let best=12,p=null;
- if(rs.p){const Q=[];for(const h of H){for(const q of PV(h))Q.push(q);if(!h.pt)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1];if((a.y>1e-9&&b2.y<-1e-9)||(a.y<-1e-9&&b2.y>1e-9)){const t=a.y/(a.y-b2.y);Q.push(new V(a.x+(b2.x-a.x)*t,0,0))}}}
+ if(rs.p){const Q=[],K=new Map(),key=q=>Math.round(q.x*1e3)+','+Math.round(q.y*1e3),occ=(q,d,dot)=>{const k=key(q);let o=K.get(k);if(!o)K.set(k,o={q,D:[],dot:0});if(dot)o.dot=1;else if(d&&d.lengthSq()>1e-12)o.D.push(d.clone().normalize())};
+  for(const h of H){if(h.pt){occ(h.P[0],null,1);continue}const n=h.P.length,cl=n>2&&h.P[0].distanceTo(h.P[n-1])<1e-6;if(cl&&n<=26||n<=3)for(let i=0;i<n;i++){const q=h.P[i];if(i>0)occ(q,h.P[i-1].clone().sub(q));else if(cl)occ(q,h.P[n-2].clone().sub(q));if(i<n-1)occ(q,h.P[i+1].clone().sub(q));else if(cl)occ(q,h.P[1].clone().sub(q))}else{occ(h.P[0],h.P[1].clone().sub(h.P[0]));occ(h.P[n-1],h.P[n-2].clone().sub(h.P[n-1]))}}
+  // ponto falso: sem ponto desenhado, fora da LT, e todas as linhas que lá chegam têm a mesma direção (uma linha a continuar noutra, ou uma ponta solta)
+  for(const o of K.values()){if(!o.dot&&Math.abs(o.q.y)>1e-6&&o.D.every(d=>Math.abs(d.x*o.D[0].y-d.y*o.D[0].x)<.02))continue;Q.push(o.q)}
+  for(const h of H){if(!h.pt)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1];if((a.y>1e-9&&b2.y<-1e-9)||(a.y<-1e-9&&b2.y>1e-9)){const t=a.y/(a.y-b2.y);Q.push(new V(a.x+(b2.x-a.x)*t,0,0))}}}
   for(const q of Q){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=new V(q.x,q.y,0)}}}
  if(p){p.sn='p';return p}
  const S2=[];for(const h of H)if(!h.pt)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1],A=scr(a),B2=scr(b2),dx=B2[0]-A[0],dy=B2[1]-A[1],L2=dx*dx+dy*dy;if(L2<1)continue;const t=Math.max(0,Math.min(1,((mx-A[0])*dx+(my-A[1])*dy)/L2)),d=Math.hypot(A[0]+t*dx-mx,A[1]+t*dy-my);if(d<16)S2.push({a,b:b2,d,t})}
- if(rs.i){best=12;for(let i=0;i<S2.length;i++)for(let j=i+1;j<S2.length;j++){const s1=S2[i],s2=S2[j],d1x=s1.b.x-s1.a.x,d1y=s1.b.y-s1.a.y,d2x=s2.b.x-s2.a.x,d2y=s2.b.y-s2.a.y,den=d1x*d2y-d1y*d2x;if(Math.abs(den)<1e-9)continue;
+ if(rs.i){best=12;for(let i=0;i<S2.length;i++)for(let j=i+1;j<S2.length;j++){const s1=S2[i],s2=S2[j],d1x=s1.b.x-s1.a.x,d1y=s1.b.y-s1.a.y,d2x=s2.b.x-s2.a.x,d2y=s2.b.y-s2.a.y,den=d1x*d2y-d1y*d2x;if(Math.abs(den)<.05*Math.hypot(d1x,d1y)*Math.hypot(d2x,d2y))continue;
    const u=((s2.a.x-s1.a.x)*d2y-(s2.a.y-s1.a.y)*d2x)/den,w=((s2.a.x-s1.a.x)*d1y-(s2.a.y-s1.a.y)*d1x)/den;if(u<-1e-6||u>1+1e-6||w<-1e-6||w>1+1e-6)continue;const q=new V(s1.a.x+u*d1x,s1.a.y+u*d1y,0),c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=q}}
   if(p){p.sn='i';return p}}
  return raw}
