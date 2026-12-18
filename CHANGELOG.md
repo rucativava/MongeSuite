@@ -1,0 +1,42 @@
+# Release notes
+
+MongeSuite: descriptive geometry (Monge projection) for teachers. Newest first.
+App: [pedroazambujavarela.net/mongesuite](https://pedroazambujavarela.net/mongesuite) · Exercise format: [FORMAT.md](web/FORMAT.md)
+
+## Web app
+
+**0.20** · 18 Dec 2026
+- Segment lengths and true length (TL), dash-dot solid axes, measuring ruler in the épure with snapping (ideas from Miguel Magalhães).
+- Curved sections show 8 key points (major/minor axes and 45°); cone and cylinder sections are built step by step through generatrices.
+- JSON is now the way to share exercises; the short MS1. code stays as a small link.
+
+**0.19** · 18 Dec 2026
+- Open exercise format (JSON), documented in English and Portuguese, so exercises can be written by hand or by any AI.
+
+**0.18** · 18 Dec 2026
+- Line weight per object.
+
+**0.17** · 17 Dec 2026
+- Export to PDF, SVG and DXF; tooltips on every control; black-and-white mode.
+
+**0.14 – 0.16** · 17 Dec 2026
+- Segments, shadows of lines and planes, change of reference plane, rotation, sphere, points on faces.
+- Reorganised panel, light/dark sidebar, playback of the construction, About and licence.
+
+**0.12 – 0.13** · 16 Dec 2026
+- Construction steps in the order used in class (line × plane, line × solid, tangent planes); tutorial examples; colour palette.
+
+**0.9 – 0.11** · 15–16 Dec 2026
+- Profile plane in the épure; perspective, isometric, cavalier and military views; shadows with tangent planes; dynamic rabatment; 18 languages; hidden edges; intersection of any two objects.
+
+**0.4 – 0.8** · earlier sketches
+- Épure and 3D view, rabatment, shadows, undo/redo, construction timeline.
+
+## Grasshopper plugin
+
+Full notes in [docs/versoes](docs/versoes); `.gha` files in [Releases](https://github.com/rucativava/MongeSuite/releases).
+
+- **0.2.1** · 10 Dec 2026: optional inputs stay optional in older files.
+- **0.2.0** · 10 Dec 2026: MongeTools merged in (Tools tab, same IDs); shadows, tangent planes, sections.
+- **0.1.0** · 11 Nov 2026: first release (Projection).
+- **MongeTools 0.5.5** · 11 Nov 2026: previous library.
