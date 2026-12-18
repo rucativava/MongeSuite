@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.18.0: espessura por objeto (fina, normal, média, grossa) no quadro da cor de cada entidade; fica no código do exercício e na exportação (ideia do GEOMETER do Miguel).
 - 0.17.8: cabeçalho "Épura: PHP – PFP – □ PPP" sem moldura; PPP a cinzento quando desligado.
 - 0.17.7: épura com "PHP · PFP" fixo e interruptor □/■ PPP (em vez de dupla/tripla).
 - 0.17.6: cursores (abcissa do PPP, rotação do PFP) por baixo dos botões de modo, à esquerda; enquadrar sozinho à direita.

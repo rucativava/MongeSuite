@@ -90,7 +90,7 @@ P.addEventListener('toggle',ev=>{if(ev.target.id==='dnad')dnaOpen=ev.target.open
 P.addEventListener('focusout',ev=>{const el=ev.target;if(el.dataset&&el.dataset.f==='name'){const e=ent(el);if(e)caret={id:e.id,s:el.selectionStart,e:el.selectionEnd}}});
 P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');if(!b)return;const d=b.dataset;
  if('sw'in d){ev.stopPropagation();const e=ent(b);colOpen=colOpen===e.id?null:e.id;return panel()}
- if(d.col!==undefined){const e=ent(b);e.c=+d.col;colOpen=null;return commit(true)}if(d.colr!==undefined){const e=ent(b);e.c=d.colr;addRec(d.colr);colOpen=null;return commit(true)}
+ if(d.lwv!==undefined){const e=ent(b);e.v.lw=+d.lwv;return commit(true)}if(d.col!==undefined){const e=ent(b);e.c=+d.col;colOpen=null;return commit(true)}if(d.colr!==undefined){const e=ent(b);e.c=d.colr;addRec(d.colr);colOpen=null;return commit(true)}
  if('hd'in d){ev.stopPropagation();return}
  if('about'in d){showAbout(true);return}
  if('export'in d){showExport(true);return}
@@ -125,7 +125,8 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if('del'in d){const e=ent(b);S.ents=S.ents.filter(x=>x!==e);S.step=null;S.sel=null;return commit(true)}});
 const refreshSums=()=>P.querySelectorAll('.ent').forEach(el=>{const e=byId(el.dataset.id);const k=el.querySelector('.kd');if(e&&k){k.textContent=k.title=kindLine(e)}});
 function palHTML(e){const t=tr(),sw=(c,i)=>`<button data-col="${i}" style="background:${c}" class="${typeof e.c!=='string'&&(e.c|0)%PAL.length===i?'on':''}" aria-label="${t.color} ${i+1}"></button>`,cur=colOf(e.c),rec=(S.crec||[]);
- return`<div class="pal">${PAL.slice(0,NHUE).map(sw).join('')}<span class="br"></span>${PAL.slice(NHUE).map((c,i)=>sw(c,i+NHUE)).join('')}<label class="cx${typeof e.c==='string'&&!rec.includes(e.c)?' on':''}" title="${t.colOther}" style="${typeof e.c==='string'?'background:'+cur:''}">+<input type="color" data-colx value="${cur}" aria-label="${t.colOther}"></label>${rec.length?`<span class="br"></span>${rec.map(c=>`<button data-colr="${c}" style="background:${c}" class="${e.c===c?'on':''}" aria-label="${t.colOther} ${c}"></button>`).join('')}`:''}</div>`}
+ return`<div class="pal">${PAL.slice(0,NHUE).map(sw).join('')}<span class="br"></span>${PAL.slice(NHUE).map((c,i)=>sw(c,i+NHUE)).join('')}<label class="cx${typeof e.c==='string'&&!rec.includes(e.c)?' on':''}" title="${t.colOther}" style="${typeof e.c==='string'?'background:'+cur:''}">+<input type="color" data-colx value="${cur}" aria-label="${t.colOther}"></label>${rec.length?`<span class="br"></span>${rec.map(c=>`<button data-colr="${c}" style="background:${c}" class="${e.c===c?'on':''}" aria-label="${t.colOther} ${c}"></button>`).join('')}`:''}<div class="lws" role="group" aria-label="${t.lwE}"><span>${t.lwE}</span>${LWV.map((w,i)=>`<button data-lwv="${w}" class="${(+e.v.lw||1)===w?'on':''}" title="${t.lwN[i]}" aria-label="${t.lwE}: ${t.lwN[i]}" aria-pressed="${(+e.v.lw||1)===w}"><i style="height:${Math.max(1,Math.round(w*1.6))}px;background:${cur}"></i></button>`).join('')}</div></div>`}
+const LWV=[.6,1,1.6,2.4];
 const addRec=c=>{S.crec=[c,...(S.crec||[]).filter(x=>x!==c)].slice(0,NHUE)};
 P.addEventListener('input',ev=>{const el=ev.target;
  if(el.dataset.colx!==undefined){const e=ent(el);if(e){e.c=el.value.toLowerCase();el.parentNode.style.background=e.c;const sw=el.closest('.ent').querySelector('.sw');if(sw)sw.style.background=e.c;commit()}return}
