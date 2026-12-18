@@ -13,5 +13,8 @@ await p.click('#specm .toc > a >> nth=6');await p.waitForTimeout(200);await p.sc
 const last=await p.$$('#specm .toc > a');await last[last.length-1].click();await p.waitForTimeout(200);await p.screenshot({path:OUT+'/spec3.png'});
 await p.keyboard.press('Escape');console.log('fechada',!await p.$('#specm'));
 await p.click('[data-about]');await p.click('#aboutm [data-spec]');await p.waitForTimeout(200);console.log('pelo Sobre',!!await p.$('#specm'),!await p.$('#aboutm'));
+const hd=()=>p.evaluate(()=>[document.querySelector('#specm .sd h1').textContent,document.querySelector('#specm .sph a').href.split('/').pop(),document.querySelector('#specm .slg .on').textContent]);console.log('pt',await hd());
+await p.click('#specm [data-slang=en]');await p.waitForTimeout(200);console.log('en',await hd());await p.screenshot({path:OUT+'/spec5.png'});
+await p.click('#specm [data-copyspec]');await p.waitForTimeout(200);
 await p.setViewportSize({width:412,height:860});await p.waitForTimeout(300);await p.screenshot({path:OUT+'/spec4.png'});
 await b.close()})();

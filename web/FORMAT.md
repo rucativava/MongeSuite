@@ -1,34 +1,37 @@
-# Formato de exercício MongeSuite 1.0.0
+# MongeSuite exercise format 1.0.0
 
-Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.19.2.
+**English** · [Português](FORMAT.pt.md)
 
-## 1. Introdução
 
-Um exercício de Geometria Descritiva é, no fundo, uma lista ordenada de objetos: pontos, retas, planos, figuras, sólidos, e as operações que os relacionam (interseções, secções, rebatimentos, sombras). O formato MongeSuite escreve essa lista num texto simples, legível por pessoas e por programas.
+Specification of the open format used to write, save and share Descriptive Geometry exercises for MongeSuite. This document describes version 1.0.0 of the format and accompanies MongeSuite 0.19.3.
 
-O formato existe para três coisas:
+## 1. Introduction
 
-- **Escrever exercícios fora da aplicação**, à mão ou com um assistente de inteligência artificial, a partir de um enunciado.
-- **Guardar e partilhar exercícios** num ficheiro `.json` que qualquer pessoa pode abrir, ler e corrigir num editor de texto.
-- **Dar estabilidade**: um exercício escrito hoje deve abrir da mesma maneira nas versões futuras da aplicação.
+A Descriptive Geometry exercise is, at heart, an ordered list of objects: points, lines, planes, figures, solids, and the operations that relate them (intersections, sections, rabatments, shadows). The MongeSuite format writes that list as plain text that both people and programs can read.
 
-A aplicação lê o formato de três maneiras equivalentes: colado na caixa "Código do exercício", aberto com o botão "abrir ficheiro…", ou arrastado para a página. Também o escreve: o botão "guardar .json" guarda o exercício atual neste formato.
+The format exists for three things:
 
-## 2. Princípios
+- **Writing exercises outside the application**, by hand or with an artificial intelligence assistant, starting from a problem statement.
+- **Saving and sharing exercises** in a `.json` file that anyone can open, read and correct in a text editor.
+- **Stability**: an exercise written today should open the same way in future versions of the application.
 
-O formato segue sete princípios. Quando houver dúvida sobre um caso não previsto, são estes princípios que decidem.
+The application reads the format in three equivalent ways: pasted into the "Exercise code" box, opened with the "open file…" button, or dropped onto the page. It also writes it: the "save .json" button saves the current exercise in this format.
 
-1. **Geometria Descritiva primeiro.** Os objetos definem-se pelos métodos da disciplina (plano oblíquo pelos traços, plano de rampa, reta de maior declive, secção por um plano…) e não apenas por coordenadas. O ficheiro descreve a construção, não o desenho.
-2. **A aplicação calcula, o ficheiro declara.** Interseções, secções, pontos de entrada e saída e sombras são pedidos como operações. Quem escreve o ficheiro não calcula esses pontos.
-3. **Legível por pessoas.** Chaves curtas e estáveis, nomes iguais aos do enunciado (A, r, α, θ), uma entidade por linha.
-4. **Só o essencial é obrigatório.** Apenas a lista de entidades é obrigatória. Tudo o resto tem um valor por defeito.
-5. **Tolerante na leitura, rigoroso na escrita.** A aplicação aceita pequenas imperfeições (maiúsculas, acentos, vírgulas a mais, comentários) e escreve sempre o formato completo e canónico.
-6. **Um erro não estraga o resto.** Uma entidade inválida é ignorada com um aviso, e as outras abrem na mesma.
-7. **Extensível sem partir nada.** Campos novos entram com prefixo `x-`, e as versões seguem regras claras de compatibilidade.
+## 2. Principles
 
-## 3. Visão geral
+The format follows seven principles. When an unforeseen case is in doubt, these principles decide.
 
-O documento mais pequeno possível é uma lista de entidades:
+1. **Descriptive Geometry first.** Objects are defined by the methods of the discipline (oblique plane by its traces, plane parallel to the ground line, line of steepest slope, section by a plane…) and not only by coordinates. The file describes the construction, not the drawing.
+2. **The application computes, the file declares.** Intersections, sections, entry and exit points and shadows are requested as operations. Whoever writes the file does not compute those points.
+3. **Readable by people.** Short, stable keys, names identical to those of the problem statement (A, r, α, θ), one entity per line.
+4. **Only the essential is required.** Only the list of entities is required. Everything else has a default value.
+5. **Tolerant when reading, strict when writing.** The application accepts small imperfections (capitals, accents, trailing commas, comments) and always writes the complete, canonical format.
+6. **One error does not spoil the rest.** An invalid entity is skipped with a warning, and the others still open.
+7. **Extensible without breaking anything.** New fields come in with an `x-` prefix, and versions follow clear compatibility rules.
+
+## 3. Overview
+
+The smallest possible document is a list of entities:
 
 ~~~json
 {"entities": [
@@ -38,14 +41,14 @@ O documento mais pequeno possível é uma lista de entidades:
 ]}
 ~~~
 
-O mesmo exercício, escrito por completo, como a aplicação o guarda:
+The same exercise, written in full, as the application saves it:
 
 ~~~json
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.19.2"},
- "statement": "Represente a reta r, definida pelos pontos A(3; 2; 4) e B(-2; 5; 1).",
+ "meta": {"title": "Line through two points", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "en", "source": "Worksheet 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.19.3"},
+ "statement": "Represent the line r, defined by the points A(3; 2; 4) and B(-2; 5; 1).",
  "units": "cm",
  "entities": [
   {"type": "point", "method": "coords", "name": "A", "x": 3, "y": 2, "z": 4, "style": {"color": "#1f5fd6", "weight": "normal"}, "visible": true},
@@ -56,257 +59,257 @@ O mesmo exercício, escrito por completo, como a aplicação o guarda:
 }
 ~~~
 
-## 4. Estrutura do documento
+## 4. Document structure
 
-Um documento é um objeto JSON (RFC 8259) codificado em UTF-8. Os campos de topo são:
+A document is a JSON object (RFC 8259) encoded in UTF-8. The top-level fields are:
 
-| campo | tipo | obrigatório | descrição |
+| field | type | required | description |
 |---|---|---|---|
-| `format` | texto | não | Identifica o formato. Valor fixo: `"mongesuite"`. |
-| `version` | texto | não | Versão do formato, no esquema semver (`"1.0.0"`). Ver secção 11. |
-| `meta` | objeto | não | Dados sobre o exercício: título, autor, fonte… Ver secção 5. |
-| `statement` | texto | não | O enunciado, tal como foi dado. |
-| `units` | texto | não | Unidades das medidas. Só existe `"cm"`. |
-| `entities` | lista | **sim** | Os objetos do exercício, pela ordem de construção. Ver secção 6. |
-| `view` | objeto | não | Como o exercício se apresenta ao abrir. Ver secção 8. |
-| `steps` | — | não | Reservado para versões futuras. |
-| `x-…` | qualquer | não | Extensões. Ver secção 12. |
+| `format` | text | no | Identifies the format. Fixed value: `"mongesuite"`. |
+| `version` | text | no | Format version, in the semver scheme (`"1.0.0"`). See section 11. |
+| `meta` | object | no | Data about the exercise: title, author, source… See section 5. |
+| `statement` | text | no | The problem statement, as given. |
+| `units` | text | no | Units of measurement. Only `"cm"` exists. |
+| `entities` | list | **yes** | The objects of the exercise, in construction order. See section 6. |
+| `view` | object | no | How the exercise is presented when it opens. See section 8. |
+| `steps` | — | no | Reserved for future versions. |
+| `x-…` | any | no | Extensions. See section 12. |
 
-Também se aceita, em vez do objeto, apenas a lista de entidades (`[ {…}, {…} ]`).
+Instead of the object, the list of entities alone (`[ {…}, {…} ]`) is also accepted.
 
-## 5. Cabeçalho
+## 5. Header
 
-O cabeçalho é tudo o que não é `entities`. É opcional para a aplicação, mas **recomendado sempre**, porque identifica o ficheiro e diz de onde vem. Quem escreve um exercício para outras pessoas deve preenchê-lo.
+The header is everything that is not `entities`. It is optional for the application, but **always recommended**, because it identifies the file and says where it comes from. Anyone writing an exercise for other people should fill it in.
 
-O campo `meta` tem os seguintes subcampos, todos de texto e todos opcionais:
+The `meta` field has the following subfields, all text and all optional:
 
-| campo | descrição | exemplo |
+| field | description | example |
 |---|---|---|
-| `title` | Título curto do exercício. | `"Exame 708, 2025, 1.ª fase, ex. 1"` |
-| `author` | Quem escreveu o exercício. | `"Pedro Varela"` |
-| `license` | Licença de uso do exercício. | `"CC BY 4.0"` |
-| `lang` | Língua do título e do enunciado (código ISO 639-1). | `"pt"` |
-| `source` | Origem: exame, livro, página, ficha. | `"Exame 708, 2025, 1.ª fase"` |
-| `created` | Data de criação, AAAA-MM-DD. | `"2026-12-18"` |
-| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.19.2"` |
+| `title` | Short title of the exercise. | `"Exam 708, 2025, 1st round, ex. 1"` |
+| `author` | Who wrote the exercise. | `"Pedro Varela"` |
+| `license` | Licence under which the exercise may be used. | `"CC BY 4.0"` |
+| `lang` | Language of the title and statement (ISO 639-1 code). | `"en"` |
+| `source` | Origin: exam, book, page, worksheet. | `"Exam 708, 2025, 1st round"` |
+| `created` | Creation date, YYYY-MM-DD. | `"2026-12-18"` |
+| `generator` | Program, person or AI that generated the file. | `"MongeSuite 0.19.3"` |
 
-## 6. Entidades
+## 6. Entities
 
-### 6.1 Campos comuns
+### 6.1 Common fields
 
-Cada entidade é um objeto com estes campos:
+Each entity is an object with these fields:
 
-| campo | tipo | obrigatório | descrição |
+| field | type | required | description |
 |---|---|---|---|
-| `type` | texto | **sim** | O tipo de objeto: `point`, `line`, `plane`, `polygon`, `solid`, `section`, `auxiliary` ou `shadow`. |
-| `method` | texto | não | Como o objeto é definido (secção 7 e referência na secção 16). Se faltar, um ponto com `x`, `y` e `z` é `coords`, e os outros tipos usam o primeiro método da sua lista. |
-| `name` | texto | não | Nome do objeto (A, r, α, ABCDE…), até 12 caracteres. Serve para outras entidades se referirem a ele. Se faltar, a aplicação dá um nome. |
-| `style` | objeto | não | Cor e espessura (6.3). |
-| `visible` | booleano | não | `false` esconde o objeto, sem o apagar. Por defeito, `true`. |
-| `castShadow` | booleano | não | `true` faz o objeto projetar sombra (com a luz do exercício). |
-| `id` | inteiro | não | Só é preciso quando duas entidades têm o mesmo nome. |
-| parâmetros | vários | conforme o método | Os dados do método, ao mesmo nível dos campos acima (ou dentro de `"params": {…}`). |
+| `type` | text | **yes** | The kind of object: `point`, `line`, `plane`, `polygon`, `solid`, `section`, `auxiliary` or `shadow`. |
+| `method` | text | no | How the object is defined (section 7 and the reference in section 16). If missing, a point with `x`, `y` and `z` is `coords`, and the other types use the first method of their list. |
+| `name` | text | no | Name of the object (A, r, α, ABCDE…), up to 12 characters. Other entities use it to refer to this one. If missing, the application assigns a name. |
+| `style` | object | no | Colour and line weight (6.3). |
+| `visible` | boolean | no | `false` hides the object without deleting it. Defaults to `true`. |
+| `castShadow` | boolean | no | `true` makes the object cast a shadow (with the exercise's light). |
+| `id` | integer | no | Only needed when two entities share the same name. |
+| parameters | various | depends on the method | The method's data, at the same level as the fields above (or inside `"params": {…}`). |
 
-### 6.2 Nomes, referências e ordem
+### 6.2 Names, references and order
 
-- Uma entidade refere-se a outra **pelo nome**: `"pA": "A"`, `"pl": "α"`. Letras gregas, plicas e índices são permitidos.
-- As entidades leem-se **pela ordem da lista**. Uma entidade só pode referir entidades que estão acima dela. A ordem da lista é também a ordem da construção passo a passo.
-- Os dois pontos de uma interseção de reta com sólido referem-se como `"XY#0"` (entrada) e `"XY#1"` (saída).
-- Nas figuras, o plano pode ser um plano do exercício ou um destes atalhos: `"@h"` (plano horizontal pelo primeiro ponto), `"@f"` (frontal), `"@p"` (de perfil).
-- Se dois objetos tiverem o mesmo nome, a referência vai para o mais recente acima. Para evitar ambiguidades, use nomes únicos.
+- An entity refers to another **by name**: `"pA": "A"`, `"pl": "α"`. Greek letters, primes and subscripts are allowed.
+- Entities are read **in list order**. An entity may only refer to entities above it. The order of the list is also the order of the step-by-step construction.
+- The two points of a line–solid intersection are referred to as `"XY#0"` (entry) and `"XY#1"` (exit).
+- For figures, the plane can be a plane of the exercise or one of these shortcuts: `"@h"` (horizontal plane through the first point), `"@f"` (frontal), `"@p"` (profile).
+- If two objects have the same name, the reference goes to the most recent one above. To avoid ambiguity, use unique names.
 
-### 6.3 Estilo
+### 6.3 Style
 
-| campo | valores | descrição |
+| field | values | description |
 |---|---|---|
-| `color` | `"#rrggbb"` | Cor do objeto. As cores da paleta da aplicação ficam associadas à paleta. |
-| `weight` | `"thin"`, `"normal"`, `"medium"`, `"thick"` | Espessura das linhas do objeto. Por defeito, `"normal"`. |
+| `color` | `"#rrggbb"` | Colour of the object. Colours from the application's palette stay linked to the palette. |
+| `weight` | `"thin"`, `"normal"`, `"medium"`, `"thick"` | Weight of the object's lines. Defaults to `"normal"`. |
 
-A espessura serve para hierarquizar o desenho, sobretudo em preto e branco:
+Line weight sets the hierarchy of the drawing, especially in black and white:
 
-| espessura | uso habitual |
+| weight | usual use |
 |---|---|
-| `thin` | Objetos auxiliares: planos e retas de construção. |
-| `normal` | Os dados do enunciado. |
-| `medium` | Resultados intermédios. |
-| `thick` | O que o exercício pede: a solução. |
+| `thin` | Auxiliary objects: construction planes and lines. |
+| `normal` | The data given in the statement. |
+| `medium` | Intermediate results. |
+| `thick` | What the exercise asks for: the solution. |
 
-As linhas de chamada, os arcos e os traços de construção não engrossam: são sempre finos.
+Projection lines, arcs and construction lines never get thicker: they are always thin.
 
-## 7. Tipos de entidade
+## 7. Entity types
 
-Cada tipo tem vários métodos. Aqui explica-se cada tipo com um exemplo. A lista completa de métodos e parâmetros está na referência (secção 16).
+Each type has several methods. Each type is explained here with an example. The full list of methods and parameters is in the reference (section 16).
 
-### 7.1 Pontos (`point`)
+### 7.1 Points (`point`)
 
-Por coordenadas, ou construídos a partir de outros objetos: num bissetor, numa reta, num plano, interseções, traços de retas, pontos nas faces de um sólido, ponto médio, a uma distância dada, rebatidos e contra-rebatidos.
+By coordinates, or built from other objects: on a bisector plane, on a line, on a plane, intersections, traces of lines, points on the faces of a solid, midpoint, at a given distance, rabatted and counter-rabatted.
 
 ~~~json
 {"type": "point", "method": "onLine", "name": "M", "lA": "r", "cv": "z", "val": 3}
 ~~~
 
-### 7.2 Retas e segmentos (`line`)
+### 7.2 Lines and segments (`line`)
 
-Todas as posições da reta em relação aos planos de projeção (horizontal, frontal, de topo, vertical, fronto-horizontal, de perfil, oblíqua, passante), retas por pontos, paralelas, perpendiculares a planos, retas de maior declive e de maior inclinação, interseção de dois planos, e segmentos.
+Every position of a line relative to the projection planes (horizontal, frontal, frontal-projecting, horizontal-projecting, parallel to the ground line, profile, oblique, through the ground line), lines through points, parallels, lines perpendicular to planes, lines of steepest slope and of greatest inclination, intersection of two planes, and segments.
 
 ~~~json
 {"type": "line", "method": "horizontal", "name": "h", "at": "A", "a": 30, "ao": "e"}
 ~~~
 
-### 7.3 Planos (`plane`)
+### 7.3 Planes (`plane`)
 
-Todas as posições do plano (horizontal, frontal, de perfil, de topo, vertical, de rampa, passante, oblíquo), definidos pelos traços, por pontos, por retas, paralelos, perpendiculares, e os bissetores.
+Every position of a plane (horizontal, frontal, profile, frontal-projecting, horizontal-projecting, parallel to the ground line, through the ground line, oblique), defined by traces, by points, by lines, parallel, perpendicular, and the bisector planes.
 
 ~~~json
 {"type": "plane", "method": "oblique", "name": "α", "x0": 2, "ah": 40, "aho": "d", "af": 55, "afo": "d"}
 ~~~
 
-### 7.4 Figuras (`polygon`)
+### 7.4 Figures (`polygon`)
 
-Polígonos regulares (por centro e lado, centro e vértice, por um lado, por uma diagonal), retângulos, losangos, círculos e polígonos por pontos, contidos num plano.
+Regular polygons (by centre and side, centre and vertex, by one side, by one diagonal), rectangles, rhombuses, circles and polygons through points, lying in a plane.
 
 ~~~json
 {"type": "polygon", "method": "regular", "name": "ABCDE", "pl": "@h", "ctr": "O", "n": 5, "s": 4, "a": 10}
 ~~~
 
-### 7.5 Sólidos (`solid`)
+### 7.5 Solids (`solid`)
 
-Pirâmides e cones, prismas e cilindros (retos e oblíquos), cubos e esferas. A base é uma figura já definida.
+Pyramids and cones, prisms and cylinders (right and oblique), cubes and spheres. The base is a figure already defined.
 
 ~~~json
 {"type": "solid", "method": "pyramid", "name": "S", "pg": "ABCDE", "h": 7}
 ~~~
 
-### 7.6 Secções e interseções (`section`)
+### 7.6 Sections and intersections (`section`)
 
-Interseção de dois objetos quaisquer, secção (ou truncagem) de um sólido por um plano, e pontos de entrada e saída de uma reta num sólido.
+Intersection of any two objects, section (or truncation) of a solid by a plane, and entry and exit points of a line through a solid.
 
 ~~~json
 {"type": "section", "method": "planeSection", "name": "N", "so": "S", "pl": "α", "keep": "1"}
 ~~~
 
-### 7.7 Métodos auxiliares (`auxiliary`)
+### 7.7 Auxiliary methods (`auxiliary`)
 
-Rebatimento e contra-rebatimento de planos, mudança do plano frontal ou horizontal de projeção, e rotações.
+Rabatment and counter-rabatment of planes, change of the frontal or horizontal projection plane, and rotations.
 
 ~~~json
 {"type": "auxiliary", "method": "rabatment", "name": "Rb1", "pl": "α", "charn": "h", "fg": "ABCDE", "modo": "r"}
 ~~~
 
-### 7.8 Sombras (`shadow`)
+### 7.8 Shadows (`shadow`)
 
-Sombras com a luz convencional ou com outra direção, com raios luminosos, separatriz, planos tangentes e sombra própria.
+Shadows with the conventional light or another direction, with light rays, shadow line (separatrix), tangent planes and self-shadow.
 
 ~~~json
 {"type": "shadow", "method": "conventional", "name": "Sb1", "ob": "S", "rays": "1", "own": "1"}
 ~~~
 
-## 8. Vista
+## 8. View
 
-O campo `view` diz como o exercício se apresenta ao abrir. Todos os subcampos são opcionais.
+The `view` field says how the exercise is presented when it opens. All subfields are optional.
 
-| campo | valores | descrição |
+| field | values | description |
 |---|---|---|
-| `perspective` | `"con"`, `"iso"`, `"cav"`, `"mil"` | Perspetiva cónica, isométrica, cavaleira ou militar. |
-| `ppp` | `true`, `false` | Mostrar o plano de perfil e a 3.ª projeção. |
-| `fold` | 0 a 90 | Rotação do PFP na perspetiva, em graus. |
-| `light` | `[x, y, z]` | Direção da luz. A convencional é `[-1, -1, -1]`. |
-| `step` | inteiro ou `null` | Passo da construção em que o exercício abre. `null` mostra tudo. |
+| `perspective` | `"con"`, `"iso"`, `"cav"`, `"mil"` | Conical, isometric, cavalier or military perspective. |
+| `ppp` | `true`, `false` | Show the profile plane and the 3rd projection. |
+| `fold` | 0 to 90 | Rotation of the frontal plane (PFP) in the perspective, in degrees. |
+| `light` | `[x, y, z]` | Light direction. The conventional one is `[-1, -1, -1]`. |
+| `step` | integer or `null` | Construction step at which the exercise opens. `null` shows everything. |
 
-## 9. Convenções geométricas
+## 9. Geometric conventions
 
-- **Eixos.** X é a linha de terra (abcissa), Y o afastamento e Z a cota. O PHP é z = 0, o PFP é y = 0 e o PPP é x = 0.
-- **Sentido das abcissas.** As abcissas positivas ficam à **esquerda** do observador.
-- **Diedros.** No 1.º diedro, y ≥ 0 e z ≥ 0. Os outros diedros seguem a convenção habitual.
-- **Unidades.** Centímetros. Ângulos em graus.
-- **Abertura dos ângulos.** Um ângulo com a linha de terra diz também para que lado abre, num campo com o mesmo nome terminado em `o`: `"e"` (abre para a esquerda) ou `"d"` (para a direita). Por exemplo, `"a": 30, "ao": "e"`, `"ah": 40, "aho": "d"`, `"af": 55, "afo": "d"`.
-- **Luz convencional.** Direção (-1, -1, -1): da esquerda, de cima e da frente.
-- **Números.** Ponto ou vírgula decimal (`3.5` ou `"3,5"`).
+- **Axes.** X is the ground line (abscissa), Y the depth (afastamento) and Z the height (cota). The horizontal projection plane (PHP) is z = 0, the frontal projection plane (PFP) is y = 0 and the profile projection plane (PPP) is x = 0.
+- **Direction of abscissas.** Positive abscissas lie to the observer's **left**.
+- **Dihedra.** In the 1st dihedron, y ≥ 0 and z ≥ 0. The other dihedra follow the usual convention.
+- **Units.** Centimetres. Angles in degrees.
+- **Opening of angles.** An angle with the ground line also says which way it opens, in a field with the same name ending in `o`: `"e"` (opens to the left, *esquerda*) or `"d"` (to the right, *direita*). For example, `"a": 30, "ao": "e"`, `"ah": 40, "aho": "d"`, `"af": 55, "afo": "d"`.
+- **Conventional light.** Direction (-1, -1, -1): from the left, from above and from the front.
+- **Numbers.** Decimal point or comma (`3.5` or `"3,5"`).
 
-## 10. Tolerância e avisos
+## 10. Tolerance and warnings
 
-A aplicação lê o formato com tolerância, para que um ficheiro escrito à mão ou por uma IA abra sem fricção:
+The application reads the format tolerantly, so that a file written by hand or by an AI opens without friction:
 
-- Maiúsculas e minúsculas são indiferentes, nas chaves e nos valores (`"Point"`, `"POINT"`, `"pa"`).
-- Os acentos são opcionais nas palavras-chave (`"seccao"`, `"secção"`).
-- Aceita vírgulas a mais, comentários `//` e `/* */`, aspas simples, chaves sem aspas e o bloco de código ```json à volta do documento.
-- Os métodos aceitam o nome em inglês desta especificação ou o nome interno em português (`"oblique"` ou `"obliquo"`).
-- Uma entidade com um tipo ou método desconhecido é ignorada. As outras abrem.
-- Uma referência a um nome que não existe fica vazia, e o objeto aparece como "falta definir".
-- Campos desconhecidos são ignorados.
+- Upper and lower case make no difference, in keys or values (`"Point"`, `"POINT"`, `"pa"`).
+- Accents are optional in keywords (`"seccao"`, `"secção"`).
+- It accepts trailing commas, `//` and `/* */` comments, single quotes, unquoted keys and a ```json code block around the document.
+- Methods accept the English name from this specification or the internal Portuguese name (`"oblique"` or `"obliquo"`).
+- An entity with an unknown type or method is skipped. The others open.
+- A reference to a name that does not exist is left empty, and the object shows as "not yet defined".
+- Unknown fields are ignored.
 
-Cada um destes casos gera um **aviso**, mostrado por baixo da caixa do código do exercício. Um aviso não impede a abertura do exercício.
+Each of these cases produces a **warning**, shown below the exercise code box. A warning does not prevent the exercise from opening.
 
-## 11. Versões e compatibilidade
+## 11. Versions and compatibility
 
-A versão do formato segue o esquema semver (maior.menor.correção):
+The format version follows the semver scheme (major.minor.patch):
 
-- **correção** (1.0.0 → 1.0.1): esclarecimentos no texto, sem mudanças no formato.
-- **menor** (1.0 → 1.1): acrescenta tipos, métodos, parâmetros ou campos opcionais. Os ficheiros antigos continuam válidos.
-- **maior** (1.x → 2.0): muda o significado de algo que já existia. A aplicação avisa quando abre um ficheiro de uma versão maior mais recente do que a sua.
+- **patch** (1.0.0 → 1.0.1): clarifications in the text, no changes to the format.
+- **minor** (1.0 → 1.1): adds types, methods, parameters or optional fields. Older files remain valid.
+- **major** (1.x → 2.0): changes the meaning of something that already existed. The application warns when it opens a file from a major version newer than its own.
 
-Os nomes dos tipos, métodos e parâmetros desta versão não mudam de significado dentro da versão 1.
+The names of the types, methods and parameters of this version do not change meaning within version 1.
 
-## 12. Extensões
+## 12. Extensions
 
-Qualquer campo que comece por `x-`, no topo do documento ou dentro de uma entidade, é uma extensão. A aplicação ignora-o sem aviso, e quem o escreveu pode usá-lo para o que quiser: notas, critérios de correção, dados de outra aplicação.
+Any field starting with `x-`, at the top of the document or inside an entity, is an extension. The application ignores it without a warning, and whoever wrote it can use it for anything: notes, marking criteria, data from another application.
 
 ~~~json
-{"type": "point", "name": "I", "lA": "r", "pl": "α", "method": "linePlane", "x-criterio": "2 pontos"}
+{"type": "point", "name": "I", "lA": "r", "pl": "α", "method": "linePlane", "x-criteria": "2 points"}
 ~~~
 
-Quando uma extensão se mostrar útil a todos, pode entrar no formato numa versão menor, sem o prefixo.
+When an extension proves useful to everyone, it can enter the format in a minor version, without the prefix.
 
-## 13. Forma de texto curta
+## 13. Short text form
 
-Para escrever à mão, há uma forma de texto, uma linha por objeto, com palavras em português ou em inglês. A aplicação converte-a para o formato JSON.
+For writing by hand there is a text form, one line per object, with words in English or Portuguese. The application converts it to the JSON format.
 
 ~~~
-title: Reta e plano oblíquo
+title: Line and oblique plane
 A(3;2;4)
 B(-2;5;1)
-reta r = A B
-plano α = oblique x0=2 ah=40 af=55
-I = r ∩ α   espessura=grossa
-O(0;4;0) oculto
-figura F = regular @h O n=5 s=4
-sólido S = pirâmide F h=7
+line r = A B
+plane α = oblique x0=2 ah=40 af=55
+I = r ∩ α   weight=thick
+O(0;4;0) hidden
+polygon F = regular @h O n=5 s=4
+solid S = pyramid F h=7
 N = S ∩ α
 ~~~
 
-Regras:
+Rules:
 
-- `Nome(x; y; z)` é um ponto por coordenadas.
-- `tipo nome = [método] referências números chave=valor` define qualquer objeto. Os nomes preenchem, por ordem, as referências do método. Os números soltos preenchem, por ordem, os parâmetros numéricos. `chave=valor` define qualquer parâmetro.
-- Sem método, a aplicação escolhe-o pelos argumentos: dois pontos fazem uma reta, três pontos um plano, uma figura e um ponto uma pirâmide, um sólido e um plano uma secção.
-- `a ∩ b` (ou `^`, `x`, `inter`) é a interseção de dois objetos: reta ∩ plano dá um ponto, reta ∩ reta um ponto, plano ∩ plano uma reta, plano ∩ sólido uma secção, reta ∩ sólido os pontos de entrada e saída.
-- No fim da linha: `espessura=fina|normal|média|grossa` (ou `weight=thin|normal|medium|thick`), `cor=#rrggbb` (`color=`) e `oculto` (`hidden`).
-- `#` e `//` começam um comentário. `title:` (`título:`), `statement:` (`enunciado:`), `author:` (`autor:`) e `source:` (`fonte:`) preenchem o cabeçalho.
-- Palavras dos tipos: ponto/point, reta/linha/line, segmento/segment, plano/plane, figura/polígono/polygon, sólido/solid, secção/interseção/section, método/auxiliary, sombra/shadow.
+- `Name(x; y; z)` is a point by coordinates.
+- `type name = [method] references numbers key=value` defines any object. Names fill the method's references in order. Bare numbers fill the numeric parameters in order. `key=value` sets any parameter.
+- Without a method, the application picks one from the arguments: two points make a line, three points a plane, a figure and a point a pyramid, a solid and a plane a section.
+- `a ∩ b` (or `^`, `x`, `inter`) is the intersection of two objects: line ∩ plane gives a point, line ∩ line a point, plane ∩ plane a line, plane ∩ solid a section, line ∩ solid the entry and exit points.
+- At the end of the line: `weight=thin|normal|medium|thick` (or `espessura=fina|normal|média|grossa`), `color=#rrggbb` (`cor=`) and `hidden` (`oculto`).
+- `#` and `//` start a comment. `title:` (`título:`), `statement:` (`enunciado:`), `author:` (`autor:`) and `source:` (`fonte:`) fill in the header.
+- Type words: point/ponto, line/reta/linha, segment/segmento, plane/plano, polygon/figura/polígono, solid/sólido, section/secção/interseção, auxiliary/método, shadow/sombra.
 
-## 14. Instruções para assistentes de IA
+## 14. Instructions for AI assistants
 
-Esta secção é para colar numa conversa com um assistente de IA, junto com o enunciado. Quando te pedirem para transformar um enunciado num exercício MongeSuite:
+This section is meant to be pasted into a conversation with an AI assistant, together with the problem statement. When asked to turn a problem statement into a MongeSuite exercise:
 
-1. Responde com **um único documento JSON** dentro de um bloco ```json, e nada mais dentro do bloco.
-2. Inclui **sempre o cabeçalho**: `"format": "mongesuite"`, `"version": "1.0.0"`, `"meta"` (pelo menos `title`, `source` e `generator`, com o teu nome) e `"units": "cm"`. Copia o enunciado para `"statement"`.
-3. Usa os **métodos de Geometria Descritiva** da referência (plano oblíquo pelos traços, plano de rampa, reta por dois pontos…), e não apenas coordenadas. Não inventes métodos nem parâmetros que não estejam na referência.
-4. **Não calcules o que a aplicação calcula.** Para interseções, secções, pontos de entrada e saída, rebatimentos e sombras, usa os métodos respetivos.
-5. Escreve as entidades **pela ordem da construção** no papel. Os objetos só auxiliares podem ter `"visible": false`.
-6. Marca o que o exercício pede com `"style": {"weight": "thick"}`. Os dados ficam `"normal"`, e os auxiliares `"thin"`.
-7. Respeita as convenções da secção 9, sobretudo as **abcissas positivas à esquerda** e a abertura dos ângulos (`ao`, `aho`, `afo`).
-8. Se alguma parte do enunciado não se puder escrever com esta versão do formato, diz isso em `"statement"` e **não inventes dados**.
+1. Reply with **a single JSON document** inside a ```json block, and nothing else inside the block.
+2. **Always include the header**: `"format": "mongesuite"`, `"version": "1.0.0"`, `"meta"` (at least `title`, `source` and `generator`, with your name) and `"units": "cm"`. Copy the statement into `"statement"`.
+3. Use the **Descriptive Geometry methods** from the reference (oblique plane by its traces, plane parallel to the ground line, line through two points…), and not only coordinates. Do not invent methods or parameters that are not in the reference.
+4. **Do not compute what the application computes.** For intersections, sections, entry and exit points, rabatments and shadows, use the corresponding methods.
+5. Write the entities **in the order of the construction** on paper. Purely auxiliary objects may have `"visible": false`.
+6. Mark what the exercise asks for with `"style": {"weight": "thick"}`. The given data stay `"normal"`, and auxiliary objects `"thin"`.
+7. Follow the conventions of section 9, especially **positive abscissas to the left** and the opening of angles (`ao`, `aho`, `afo`).
+8. If some part of the statement cannot be written with this version of the format, say so in `"statement"` and **do not invent data**.
 
-## 15. Exemplo completo
+## 15. Complete example
 
-Pirâmide pentagonal regular com a base no PHP, seccionada por um plano oblíquo, com sombra:
+Regular pentagonal pyramid with its base on the horizontal plane, cut by an oblique plane, with its shadow:
 
 ~~~json
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.19.2"},
- "statement": "Uma pirâmide pentagonal regular tem a base no PHP, centro O(0; 5; 0), um lado com 4 cm e altura 8 cm. Determine a secção produzida pelo plano oblíquo α e a sombra da pirâmide.",
+ "meta": {"title": "Section of a pyramid by an oblique plane", "lang": "en", "source": "specification example", "generator": "MongeSuite 0.19.3"},
+ "statement": "A regular pentagonal pyramid has its base on the horizontal projection plane, centre O(0; 5; 0), sides of 4 cm and height 8 cm. Determine the section made by the oblique plane α and the shadow of the pyramid.",
  "units": "cm",
  "entities": [
   {"type": "point", "method": "coords", "name": "O", "x": 0, "y": 5, "z": 0, "style": {"weight": "thin"}},
@@ -320,171 +323,171 @@ Pirâmide pentagonal regular com a base no PHP, seccionada por um plano oblíquo
 }
 ~~~
 
-## 16. Referência: tipos, métodos e parâmetros
+## 16. Reference: types, methods and parameters
 
-Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome interno, também aceite), e os parâmetros de cada método. Os valores por defeito aplicam-se quando o parâmetro falta.
+For each type, the methods (English name and, in brackets, the internal name, which is also accepted), and the parameters of each method. Default values apply when a parameter is missing.
 
-### 16.1 point · ponto
+### 16.1 point · point
 
 <details>
-<summary>13 métodos: coords, onBisector, onLine, onPlane, linePlane, lineLine, trace, onFaceTop, onFaceFront, midpoint, atDistance, rabatted, counterRabatted</summary>
+<summary>13 methods: coords, onBisector, onLine, onPlane, linePlane, lineLine, trace, onFaceTop, onFaceFront, midpoint, atDistance, rabatted, counterRabatted</summary>
 
-| método | descrição | parâmetros |
+| method | description | parameters |
 |---|---|---|
-| `coords` (coords) | por coordenadas | `x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
-| `onBisector` (bissetor) | de um bissetor | `bis`: bissetor — `"13"` β1/3 (ímpares), `"24"` β2/4 (pares); por defeito `"13"`<br>`x`: abcissa; por defeito `2`<br>`giv`: dado — `"y"` afastamento, `"z"` cota; por defeito `"y"`<br>`val`: valor; por defeito `3` |
-| `onLine` (naReta) | de uma reta | `lA`: reta — nome de reta<br>`cv`: coordenada dada — `"x"` abcissa, `"y"` afastamento, `"z"` cota; por defeito `"z"`<br>`val`: valor; por defeito `3` |
-| `onPlane` (noPlano) | de um plano | `pl`: plano — nome de plano<br>`unk`: coordenada a calcular — `"x"` abcissa, `"y"` afastamento, `"z"` cota; por defeito `"z"`<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
-| `linePlane` (interRetaPlano) | interseção reta × plano | `lA`: reta — nome de reta<br>`pl`: plano — nome de plano |
-| `lineLine` (interRetas) | interseção de duas retas | `lA`: reta — nome de reta<br>`lB`: reta 2 — nome de reta |
-| `trace` (traco) | traço de uma reta | `lA`: reta — nome de reta<br>`tr`: traço — `"H"` H (horizontal), `"F"` F (frontal); por defeito `"H"` |
-| `onFaceTop` (naFace1) | numa face do sólido (dada a projeção horizontal) | `so`: sólido — nome de sólido<br>`vis`: face — `"1"` visível (de cima / da frente), `"2"` invisível (de baixo / de trás); por defeito `"1"`<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3` |
-| `onFaceFront` (naFace2) | numa face do sólido (dada a projeção frontal) | `so`: sólido — nome de sólido<br>`vis`: face — `"1"` visível (de cima / da frente), `"2"` invisível (de baixo / de trás); por defeito `"1"`<br>`x`: abcissa; por defeito `2`<br>`z`: cota; por defeito `4` |
-| `midpoint` (medio) | ponto médio | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto |
-| `atDistance` (distancia) | numa reta, a uma distância | `lA`: reta — nome de reta<br>`pA`: ponto A — nome de ponto<br>`d`: distância (cm); por defeito `5` |
-| `rabatted` (rebatido) | rebatido (de um ponto do plano) | `rb`: rebatimento — nome de método auxiliar<br>`pA`: ponto A — nome de ponto |
-| `counterRabatted` (contraRebatido) | contra-rebatido (dado no rebatimento) | `rb`: rebatimento — nome de método auxiliar<br>`pA`: ponto A — nome de ponto |
+| `coords` (coords) | by coordinates | `x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4` |
+| `onBisector` (bissetor) | on a bisector | `bis`: bisector — `"13"` β1/3 (odd), `"24"` β2/4 (even); default `"13"`<br>`x`: abscissa; default `2`<br>`giv`: given — `"y"` distance, `"z"` height; default `"y"`<br>`val`: value; default `3` |
+| `onLine` (naReta) | on a line | `lA`: line — name of a line<br>`cv`: given coordinate — `"x"` abscissa, `"y"` distance, `"z"` height; default `"z"`<br>`val`: value; default `3` |
+| `onPlane` (noPlano) | on a plane | `pl`: plane — name of a plane<br>`unk`: computed coordinate — `"x"` abscissa, `"y"` distance, `"z"` height; default `"z"`<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4` |
+| `linePlane` (interRetaPlano) | line × plane | `lA`: line — name of a line<br>`pl`: plane — name of a plane |
+| `lineLine` (interRetas) | line × line | `lA`: line — name of a line<br>`lB`: line 2 — name of a line |
+| `trace` (traco) | trace of a line | `lA`: line — name of a line<br>`tr`: trace — `"H"` H (horizontal), `"F"` F (frontal); default `"H"` |
+| `onFaceTop` (naFace1) | on a face of the solid (top view given) | `so`: solid — name of a solid<br>`vis`: face — `"1"` visible (from above / front), `"2"` hidden (from below / behind); default `"1"`<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3` |
+| `onFaceFront` (naFace2) | on a face of the solid (front view given) | `so`: solid — name of a solid<br>`vis`: face — `"1"` visible (from above / front), `"2"` hidden (from below / behind); default `"1"`<br>`x`: abscissa; default `2`<br>`z`: height; default `4` |
+| `midpoint` (medio) | midpoint | `pA`: point A — name of a point<br>`pB`: point B — name of a point |
+| `atDistance` (distancia) | on a line, at a distance | `lA`: line — name of a line<br>`pA`: point A — name of a point<br>`d`: distance (cm); default `5` |
+| `rabatted` (rebatido) | rebatted (a point of the plane) | `rb`: rebatment — name of an auxiliary method<br>`pA`: point A — name of a point |
+| `counterRabatted` (contraRebatido) | counter-rebatted (given rebatted) | `rb`: rebatment — name of an auxiliary method<br>`pA`: point A — name of a point |
 
 </details>
 
-### 16.2 line · reta
+### 16.2 line · line
 
 <details>
-<summary>19 métodos: horizontal, frontal, perpPFP, vertical, parallelLT, profile, profileAngle, oblique, angles, throughLT, twoPoints, parallel, perpendicular, steepest, steepestFrontal, planePlane, segment, segmentPoints, segmentLength</summary>
+<summary>19 methods: horizontal, frontal, perpPFP, vertical, parallelLT, profile, profileAngle, oblique, angles, throughLT, twoPoints, parallel, perpendicular, steepest, steepestFrontal, planePlane, segment, segmentPoints, segmentLength</summary>
 
-| método | descrição | parâmetros |
+| method | description | parameters |
 |---|---|---|
-| `horizontal` (horizontal) | horizontal (de nível) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30` |
-| `frontal` (frontal) | frontal (de frente) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30` |
-| `perpPFP` (topo) | de topo | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`z`: cota; por defeito `4` |
-| `vertical` (vertical) | vertical | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3` |
-| `parallelLT` (fh) | fronto-horizontal | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
-| `profile` (perfil) | de perfil (dois pontos) | `x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`y2`: afastamento B; por defeito `1`<br>`z2`: cota B; por defeito `7` |
-| `profileAngle` (perfilAng) | de perfil (ponto e ângulo) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`aP`: ângulo com o PHP (°); por defeito `45`<br>`sobe`: sentido — `"f"` sobe para a frente, `"t"` sobe para trás; por defeito `"f"` |
-| `oblique` (obliqua) | oblíqua (dois pontos) | `x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`x2`: abcissa B; por defeito `-5`<br>`y2`: afastamento B; por defeito `1`<br>`z2`: cota B; por defeito `7` |
-| `angles` (angulos) | por um ponto e ângulos das projeções | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`a1`: r₁ com a LT (°); abertura em `a1o`: `"e"` ou `"d"`; por defeito `30`<br>`a2`: r₂ com a LT (°); abertura em `a2o`: `"e"` ou `"d"`; por defeito `30` |
-| `throughLT` (passante) | passante | `x0`: abcissa na LT; por defeito `0`<br>`x2`: abcissa B; por defeito `-5`<br>`y2`: afastamento B; por defeito `1`<br>`z2`: cota B; por defeito `7` |
-| `twoPoints` (pontos) | por dois pontos criados | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto |
-| `parallel` (paralela) | paralela a uma reta | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`lA`: reta — nome de reta |
-| `perpendicular` (perpPlano) | perpendicular a um plano | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`pl`: plano — nome de plano |
-| `steepest` (maiorDeclive) | de maior declive de um plano | `pl`: plano — nome de plano<br>`at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
-| `steepestFrontal` (maiorInclinacao) | de maior inclinação de um plano | `pl`: plano — nome de plano<br>`at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
-| `planePlane` (interPlanos) | interseção de dois planos | `pl`: plano — nome de plano<br>`pl2`: plano 2 — nome de plano |
-| `segment` (segmento) | segmento (dois pontos por coordenadas) | `x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`x2`: abcissa B; por defeito `-5`<br>`y2`: afastamento B; por defeito `1`<br>`z2`: cota B; por defeito `7` |
-| `segmentPoints` (segPontos) | segmento (por dois pontos criados) | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto |
-| `segmentLength` (segComp) | segmento numa reta (ponto e comprimento) | `lA`: reta — nome de reta<br>`pA`: ponto A — nome de ponto<br>`d`: distância (cm); por defeito `5` |
+| `horizontal` (horizontal) | horizontal (level) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30` |
+| `frontal` (frontal) | frontal | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30` |
+| `perpPFP` (topo) | frontal-projecting | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`z`: height; default `4` |
+| `vertical` (vertical) | vertical | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3` |
+| `parallelLT` (fh) | parallel to LT | `at`: through point (optional) — name of a point; optional<br>`y`: distance PFP; default `3`<br>`z`: height; default `4` |
+| `profile` (perfil) | profile (two points) | `x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`y2`: distance B; default `1`<br>`z2`: height B; default `7` |
+| `profileAngle` (perfilAng) | profile (point and angle) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`aP`: angle with PHP (°); default `45`<br>`sobe`: direction — `"f"` rises to the front, `"t"` rises to the back; default `"f"` |
+| `oblique` (obliqua) | oblique (two points) | `x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`x2`: abscissa B; default `-5`<br>`y2`: distance B; default `1`<br>`z2`: height B; default `7` |
+| `angles` (angulos) | point and projection angles | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`a1`: r₁ to LT (°); opening in `a1o`: `"e"` or `"d"`; default `30`<br>`a2`: r₂ to LT (°); opening in `a2o`: `"e"` or `"d"`; default `30` |
+| `throughLT` (passante) | through the LT | `x0`: abscissa on LT; default `0`<br>`x2`: abscissa B; default `-5`<br>`y2`: distance B; default `1`<br>`z2`: height B; default `7` |
+| `twoPoints` (pontos) | through two points | `pA`: point A — name of a point<br>`pB`: point B — name of a point |
+| `parallel` (paralela) | parallel to a line | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`lA`: line — name of a line |
+| `perpendicular` (perpPlano) | perpendicular to a plane | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`pl`: plane — name of a plane |
+| `steepest` (maiorDeclive) | steepest line of a plane (PHP) | `pl`: plane — name of a plane<br>`at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4` |
+| `steepestFrontal` (maiorInclinacao) | steepest line of a plane (PFP) | `pl`: plane — name of a plane<br>`at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4` |
+| `planePlane` (interPlanos) | two planes | `pl`: plane — name of a plane<br>`pl2`: plane 2 — name of a plane |
+| `segment` (segmento) | segment (two points by coordinates) | `x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`x2`: abscissa B; default `-5`<br>`y2`: distance B; default `1`<br>`z2`: height B; default `7` |
+| `segmentPoints` (segPontos) | segment (two existing points) | `pA`: point A — name of a point<br>`pB`: point B — name of a point |
+| `segmentLength` (segComp) | segment on a line (point and length) | `lA`: line — name of a line<br>`pA`: point A — name of a point<br>`d`: distance (cm); default `5` |
 
 </details>
 
-### 16.3 plane · plano
+### 16.3 plane · plane
 
 <details>
-<summary>22 métodos: horizontal, frontal, profile, perpPFP, perpPHP, ramp, rampPoint, rampPoints, rampAngle, throughLT, throughLTPoint, oblique, obliqueTrace, perpBisector, threePoints, linePoint, twoLines, fromSteepest, fromSteepestFrontal, parallel, perpendicular, bisector</summary>
+<summary>22 methods: horizontal, frontal, profile, perpPFP, perpPHP, ramp, rampPoint, rampPoints, rampAngle, throughLT, throughLTPoint, oblique, obliqueTrace, perpBisector, threePoints, linePoint, twoLines, fromSteepest, fromSteepestFrontal, parallel, perpendicular, bisector</summary>
 
-| método | descrição | parâmetros |
+| method | description | parameters |
 |---|---|---|
-| `horizontal` (horizontal) | horizontal (de nível) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`z`: cota; por defeito `4` |
-| `frontal` (frontal) | frontal (de frente) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`y`: afastamento; por defeito `3` |
-| `profile` (perfil) | de perfil | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2` |
-| `perpPFP` (topo) | de topo | `x0`: abcissa na LT; por defeito `0`<br>`af`: fα com a LT (°); abertura em `afo`: `"e"` ou `"d"`; por defeito `50` |
-| `perpPHP` (vertical) | vertical | `x0`: abcissa na LT; por defeito `0`<br>`ah`: hα com a LT (°); abertura em `aho`: `"e"` ou `"d"`; por defeito `50` |
-| `ramp` (rampa) | de rampa (traços) | `yh`: afastamento de hα; por defeito `5`<br>`zf`: cota de fα; por defeito `4` |
-| `rampPoint` (rampaPonto) | de rampa (ponto e um traço) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`trc`: traço dado — `"h"` hα (horizontal), `"f"` fα (frontal); por defeito `"h"`<br>`val`: valor; por defeito `3` |
-| `rampPoints` (rampaPontos) | de rampa (dois pontos) | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto |
-| `rampAngle` (rampaAngulo) | de rampa (ponto e ângulo com o PHP) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`aP`: ângulo com o PHP (°); por defeito `45`<br>`sobe`: sentido — `"f"` sobe para a frente, `"t"` sobe para trás; por defeito `"f"` |
-| `throughLT` (passante) | passante (ângulo) | `a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30` |
-| `throughLTPoint` (passantePonto) | passante (por um ponto) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
-| `oblique` (obliquo) | oblíquo (traços) | `x0`: abcissa na LT; por defeito `0`<br>`ah`: hα com a LT (°); abertura em `aho`: `"e"` ou `"d"`; por defeito `50`<br>`af`: fα com a LT (°); abertura em `afo`: `"e"` ou `"d"`; por defeito `50` |
-| `obliqueTrace` (obliquoTraco) | oblíquo (um traço e um ponto) | `x0`: abcissa na LT; por defeito `0`<br>`trc`: traço dado — `"h"` hα (horizontal), `"f"` fα (frontal); por defeito `"h"`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30`<br>`at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
-| `perpBisector` (perpBissetor) | perpendicular a um bissetor | `bis`: bissetor — `"13"` β1/3 (ímpares), `"24"` β2/4 (pares); por defeito `"13"`<br>`x0`: abcissa na LT; por defeito `0`<br>`ah`: hα com a LT (°); abertura em `aho`: `"e"` ou `"d"`; por defeito `50` |
-| `threePoints` (tresPontos) | por três pontos | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`pC`: ponto C — nome de ponto |
-| `linePoint` (retaPonto) | por uma reta e um ponto | `lA`: reta — nome de reta<br>`pA`: ponto A — nome de ponto |
-| `twoLines` (duasRetas) | por duas retas | `lA`: reta — nome de reta<br>`lB`: reta 2 — nome de reta |
-| `fromSteepest` (maiorDeclive) | por uma reta de maior declive | `lA`: reta — nome de reta |
-| `fromSteepestFrontal` (maiorInclinacao) | por uma reta de maior inclinação | `lA`: reta — nome de reta |
-| `parallel` (paralelo) | paralelo a um plano | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`pl`: plano — nome de plano |
-| `perpendicular` (perpReta) | perpendicular a uma reta | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`lA`: reta — nome de reta |
-| `bisector` (bissetor) | bissetor | `bis`: bissetor — `"13"` β1/3 (ímpares), `"24"` β2/4 (pares); por defeito `"13"` |
+| `horizontal` (horizontal) | horizontal (level) | `at`: through point (optional) — name of a point; optional<br>`z`: height; default `4` |
+| `frontal` (frontal) | frontal | `at`: through point (optional) — name of a point; optional<br>`y`: distance PFP; default `3` |
+| `profile` (perfil) | profile | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2` |
+| `perpPFP` (topo) | frontal-projecting | `x0`: abscissa on LT; default `0`<br>`af`: fα to LT (°); opening in `afo`: `"e"` or `"d"`; default `50` |
+| `perpPHP` (vertical) | horizontal-projecting | `x0`: abscissa on LT; default `0`<br>`ah`: hα to LT (°); opening in `aho`: `"e"` or `"d"`; default `50` |
+| `ramp` (rampa) | parallel to LT (traces) | `yh`: distance of hα; default `5`<br>`zf`: height of fα; default `4` |
+| `rampPoint` (rampaPonto) | parallel to LT (point and trace) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`trc`: given trace — `"h"` hα (horizontal), `"f"` fα (frontal); default `"h"`<br>`val`: value; default `3` |
+| `rampPoints` (rampaPontos) | parallel to LT (two points) | `pA`: point A — name of a point<br>`pB`: point B — name of a point |
+| `rampAngle` (rampaAngulo) | parallel to LT (point and angle) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`aP`: angle with PHP (°); default `45`<br>`sobe`: direction — `"f"` rises to the front, `"t"` rises to the back; default `"f"` |
+| `throughLT` (passante) | through the LT (angle) | `a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30` |
+| `throughLTPoint` (passantePonto) | through the LT (point) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4` |
+| `oblique` (obliquo) | oblique (traces) | `x0`: abscissa on LT; default `0`<br>`ah`: hα to LT (°); opening in `aho`: `"e"` or `"d"`; default `50`<br>`af`: fα to LT (°); opening in `afo`: `"e"` or `"d"`; default `50` |
+| `obliqueTrace` (obliquoTraco) | oblique (trace and point) | `x0`: abscissa on LT; default `0`<br>`trc`: given trace — `"h"` hα (horizontal), `"f"` fα (frontal); default `"h"`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30`<br>`at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4` |
+| `perpBisector` (perpBissetor) | perpendicular to a bisector | `bis`: bisector — `"13"` β1/3 (odd), `"24"` β2/4 (even); default `"13"`<br>`x0`: abscissa on LT; default `0`<br>`ah`: hα to LT (°); opening in `aho`: `"e"` or `"d"`; default `50` |
+| `threePoints` (tresPontos) | three points | `pA`: point A — name of a point<br>`pB`: point B — name of a point<br>`pC`: point C — name of a point |
+| `linePoint` (retaPonto) | line and point | `lA`: line — name of a line<br>`pA`: point A — name of a point |
+| `twoLines` (duasRetas) | two lines | `lA`: line — name of a line<br>`lB`: line 2 — name of a line |
+| `fromSteepest` (maiorDeclive) | by a steepest line (PHP) | `lA`: line — name of a line |
+| `fromSteepestFrontal` (maiorInclinacao) | by a steepest line (PFP) | `lA`: line — name of a line |
+| `parallel` (paralelo) | parallel to a plane | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`pl`: plane — name of a plane |
+| `perpendicular` (perpReta) | perpendicular to a line | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`lA`: line — name of a line |
+| `bisector` (bissetor) | bisector | `bis`: bisector — `"13"` β1/3 (odd), `"24"` β2/4 (even); default `"13"` |
 
 </details>
 
-### 16.4 polygon · figura
+### 16.4 polygon · figure
 
 <details>
-<summary>10 métodos: regular, centreVertex, side, vertexSide, vertexRadius, diagonal, rectangle, rhombus, circle, points</summary>
+<summary>10 methods: regular, centreVertex, side, vertexSide, vertexRadius, diagonal, rectangle, rhombus, circle, points</summary>
 
-| método | descrição | parâmetros |
+| method | description | parameters |
 |---|---|---|
-| `regular` (regular) | regular (centro, lado e ângulo) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`ctr`: centro — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`s`: medida (cm); por defeito `4`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30` |
-| `centreVertex` (vertice) | regular (centro e vértice) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`ctr`: centro — nome de ponto<br>`vtx`: vértice — nome de ponto<br>`n`: n.º de lados; por defeito `5` |
-| `side` (lado) | regular (por um lado) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`side`: lado — `"1"` lado 1, `"2"` lado 2; por defeito `"1"` |
-| `vertexSide` (verticeLado) | regular (vértice, lado e direção) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`s`: medida (cm); por defeito `4`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30`<br>`side`: lado — `"1"` lado 1, `"2"` lado 2; por defeito `"1"` |
-| `vertexRadius` (verticeRaio) | regular (vértice e direção do raio) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`r`: raio; por defeito `3`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30` |
-| `diagonal` (diagonal) | regular (por uma diagonal) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pC`: ponto C — nome de ponto<br>`n`: n.º de lados; por defeito `5` |
-| `rectangle` (retangulo) | retângulo (lado e outro lado) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`s`: medida (cm); por defeito `4`<br>`side`: lado — `"1"` lado 1, `"2"` lado 2; por defeito `"1"` |
-| `rhombus` (losango) | losango (diagonal e outra diagonal) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pC`: ponto C — nome de ponto<br>`s`: medida (cm); por defeito `4` |
-| `circle` (circulo) | circunferência | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`ctr`: centro — nome de ponto<br>`r`: raio; por defeito `3` |
-| `points` (pontos) | pelos seus vértices | `p1`: ponto 1 — nome de ponto<br>`p2`: ponto 2 — nome de ponto<br>`p3`: ponto 3 — nome de ponto<br>`p4`: ponto 4 — nome de ponto; opcional<br>`p5`: ponto 5 — nome de ponto; opcional<br>`p6`: ponto 6 — nome de ponto; opcional |
+| `regular` (regular) | regular (centre, side, angle) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`ctr`: centre — name of a point<br>`n`: sides; default `5`<br>`s`: length (cm); default `4`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30` |
+| `centreVertex` (vertice) | regular (centre and vertex) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`ctr`: centre — name of a point<br>`vtx`: vertex — name of a point<br>`n`: sides; default `5` |
+| `side` (lado) | regular (by a side) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pB`: point B — name of a point<br>`n`: sides; default `5`<br>`side`: side — `"1"` side 1, `"2"` side 2; default `"1"` |
+| `vertexSide` (verticeLado) | regular (vertex, side and direction) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`n`: sides; default `5`<br>`s`: length (cm); default `4`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30`<br>`side`: side — `"1"` side 1, `"2"` side 2; default `"1"` |
+| `vertexRadius` (verticeRaio) | regular (vertex and radius direction) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`n`: sides; default `5`<br>`r`: radius; default `3`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30` |
+| `diagonal` (diagonal) | regular (by a diagonal) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pC`: point C — name of a point<br>`n`: sides; default `5` |
+| `rectangle` (retangulo) | rectangle | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pB`: point B — name of a point<br>`s`: length (cm); default `4`<br>`side`: side — `"1"` side 1, `"2"` side 2; default `"1"` |
+| `rhombus` (losango) | rhombus | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pC`: point C — name of a point<br>`s`: length (cm); default `4` |
+| `circle` (circulo) | circle | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`ctr`: centre — name of a point<br>`r`: radius; default `3` |
+| `points` (pontos) | through its vertices | `p1`: point 1 — name of a point<br>`p2`: point 2 — name of a point<br>`p3`: point 3 — name of a point<br>`p4`: point 4 — name of a point; optional<br>`p5`: point 5 — name of a point; optional<br>`p6`: point 6 — name of a point; optional |
 
 </details>
 
-### 16.5 solid · sólido
+### 16.5 solid · solid
 
 <details>
-<summary>7 métodos: pyramid, pyramidApex, prism, prismOblique, prismEdge, cube, sphere</summary>
+<summary>7 methods: pyramid, pyramidApex, prism, prismOblique, prismEdge, cube, sphere</summary>
 
-| método | descrição | parâmetros |
+| method | description | parameters |
 |---|---|---|
-| `pyramid` (piramide) | pirâmide / cone reto | `pg`: base — nome de figura<br>`h`: altura; por defeito `7` |
-| `pyramidApex` (piramideV) | pirâmide / cone (vértice) | `pg`: base — nome de figura<br>`apex`: vértice — nome de ponto |
-| `prism` (prisma) | prisma / cilindro reto | `pg`: base — nome de figura<br>`h`: altura; por defeito `7` |
-| `prismOblique` (prismaObl) | prisma / cilindro oblíquo (centro do topo) | `pg`: base — nome de figura<br>`top`: centro do topo — nome de ponto |
-| `prismEdge` (prismaAresta) | prisma / cilindro oblíquo (aresta lateral) | `pg`: base — nome de figura<br>`ap`: vértice A′ — nome de ponto |
-| `cube` (cubo) | cubo | `pg`: base — nome de figura |
-| `sphere` (esfera) | esfera | `ctr`: centro — nome de ponto<br>`r`: raio; por defeito `3` |
+| `pyramid` (piramide) | right pyramid / cone | `pg`: base — name of a figure<br>`h`: height; default `7` |
+| `pyramidApex` (piramideV) | pyramid / cone (apex) | `pg`: base — name of a figure<br>`apex`: apex — name of a point |
+| `prism` (prisma) | right prism / cylinder | `pg`: base — name of a figure<br>`h`: height; default `7` |
+| `prismOblique` (prismaObl) | oblique prism (top centre) | `pg`: base — name of a figure<br>`top`: top centre — name of a point |
+| `prismEdge` (prismaAresta) | oblique prism (lateral edge) | `pg`: base — name of a figure<br>`ap`: vertex A′ — name of a point |
+| `cube` (cubo) | cube | `pg`: base — name of a figure |
+| `sphere` (esfera) | sphere | `ctr`: centre — name of a point<br>`r`: radius; default `3` |
 
 </details>
 
-### 16.6 section · secção / interseção
+### 16.6 section · section / intersection
 
 <details>
-<summary>3 métodos: intersection, planeSection, lineSolid</summary>
+<summary>3 methods: intersection, planeSection, lineSolid</summary>
 
-| método | descrição | parâmetros |
+| method | description | parameters |
 |---|---|---|
-| `intersection` (inter) | interseção de dois objetos | `oA`: objeto A — nome de qualquer objeto<br>`oB`: objeto B — nome de qualquer objeto |
-| `planeSection` (seccao) | secção / truncagem por um plano | `so`: sólido — nome de sólido<br>`pl`: plano — nome de plano<br>`keep`: resultado — `"0"` só a figura da secção, `"1"` corta: fica a parte acima / à frente / à esquerda, `"2"` corta: fica a parte abaixo / atrás / à direita; por defeito `"0"` |
-| `lineSolid` (retaSolido) | interseção de reta com sólido | `lA`: reta — nome de reta<br>`so`: sólido — nome de sólido |
+| `intersection` (inter) | intersection of two objects | `oA`: object A — name of any object<br>`oB`: object B — name of any object |
+| `planeSection` (seccao) | plane section / truncation | `so`: solid — name of a solid<br>`pl`: plane — name of a plane<br>`keep`: result — `"0"` section figure only, `"1"` cut: keep above / front / left, `"2"` cut: keep below / back / right; default `"0"` |
+| `lineSolid` (retaSolido) | line through a solid | `lA`: line — name of a line<br>`so`: solid — name of a solid |
 
 </details>
 
-### 16.7 auxiliary · método auxiliar
+### 16.7 auxiliary · auxiliary method
 
 <details>
-<summary>5 métodos: rabatment, changeFrontal, changeHorizontal, rotationVertical, rotationPerpPFP</summary>
+<summary>5 methods: rabatment, changeFrontal, changeHorizontal, rotationVertical, rotationPerpPFP</summary>
 
-| método | descrição | parâmetros |
+| method | description | parameters |
 |---|---|---|
-| `rabatment` (rebat) | rebatimento de um plano | `pl`: plano — nome de plano<br>`charn`: charneira — `"h"` traço horizontal → PHP, `"f"` traço frontal → PFP; por defeito `"h"`<br>`sent`: sentido — `"1"` sentido 1, `"2"` sentido 2; por defeito `"1"`<br>`fg`: ponto ou figura (opcional) — nome de ponto ou figura; opcional<br>`modo`: operação — `"r"` rebater a figura, `"c"` contra-rebater (figura dada rebatida); por defeito `"r"`<br>`constr`: construção — `"arco"` arco, `"tri"` triângulo de rebatimento, `"ambos"` arco e triângulo, `"nada"` nenhuma; por defeito `"arco"` |
-| `changeFrontal` (mudancaF) | mudança do plano frontal (nova LT no PHP) | `src`: objeto — nome de ponto, reta, figura ou sólido<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30` |
-| `changeHorizontal` (mudancaH) | mudança do plano horizontal (nova LT no PFP) | `src`: objeto — nome de ponto, reta, figura ou sólido<br>`x`: abcissa; por defeito `2`<br>`z`: cota; por defeito `4`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30` |
-| `rotationVertical` (rotacaoV) | rotação (eixo vertical) | `src`: objeto — nome de ponto, reta, figura ou sólido<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`rot`: ângulo de rotação (°); por defeito `90` |
-| `rotationPerpPFP` (rotacaoT) | rotação (eixo de topo) | `src`: objeto — nome de ponto, reta, figura ou sólido<br>`x`: abcissa; por defeito `2`<br>`z`: cota; por defeito `4`<br>`rot`: ângulo de rotação (°); por defeito `90` |
+| `rabatment` (rebat) | rebatment of a plane | `pl`: plane — name of a plane<br>`charn`: hinge — `"h"` horizontal trace → PHP, `"f"` frontal trace → PFP; default `"h"`<br>`sent`: direction — `"1"` direction 1, `"2"` direction 2; default `"1"`<br>`fg`: point or figure (optional) — name of a point or figure; optional<br>`modo`: operation — `"r"` rebat the figure, `"c"` counter-rebat (figure given rebatted); default `"r"`<br>`constr`: construction — `"arco"` arc, `"tri"` rebatment triangle, `"ambos"` arc and triangle, `"nada"` none; default `"arco"` |
+| `changeFrontal` (mudancaF) | change of the frontal plane (new ground line in PHP) | `src`: object — name of a point, line, figure or solid<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30` |
+| `changeHorizontal` (mudancaH) | change of the horizontal plane (new ground line in PFP) | `src`: object — name of a point, line, figure or solid<br>`x`: abscissa; default `2`<br>`z`: height; default `4`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30` |
+| `rotationVertical` (rotacaoV) | rotation (vertical axis) | `src`: object — name of a point, line, figure or solid<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`rot`: rotation angle (°); default `90` |
+| `rotationPerpPFP` (rotacaoT) | rotation (axis perpendicular to PFP) | `src`: object — name of a point, line, figure or solid<br>`x`: abscissa; default `2`<br>`z`: height; default `4`<br>`rot`: rotation angle (°); default `90` |
 
 </details>
 
-### 16.8 shadow · sombra
+### 16.8 shadow · shadow
 
 <details>
-<summary>2 métodos: conventional, vector</summary>
+<summary>2 methods: conventional, vector</summary>
 
-| método | descrição | parâmetros |
+| method | description | parameters |
 |---|---|---|
-| `conventional` (conv) | luz convencional | `ob`: objeto (opcional) — nome de ponto, reta, figura ou sólido; opcional<br>`rays`: raios luminosos — `"0"` não, `"1"` sim; por defeito `"0"`<br>`tg`: planos tangentes — `"0"` não, `"1"` traços, `"2"` traços e superfície; por defeito `"0"`<br>`sepr`: separatriz — `"0"` não, `"1"` sim; por defeito `"0"`<br>`own`: sombra própria — `"0"` não, `"1"` sim; por defeito `"0"` |
-| `vector` (vetor) | direção luminosa dada | `lx`: luz x; por defeito `-1`<br>`ly`: luz y; por defeito `-1`<br>`lz`: luz z; por defeito `-1`<br>`ob`: objeto (opcional) — nome de ponto, reta, figura ou sólido; opcional<br>`rays`: raios luminosos — `"0"` não, `"1"` sim; por defeito `"0"`<br>`tg`: planos tangentes — `"0"` não, `"1"` traços, `"2"` traços e superfície; por defeito `"0"`<br>`sepr`: separatriz — `"0"` não, `"1"` sim; por defeito `"0"`<br>`own`: sombra própria — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `conventional` (conv) | conventional light | `ob`: object (optional) — name of a point, line, figure or solid; optional<br>`rays`: light rays — `"0"` no, `"1"` yes; default `"0"`<br>`tg`: tangent planes — `"0"` no, `"1"` traces, `"2"` traces and surface; default `"0"`<br>`sepr`: separatrix — `"0"` no, `"1"` yes; default `"0"`<br>`own`: own shadow — `"0"` no, `"1"` yes; default `"0"` |
+| `vector` (vetor) | given light direction | `lx`: light x; default `-1`<br>`ly`: light y; default `-1`<br>`lz`: light z; default `-1`<br>`ob`: object (optional) — name of a point, line, figure or solid; optional<br>`rays`: light rays — `"0"` no, `"1"` yes; default `"0"`<br>`tg`: tangent planes — `"0"` no, `"1"` traces, `"2"` traces and surface; default `"0"`<br>`sepr`: separatrix — `"0"` no, `"1"` yes; default `"0"`<br>`own`: own shadow — `"0"` no, `"1"` yes; default `"0"` |
 
 </details>
 
-## 17. Relação com o código MS1.
+## 17. Relation to the MS1. code
 
-O código `MS1.…` da caixa "Código do exercício" é uma forma compacta e comprimida do mesmo conteúdo, pensada para copiar e colar numa mensagem. Continua a funcionar e não é substituído por este formato. O formato JSON é a forma legível, documentada e estável. Os dois abrem na mesma caixa.
+The `MS1.…` code in the "Exercise code" box is a compact, compressed form of the same content, meant to be copied and pasted into a message. It still works and is not replaced by this format. The JSON format is the readable, documented and stable form. Both open in the same box.

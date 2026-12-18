@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.19.3: especificação em inglês e português, geradas da mesma fonte (src/spec.en.md e src/spec.md): FORMAT.md (inglês) e FORMAT.pt.md, format.html e formato.html, cada uma com ligação para a outra. Na app, a janela da especificação abre na língua da interface (português, ou inglês nas outras línguas), com EN · PT para trocar; "abrir no GitHub" e "copiar especificação para IA" seguem essa língua.
 - 0.19.2: referência (secção 16) com subsecções 16.1–16.8 por tipo, tabelas recolhíveis (<details>, também no GitHub) e índice com subitens recolhíveis. "abrir no GitHub" leva a web/FORMAT.md no GitHub.
 - 0.19.1: especificação do formato reescrita como documento (src/spec.md: introdução, princípios, estrutura, cabeçalho, entidades, estilo, tipos com exemplos, vista, convenções, tolerância, versões, extensões, texto curto, instruções para IA, exemplo completo, referência gerada); janela própria com índice; ligação "ⓘ formato" junto ao código do exercício e no Sobre; formato.html com índice lateral.
 - 0.19.0: formato aberto de exercício (FORMAT.md, formato.html): JSON com chaves em inglês e cabeçalho opcional, lista solta, texto curto (A(3;2;4), reta r = A B, I = r ∩ α) em inglês e português; leitura tolerante com avisos; abrir por colar, ficheiro ou arrastar; exportar .json (no código do exercício e na janela de exportar); "copiar especificação para IA" no Sobre. O MS1. continua a funcionar.

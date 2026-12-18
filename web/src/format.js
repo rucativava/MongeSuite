@@ -130,16 +130,21 @@ function fmtApply(r){S.step=null;S.ents=r.ents;S.nid=Math.max(0,...r.ents.map(e=
  if(Array.isArray(v.light)&&v.light.length===3&&v.light.every(n=>typeof n==='number'&&isFinite(n)))S.light=v.light;
  S.title=(r.meta&&r.meta.title)||'';commit(true);if(Number.isInteger(v.step))setStep(v.step)}
 
-/* ---- the specification: src/spec.md (→ FMT_DOC in src/specdoc.js) + generated reference ---- */
-function fmtSpec(){const P_=T.pt,EN=T.en,f=P_.f||{},sel=P_.sel||{},ty=P_.ty||{},K=P_.K||{};
- const kindOf=r=>({caster:'ponto, reta, figura ou sólido',any:'qualquer objeto',src:'ponto, reta, figura ou sólido',figure:'ponto ou figura',point:'ponto',line:'reta',plane:'plano',polygon:'figura',solid:'sólido',rebat:'método auxiliar'})[r]||r;
- const fdoc=(k,kk)=>{let d=f[k]||k;if(REFK[k])d+=' — nome de '+kindOf(REFK[k]);
+/* ---- the specification: src/spec.md (pt) and src/spec.en.md (en) → FMT_DOCS in src/specdoc.js, + generated reference ---- */
+var FMT_URLS={pt:'https://github.com/rucativava/MongeSuite/blob/main/web/FORMAT.pt.md',en:FMT_URL};
+function fmtLang(l){return l==='pt'?'pt':'en'}
+function fmtSpec(lang){lang=fmtLang(lang||(typeof S!=='undefined'&&S.lang)||'en');const pt=lang==='pt',P_=T[lang],f=P_.f||{},sel=P_.sel||{},ty=P_.ty||{},K=P_.K||{};
+ const W=pt?{caster:'ponto, reta, figura ou sólido',any:'qualquer objeto',src:'ponto, reta, figura ou sólido',figure:'ponto ou figura',point:'ponto',line:'reta',plane:'plano',polygon:'figura',solid:'sólido',rebat:'método auxiliar',nameOf:'nome de',open:'abertura em',or:'ou',def:'por defeito',opt:'opcional',pl:' (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)',m1:' método',mn:' métodos',hd:'| método | descrição | parâmetros |'}
+  :{caster:'a point, line, figure or solid',any:'any object',src:'a point, line, figure or solid',figure:'a point or figure',point:'a point',line:'a line',plane:'a plane',polygon:'a figure',solid:'a solid',rebat:'an auxiliary method',nameOf:'name of',open:'opening in',or:'or',def:'default',opt:'optional',pl:' (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)',m1:' method',mn:' methods',hd:'| method | description | parameters |'};
+ const kindOf=r=>W[r]||r;
+ const fdoc=(k,kk)=>{let d=f[k]||k;if(REFK[k])d+=' — '+W.nameOf+' '+kindOf(REFK[k]);
   if(SELK.has(k)&&sel[k])d+=' — '+Object.entries(sel[k]).map(([a,b])=>'`"'+a+'"` '+b).join(', ');
-  if(ANG.has(k))d+='; abertura em `'+k+'o`: `"e"` ou `"d"`';if(k==='pl'&&kk==='polygon')d+=' (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)';
-  if(DEF[k]!==undefined&&DEF[k]!==''&&!REFK[k])d+='; por defeito `'+JSON.stringify(DEF[k])+'`';if(OPTIONAL.has(k))d+='; opcional';return d};
- let ref='',ki=0;for(const k of KORDER){const nm=Object.keys(TYPES[k]).length;ref+='\n### 16.'+(++ki)+' '+FMT_KIND[k]+' · '+(K[k]||k)+'\n\n<details>\n<summary>'+nm+(nm===1?' método':' métodos')+': '+Object.keys(TYPES[k]).map(t=>FMT_M[k][t]).join(', ')+'</summary>\n\n| método | descrição | parâmetros |\n|---|---|---|\n';
+  if(ANG.has(k))d+='; '+W.open+' `'+k+'o`: `"e"` '+W.or+' `"d"`';if(k==='pl'&&kk==='polygon')d+=W.pl;
+  if(DEF[k]!==undefined&&DEF[k]!==''&&!REFK[k])d+='; '+W.def+' `'+JSON.stringify(DEF[k])+'`';if(OPTIONAL.has(k))d+='; '+W.opt;return d};
+ let ref='',ki=0;for(const k of KORDER){const nm=Object.keys(TYPES[k]).length;ref+='\n### 16.'+(++ki)+' '+FMT_KIND[k]+' · '+(K[k]||k)+'\n\n<details>\n<summary>'+nm+(nm===1?W.m1:W.mn)+': '+Object.keys(TYPES[k]).map(t=>FMT_M[k][t]).join(', ')+'</summary>\n\n'+W.hd+'\n|---|---|---|\n';
   for(const t in TYPES[k]){const L=(ty[k]&&ty[k][t])||t;ref+='| `'+FMT_M[k][t]+'` ('+t+') | '+L+' | '+TYPES[k][t].map(p=>'`'+p+'`: '+fdoc(p,k)).join('<br>')+' |\n'}ref+='\n</details>\n'}
- return String(typeof FMT_DOC==='string'?FMT_DOC:'').replace(/\{\{VERSION\}\}/g,FMT_VERSION).replace(/\{\{APPVERSION\}\}/g,typeof VERSION==='string'?VERSION:'').replace('{{REFERENCE}}',ref.trim())}
+ const doc=typeof FMT_DOCS==='object'&&FMT_DOCS?FMT_DOCS[lang]:'';
+ return String(doc||'').replace(/\{\{VERSION\}\}/g,FMT_VERSION).replace(/\{\{APPVERSION\}\}/g,typeof VERSION==='string'?VERSION:'').replace('{{REFERENCE}}',ref.trim())}
 /* minimal Markdown → HTML for the spec (headings with ids, lists, tables, ~~~ code, `code`, **bold**) */
 function fmtHTML(md,idp){const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const inl=s=>esc(s).replace(/&lt;br&gt;/g,'<br>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
