@@ -115,7 +115,7 @@ function exPrint(sh){let r=document.getElementById('printroot');if(r)r.remove();
  st.textContent=`#printroot{display:none}@page{size:${n2(sh.W)}mm ${n2(sh.H)}mm;margin:0}@media print{html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#printroot){display:none!important}#printroot{display:block!important}#printroot svg{display:block;width:${n2(sh.W)}mm;height:${n2(sh.H)}mm}}`;
  const done=()=>{removeEventListener('afterprint',done);const q=document.getElementById('printroot');if(q)q.remove()};addEventListener('afterprint',done);setTimeout(()=>{try{print()}catch(e){}},60)}
 async function exRun(fmt){const sh=exSheet();exMsg('');
- if(fmt==='svg')return exSave(exName('svg'),exSVG(sh),'image/svg+xml');if(fmt==='dxf')return exSave(exName('dxf'),exDXF(sh),'application/dxf');
+ if(fmt==='json')return exSave(exName('json'),fmtJSON(EXO.title||''),'application/json');if(fmt==='svg')return exSave(exName('svg'),exSVG(sh),'image/svg+xml');if(fmt==='dxf')return exSave(exName('dxf'),exDXF(sh),'application/dxf');
  if(['ar','zh','ja'].includes(S.lang))return exPrint(sh);
  const b=document.querySelector('#expm [data-fmt="pdf"]');if(b){b.disabled=true;b.textContent='PDF…'}
  try{const blob=await exPDF(sh);await exSave(exName('pdf'),blob,'application/pdf')}catch(e){console.error(e);exMsg('PDF: '+(e&&e.type==='error'?tr().ex[9]:(e&&e.message||e)));try{exPrint(sh)}catch(_){}}finally{if(b&&b.isConnected){b.disabled=false;b.textContent='PDF'}}}
@@ -133,5 +133,5 @@ function showExport(on){let m=document.getElementById('expm');if(!on){if(m)m.rem
  <h3>${X[2]}</h3>${seg('eo',EXO.or,[['p',X[3]],['l',X[4]]])}
  <h3>${X[5]}</h3><input id="extitle" value="${xe(EXO.title)}" placeholder="${xe(t.presets[S.preset]||'')}">
  <p class="cp">${X[6]}</p><p class="cp exmsg" role="status" aria-live="polite"></p>
- <div class="exf"><button data-fmt="pdf">PDF</button><button data-fmt="svg">SVG</button><button data-fmt="dxf">DXF</button></div></div>`;
+ <div class="exf"><button data-fmt="pdf">PDF</button><button data-fmt="svg">SVG</button><button data-fmt="dxf">DXF</button><button data-fmt="json">JSON</button></div></div>`;
  const f=m.querySelector('[data-fmt="pdf"]');if(f)f.focus()}

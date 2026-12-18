@@ -68,7 +68,7 @@ label input,label select{margin-top:2px}
 .eh{display:grid;grid-template-columns:12px 12px 14px minmax(0,1fr) 26px 26px;gap:6px;align-items:center;padding:6px 8px;cursor:pointer}
 .eh .sm{color:var(--mu);font-size:11px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw{width:12px;height:12px;min-height:0;padding:0;display:block;border:1px solid var(--fg);cursor:pointer}
-.pal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;padding:0 8px 8px 28px;min-width:0}.pal button{width:100%;height:auto;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:1px solid transparent}.pal .br{grid-column:1/-1;height:2px}.pal .lws{grid-column:1/-1;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:3px;align-items:center;margin-top:5px}.pal .lws span{font-size:11px;color:var(--mu);padding-inline-end:6px}.pal .lws button{aspect-ratio:auto;height:22px;border:1px solid var(--dim);display:flex;align-items:center;padding:0 6px;background:none}.pal .lws button.on{border-color:var(--fg);outline:0}.pal .lws i{display:block;width:100%}.pal .cx{position:relative;width:100%;aspect-ratio:1;min-width:0;box-sizing:border-box;border:1px solid var(--dim);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;cursor:pointer;color:#ddd}.pal .cx input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;border:0;cursor:pointer}.pal .cx.on{outline:1px solid var(--fg);outline-offset:-3px}.pal button.on{border-color:var(--fg);outline:1px solid #000;outline-offset:-3px}
+.pal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;padding:0 8px 8px 28px;min-width:0}.pal button{width:100%;height:auto;aspect-ratio:1;min-width:0;min-height:0;padding:0;border:1px solid transparent}.pal .br{grid-column:1/-1;height:2px}label.fbtn{display:inline-flex;align-items:center;border:1px solid var(--fg);padding:0 8px;min-height:26px;font-size:12px;color:var(--fg);cursor:pointer}label.fbtn:hover{background:var(--sel)}.pal .lws{grid-column:1/-1;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:3px;align-items:center;margin-top:5px}.pal .lws span{font-size:11px;color:var(--mu);padding-inline-end:6px}.pal .lws button{aspect-ratio:auto;height:22px;border:1px solid var(--dim);display:flex;align-items:center;padding:0 6px;background:none}.pal .lws button.on{border-color:var(--fg);outline:0}.pal .lws i{display:block;width:100%}.pal .cx{position:relative;width:100%;aspect-ratio:1;min-width:0;box-sizing:border-box;border:1px solid var(--dim);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;cursor:pointer;color:#ddd}.pal .cx input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;border:0;cursor:pointer}.pal .cx.on{outline:1px solid var(--fg);outline-offset:-3px}.pal button.on{border-color:var(--fg);outline:1px solid #000;outline-offset:-3px}
 .ik{display:block;flex:none}.addb{display:inline-flex;gap:6px;align-items:center}.eh .ik{color:var(--mu)}
 .nmr{display:flex;gap:4px;margin-top:2px}.nmr input{margin-top:0;flex:1;min-width:0}.ic.gk{width:34px;min-height:30px;border-color:var(--fg);font-size:11px}.ic.gk.on{background:var(--fg);color:var(--bg)}
 .gkp{padding:6px 0 4px}.gkp button{width:26px;height:26px;color:var(--fg);border:1px solid var(--dim);background:transparent;font-size:13px}.gkp button:hover{border-color:var(--fg)}
@@ -254,7 +254,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.18.0',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.19.0',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -678,6 +678,8 @@ ja:['このツールについて','これは何か','ブラウザで動く、イ
 {const BW={pt:'preto e branco',en:'black and white',es:'blanco y negro',it:'bianco e nero',fr:'noir et blanc',de:'schwarz-weiß',cs:'černobíle',hr:'crno-bijelo',sl:'črno-belo',sr:'crno-belo',hu:'fekete-fehér',pl:'czarno-białe',el:'ασπρόμαυρο',ru:'чёрно-белое',tr:'siyah beyaz',ar:'أبيض وأسود',zh:'黑白',ja:'白黒'};for(const k in BW){const L=k==='pt'||k==='en'?T[k]:L10N[k];if(L&&L.show)L.show.bw=BW[k]}}
 {const FO={pt:'rotação do PFP',en:'frontal plane rotation',es:'rotación del PV',it:'rotazione del PV',fr:'rotation du PF',de:'Drehung der Aufrisstafel',cs:'otočení nárysny',hr:'rotacija nacrtne ravnine',sl:'zasuk narisne ravnine',sr:'rotacija frontalne ravni',hu:'a második képsík forgatása',pl:'obrót rzutni pionowej',el:'περιστροφή κατακόρυφου επιπέδου',ru:'поворот фронтальной плоскости',tr:'düşey düzlemin döndürülmesi',ar:'دوران المستوي الأمامي',zh:'正立面旋转',ja:'立画面の回転'};for(const k in FO){const L=k==='pt'||k==='en'?T[k]:L10N[k];if(L)L.fold=FO[k]}}
 {const LW={pt:['espessura','fina','normal','média','grossa'],en:['weight','thin','normal','medium','thick'],es:['grosor','fino','normal','medio','grueso'],it:['spessore','sottile','normale','medio','spesso'],fr:['épaisseur','fine','normale','moyenne','épaisse'],de:['Strichstärke','dünn','normal','mittel','dick'],cs:['tloušťka','tenká','normální','střední','silná'],hr:['debljina','tanka','normalna','srednja','debela'],sl:['debelina','tanka','običajna','srednja','debela'],sr:['debljina','tanka','normalna','srednja','debela'],hu:['vastagság','vékony','normál','közepes','vastag'],pl:['grubość','cienka','normalna','średnia','gruba'],el:['πάχος','λεπτή','κανονική','μεσαία','χοντρή'],ru:['толщина','тонкая','обычная','средняя','толстая'],tr:['kalınlık','ince','normal','orta','kalın'],ar:['السماكة','رفيع','عادي','متوسط','سميك'],zh:['线宽','细','正常','中','粗'],ja:['線の太さ','細','標準','中','太']};for(const k in LW){const L=k==='pt'||k==='en'?T[k]:L10N[k];if(L){L.lwE=LW[k][0];L.lwN=LW[k].slice(1)}}}
+{const FM={pt:{fmtPh:'Código MS1., JSON ou texto (ex.: A(3;2;4))',fmtFile:'ficheiro…',fmtW:'Avisos',fmtH:'Formato de exercício',fmtP:'Os exercícios podem ser escritos fora da MongeSuite, à mão ou por uma IA, num formato aberto (JSON ou texto curto). Cola-os no código do exercício, abre o ficheiro ou arrasta-o para a página. Para uma IA: copia a especificação e cola-a junto com o enunciado.',fmtLink:'especificação do formato',fmtCopy:'copiar especificação para IA',fmtCopied:'copiada ✓',fmtSave:'Guardar o exercício num ficheiro .json (formato aberto)'},
+ en:{fmtPh:'MS1. code, JSON or text (e.g. A(3;2;4))',fmtFile:'file…',fmtW:'Warnings',fmtH:'Exercise format',fmtP:'Exercises can be written outside MongeSuite, by hand or by an AI, in an open format (JSON or short text). Paste them into the exercise code, open the file or drop it on the page. For an AI: copy the specification and paste it together with the problem statement.',fmtLink:'format specification',fmtCopy:'copy specification for AI',fmtCopied:'copied ✓',fmtSave:'Save the exercise as a .json file (open format)'}};for(const k in FM)Object.assign(T[k],FM[k])}
 const LANGN={pt:'Português',en:'English',es:'Español',it:'Italiano',fr:'Français',de:'Deutsch',cs:'Čeština',hr:'Hrvatski',sl:'Slovenščina',sr:'Srpski',hu:'Magyar',pl:'Polski',el:'Ελληνικά',ru:'Русский',tr:'Türkçe',ar:'العربية',zh:'中文',ja:'日本語'};
 const LORDER='cs de en es fr hr it hu pl pt sl sr tr el ru ar zh ja'.split(' ');
 {const merge=(b,o)=>{const r=Array.isArray(b)?[...b]:{...b};for(const k in o){const v=o[k];r[k]=v&&typeof v==='object'&&!Array.isArray(v)&&b&&typeof b[k]==='object'?merge(b[k],v):v}return r};
@@ -1527,7 +1529,7 @@ function exPrint(sh){let r=document.getElementById('printroot');if(r)r.remove();
  st.textContent=`#printroot{display:none}@page{size:${n2(sh.W)}mm ${n2(sh.H)}mm;margin:0}@media print{html,body{height:auto!important;overflow:visible!important;background:#fff!important}body>*:not(#printroot){display:none!important}#printroot{display:block!important}#printroot svg{display:block;width:${n2(sh.W)}mm;height:${n2(sh.H)}mm}}`;
  const done=()=>{removeEventListener('afterprint',done);const q=document.getElementById('printroot');if(q)q.remove()};addEventListener('afterprint',done);setTimeout(()=>{try{print()}catch(e){}},60)}
 async function exRun(fmt){const sh=exSheet();exMsg('');
- if(fmt==='svg')return exSave(exName('svg'),exSVG(sh),'image/svg+xml');if(fmt==='dxf')return exSave(exName('dxf'),exDXF(sh),'application/dxf');
+ if(fmt==='json')return exSave(exName('json'),fmtJSON(EXO.title||''),'application/json');if(fmt==='svg')return exSave(exName('svg'),exSVG(sh),'image/svg+xml');if(fmt==='dxf')return exSave(exName('dxf'),exDXF(sh),'application/dxf');
  if(['ar','zh','ja'].includes(S.lang))return exPrint(sh);
  const b=document.querySelector('#expm [data-fmt="pdf"]');if(b){b.disabled=true;b.textContent='PDF…'}
  try{const blob=await exPDF(sh);await exSave(exName('pdf'),blob,'application/pdf')}catch(e){console.error(e);exMsg('PDF: '+(e&&e.type==='error'?tr().ex[9]:(e&&e.message||e)));try{exPrint(sh)}catch(_){}}finally{if(b&&b.isConnected){b.disabled=false;b.textContent='PDF'}}}
@@ -1545,8 +1547,250 @@ function showExport(on){let m=document.getElementById('expm');if(!on){if(m)m.rem
  <h3>${X[2]}</h3>${seg('eo',EXO.or,[['p',X[3]],['l',X[4]]])}
  <h3>${X[5]}</h3><input id="extitle" value="${xe(EXO.title)}" placeholder="${xe(t.presets[S.preset]||'')}">
  <p class="cp">${X[6]}</p><p class="cp exmsg" role="status" aria-live="polite"></p>
- <div class="exf"><button data-fmt="pdf">PDF</button><button data-fmt="svg">SVG</button><button data-fmt="dxf">DXF</button></div></div>`;
+ <div class="exf"><button data-fmt="pdf">PDF</button><button data-fmt="svg">SVG</button><button data-fmt="dxf">DXF</button><button data-fmt="json">JSON</button></div></div>`;
  const f=m.querySelector('[data-fmt="pdf"]');if(f)f.focus()}
+/* ---------- open exercise format (MongeSuite JSON + short text) ----------
+   Spec: FORMAT.md / formato.html (generated from fmtSpec()). Keys in English; the
+   header is optional; unknown keys warn, x-* keys are ignored; one bad entity never
+   stops the rest. */
+var FMT_VERSION='1.0.0';
+var FMT_KIND={point:'point',line:'line',plane:'plane',polygon:'polygon',solid:'solid',section:'section',rebat:'auxiliary',shadow:'shadow'};
+var FMT_M={
+ point:{coords:'coords',bissetor:'onBisector',naReta:'onLine',noPlano:'onPlane',interRetaPlano:'linePlane',interRetas:'lineLine',traco:'trace',naFace1:'onFaceTop',naFace2:'onFaceFront',medio:'midpoint',distancia:'atDistance',rebatido:'rabatted',contraRebatido:'counterRabatted'},
+ line:{horizontal:'horizontal',frontal:'frontal',topo:'perpPFP',vertical:'vertical',fh:'parallelLT',perfil:'profile',perfilAng:'profileAngle',obliqua:'oblique',angulos:'angles',passante:'throughLT',pontos:'twoPoints',paralela:'parallel',perpPlano:'perpendicular',maiorDeclive:'steepest',maiorInclinacao:'steepestFrontal',interPlanos:'planePlane',segmento:'segment',segPontos:'segmentPoints',segComp:'segmentLength'},
+ plane:{horizontal:'horizontal',frontal:'frontal',perfil:'profile',topo:'perpPFP',vertical:'perpPHP',rampa:'ramp',rampaPonto:'rampPoint',rampaPontos:'rampPoints',rampaAngulo:'rampAngle',passante:'throughLT',passantePonto:'throughLTPoint',obliquo:'oblique',obliquoTraco:'obliqueTrace',perpBissetor:'perpBisector',tresPontos:'threePoints',retaPonto:'linePoint',duasRetas:'twoLines',maiorDeclive:'fromSteepest',maiorInclinacao:'fromSteepestFrontal',paralelo:'parallel',perpReta:'perpendicular',bissetor:'bisector'},
+ polygon:{regular:'regular',vertice:'centreVertex',lado:'side',verticeLado:'vertexSide',verticeRaio:'vertexRadius',diagonal:'diagonal',retangulo:'rectangle',losango:'rhombus',circulo:'circle',pontos:'points'},
+ solid:{piramide:'pyramid',piramideV:'pyramidApex',prisma:'prism',prismaObl:'prismOblique',prismaAresta:'prismEdge',cubo:'cube',esfera:'sphere'},
+ section:{inter:'intersection',seccao:'planeSection',retaSolido:'lineSolid'},
+ rebat:{rebat:'rabatment',mudancaF:'changeFrontal',mudancaH:'changeHorizontal',rotacaoV:'rotationVertical',rotacaoT:'rotationPerpPFP'},
+ shadow:{conv:'conventional',vetor:'vector'}};
+var FMT_W={thin:.6,normal:1,medium:1.6,thick:2.4};
+/* words accepted for kinds and weights (en + pt first, then a few others); compared without accents/case */
+var FMT_KW={point:'point ponto punto punkt pt',line:'line linha reta recta retta droite gerade linea segment segmento',plane:'plane plano piano plan ebene',polygon:'polygon figure figura poligono polygone',solid:'solid solido solide korper',section:'section seccao secao interseccao intersecao intersection sezione schnitt',rebat:'auxiliary aux rabatment rebatimento metodo method',shadow:'shadow sombra ombre schatten'};
+var FMT_WW={thin:'thin fina fino fine',normal:'normal regular',medium:'medium media medio moyenne mittel',thick:'thick grossa grosso bold epaisse dick'};
+function fmtNorm(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function fmtKind(w){const n=fmtNorm(w);for(const k in FMT_KIND)if(n===k||n===fmtNorm(FMT_KIND[k])||FMT_KW[k].split(' ').includes(n))return k;return null}
+function fmtMethod(k,w){if(w==null||w==='')return null;const n=fmtNorm(w).replace(/[\s_-]/g,'');for(const t in FMT_M[k])if(fmtNorm(t)===n||fmtNorm(FMT_M[k][t])===n)return t;return null}
+function fmtWeight(w){if(typeof w==='number'&&isFinite(w))return w>2?2.4:w>1.3?1.6:w<.8?.6:1;const n=fmtNorm(w);for(const k in FMT_W)if(FMT_WW[k].split(' ').includes(n))return FMT_W[k];return null}
+function fmtWName(lw){let b='normal',d=9;for(const k in FMT_W){const x=Math.abs(FMT_W[k]-(+lw||1));if(x<d){d=x;b=k}}return b}
+const FMT_RESERVED=new Set(['type','kind','method','by','name','id','style','visible','hidden','params','castshadow','note','label','color','weight']);
+
+/* ---- export: app state → document ---- */
+function fmtDoc(title){const names={},cnt={};for(const e of S.ents)cnt[e.name]=(cnt[e.name]||0)+1;for(const e of S.ents)names[e.id]=cnt[e.name]>1?e.id:e.name;
+ const ref=x=>{const s=String(x);if(s[0]==='@')return s;const[id,ix]=s.split('#');const n=names[+id];return n==null?s:(ix!=null?n+'#'+ix:n)};
+ const ents=S.ents.map(e=>{const o={type:FMT_KIND[e.k],method:FMT_M[e.k][e.type]||e.type,name:e.name};if(Object.values(cnt).some(n=>n>1))o.id=e.id;
+  const F=TYPES[e.k][e.type]||[];for(const k of Object.keys(e.v)){if(k==='lw')continue;const x=e.v[k];if(x===''||x==null)continue;if(!F.includes(k)&&x===DEF[k])continue;o[k]=REFK[k]?ref(x):x}
+  o.style={color:colOf(e.c),weight:fmtWName(e.v.lw)};o.visible=!e.hide;if(e.sh)o.castShadow=true;return o});
+ const d={format:'mongesuite',version:FMT_VERSION,meta:{title:title||'',generator:'MongeSuite '+VERSION,created:new Date().toISOString().slice(0,10),lang:S.lang},units:'cm',entities:ents,
+  view:{perspective:S.pm||'con',ppp:!!S.show.ppp,fold:S.fold||0,light:S.light||[-1,-1,-1],step:S.step==null?null:S.step}};
+ if(!d.meta.title)delete d.meta.title;return d}
+function fmtJSON(title){const d=fmtDoc(title),E=d.entities;d.entities='@@E@@';return JSON.stringify(d,null,1).replace('"@@E@@"','[\n'+E.map(e=>'  '+JSON.stringify(e).replace(/","/g,'", "').replace(/,"/g,', "').replace(/":/g,'": ')).join(',\n')+'\n ]')}
+
+/* ---- tolerant parsing ---- */
+function fmtLoose(txt){let s=String(txt).replace(/^\uFEFF/,'').trim();const f=s.match(/```[a-z]*\s*\n([\s\S]*?)```/i);if(f)s=f[1].trim();
+ try{return JSON.parse(s)}catch(_){}
+ let r='',q=null;for(let i=0;i<s.length;i++){const c=s[i];if(q){r+=c;if(c==='\\'){r+=s[++i]||'';continue}if(c===q)q=null;continue}
+  if(c==='"'||c==="'"){q=c;r+=c;continue}if(c==='/'&&s[i+1]==='/'){while(i<s.length&&s[i]!=='\n')i++;r+='\n';continue}if(c==='/'&&s[i+1]==='*'){i=s.indexOf('*/',i+2);if(i<0)break;i++;continue}r+=c}
+ r=r.replace(/'((?:[^'\\]|\\.)*)'/g,(m,b)=>'"'+b.replace(/"/g,'\\"')+'"').replace(/([{,]\s*)([A-Za-z_$][\w$-]*)\s*:/g,'$1"$2":').replace(/,\s*([}\]])/g,'$1');
+ return JSON.parse(r)}
+
+/* ---- import: document (or bare list) → entities, with warnings ---- */
+function fmtRead(o){const W=[];if(Array.isArray(o))o={entities:o};if(!o||typeof o!=='object')throw new Error('no entities');
+ const list=o.entities||o.entidades||o.objects||o.elements;if(!Array.isArray(list))throw new Error('no entities');
+ if(o.format&&fmtNorm(o.format)!=='mongesuite')W.push('format "'+o.format+'"');
+ if(o.version&&+String(o.version).split('.')[0]>+FMT_VERSION.split('.')[0])W.push('version '+o.version+' > '+FMT_VERSION);
+ for(const k in o)if(!['format','version','meta','statement','units','entities','entidades','objects','elements','view','steps'].includes(k)&&!/^x-/i.test(k))W.push('? '+k);
+ if(o.units&&!/^cm$/i.test(o.units))W.push('units '+o.units+' (cm)');
+ const ents=[],byName={},used=new Set();let nid=1;
+ const pre=list.map((x,i)=>{const id=Number.isInteger(+x?.id)&&x?.id!==''&&x?.id!=null&&!used.has(+x.id)?+x.id:null;if(id!=null)used.add(id);return id});
+ const nextId=()=>{while(used.has(nid))nid++;used.add(nid);return nid};
+ const look=(x,kind)=>{if(x==null||x==='')return'';if(typeof x==='number'){return byId[x]!=null?String(x):(W.push('ref '+x),'')}const s=String(x).trim();if(s[0]==='@')return s;
+  const[n,ix]=s.split('#');const e=byName[n]||byName[fmtNorm(n)];if(!e){W.push('ref "'+s+'"');return''}return String(e.id)+(ix!=null?'#'+ix:'')};
+ const byId={};
+ list.forEach((x,i)=>{try{if(!x||typeof x!=='object')throw new Error('not an object');
+   const L={};for(const k in x)L[fmtNorm(k)]=x[k];if(x.params&&typeof x.params==='object')for(const k in x.params)L[fmtNorm(k)]=x.params[k];
+   const k=fmtKind(L.type??L.kind);if(!k)throw new Error('type "'+(L.type??L.kind)+'"');
+   let t=fmtMethod(k,L.method??L.by);if(!t){if(L.method!=null||L.by!=null)throw new Error('method "'+(L.method??L.by)+'"');t=k==='point'&&'x'in L&&'y'in L&&'z'in L?'coords':DEFTYPE[k]}
+   const F=TYPES[k][t],v={...DEF};const fl={};for(const f of[...F,...Object.keys(DEF)])fl[fmtNorm(f)]=f;
+   for(const kk in L){if(FMT_RESERVED.has(kk)||/^x-/.test(kk))continue;const f=fl[kk];if(!f){W.push((x.name||'#'+(i+1))+': ? '+kk);continue}
+    let val=L[kk];if(REFK[f]){v[f]=look(val,REFK[f]);continue}
+    if(typeof DEF[f]==='number'||(DEF[f]==null&&!SELK.has(f))){const n=typeof val==='number'?val:parseFloat(String(val).replace(',','.'));if(isFinite(n))v[f]=n;else W.push((x.name||'#'+(i+1))+': '+kk+'='+val);continue}
+    if(typeof val==='boolean')val=val?'1':'0';v[f]=String(val)}
+   const st=x.style&&typeof x.style==='object'?x.style:{},wv=st.weight??x.weight;if(wv!=null){const w=fmtWeight(wv);if(w)v.lw=w;else W.push((x.name||'')+': weight '+wv)}
+   const cv=st.color??x.color;let c=ents.length%NHUE;if(cv!=null){if(typeof cv==='number'&&cv>=0)c=cv%PAL.length;else{const h=String(cv).trim().toLowerCase(),i2=PAL.findIndex(p=>p.toLowerCase()===h);c=i2>=0?i2:/^#[0-9a-f]{6}$/.test(h)?h:(W.push((x.name||'')+': color '+cv),c)}}
+   const id=pre[i]!=null?pre[i]:nextId(),name=String(x.name??'').trim().slice(0,12)||(PREF[k]||k[0])+id;
+   const e={id,k,name,type:t,v,c,hide:x.visible===false||x.hidden===true};if(x.castShadow||x.castshadow)e.sh=true;
+   ents.push(e);byId[id]=e;byName[name]=e;byName[fmtNorm(name)]=e}catch(err){W.push('#'+(i+1)+(x&&x.name?' '+x.name:'')+': '+err.message)}});
+ if(!ents.length)throw new Error(W.join('; ')||'no entities');
+ return{ents,meta:o.meta||{},view:o.view||{},warn:W}}
+
+/* ---- short text language → document ---- */
+var FMT_INTER=/\s*(?:∩|\^|\bx\b|\binter\b|\bintersect(?:s|ion)?\b|\bcap\b)\s*/i;
+function fmtText(txt){const ents=[],meta={},W=[],kinds={};
+ const num=s=>{const n=parseFloat(String(s).replace(',','.'));return isFinite(n)&&/^[-+]?\d*[.,]?\d+$/.test(String(s).trim())?n:null};
+ const lines=String(txt).split(/\r?\n/);
+ for(let li=0;li<lines.length;li++){let line=lines[li].replace(/\s(#|\/\/).*$/,'').trim();if(!line||line[0]==='#'||line.startsWith('//'))continue;
+  let m=line.match(/^(title|titulo|título|statement|enunciado|author|autor|source|fonte)\s*:\s*(.*)$/i);
+  if(m){const k=fmtNorm(m[1]);const key={titulo:'title',enunciado:'statement',autor:'author',fonte:'source'}[k]||k;if(key==='statement')meta.statement=m[2];else meta[key]=m[2];continue}
+  try{const style={};let vis=true;
+   line=line.replace(/\b(weight|espessura|grossura)\s*[=:]\s*(\S+)/i,(_,a,b)=>{style.weight=b;return''}).replace(/\b(color|colour|cor)\s*[=:]\s*(\S+)/i,(_,a,b)=>{style.color=b;return''})
+    .replace(/(^|\s)(hidden|oculto|oculta|escondido)(?=\s|$)/i,()=>{vis=false;return' '}).trim();
+   const push=o=>{if(Object.keys(style).length)o.style=style;if(!vis)o.visible=false;ents.push(o);kinds[o.name]=fmtKind(o.type)};
+   // A(3;2;4)  ·  A = (3, 2, 4)
+   m=line.match(/^([^\s(=]+)\s*=?\s*\(\s*([-+\d.,]+)\s*[;,\s]\s*([-+\d.,]+)\s*[;,\s]\s*([-+\d.,]+)\s*\)$/);
+   if(m){const c=[m[2],m[3],m[4]].map(s=>+s.replace(',','.'));if(c.some(n=>!isFinite(n)))throw new Error('coordinates');push({type:'point',name:m[1],x:c[0],y:c[1],z:c[2]});continue}
+   // I = r ∩ α
+   m=line.match(/^(?:(\S+)\s+)?([^\s=]+)\s*=\s*([^\s∩^]+)\s*(?:∩|\^|\s+x\s+|\s+inter\s+|\s+intersect\s+|\s+cap\s+)\s*([^\s]+)(?:\s+(.*))?$/i);
+   if(m&&kinds[m[3]]!==undefined&&kinds[m[4]]!==undefined){const a=kinds[m[3]],b=kinds[m[4]],n=m[2],has=(p,q)=>(a===p&&b===q)||(a===q&&b===p),fst=p=>a===p?m[3]:m[4],snd=p=>a===p?m[4]:m[3];
+    let o;if(has('line','plane'))o={type:'point',method:'linePlane',name:n,lA:fst('line'),pl:fst('plane')};else if(a==='line'&&b==='line')o={type:'point',method:'lineLine',name:n,lA:m[3],lB:m[4]};
+    else if(a==='plane'&&b==='plane')o={type:'line',method:'planePlane',name:n,pl:m[3],pl2:m[4]};else if(has('plane','solid'))o={type:'section',method:'planeSection',name:n,so:fst('solid'),pl:fst('plane'),keep:(m[5]||'0').trim()};
+    else if(has('line','solid'))o={type:'section',method:'lineSolid',name:n,lA:fst('line'),so:fst('solid')};else o={type:'section',method:'intersection',name:n,oA:m[3],oB:m[4]};
+    if(m[1]&&fmtKind(m[1])&&fmtKind(m[1])!==fmtKind(o.type))W.push((li+1)+': '+m[1]);push(o);continue}
+   // kind name [=] [method] args…   (point A 3 2 4 · reta r = A B · plano θ = rampa 4 5 · polygon F = regular @h O n=5 s=4)
+   const tk=line.split(/[\s;]+/).filter(Boolean);if(tk[1]&&tk[1].length>1&&tk[1].endsWith('='))tk[1]=tk[1].slice(0,-1);if(tk[2]==='=')tk.splice(2,1);else if(tk[2]&&tk[2][0]==='='&&tk[2].length>1)tk[2]=tk[2].slice(1);const k=fmtKind(tk[0]);if(!k)throw new Error('?');
+   const name=tk[1];if(!name)throw new Error('name');let rest=tk.slice(2),t=null;
+   if(rest.length&&fmtMethod(k,rest[0])){t=fmtMethod(k,rest[0]);rest=rest.slice(1)}
+   if(!t&&fmtNorm(tk[0]).startsWith('segment'))t='segPontos';
+   const kv={},pos=[];for(const r of rest){const q=r.match(/^([A-Za-z]\w*)=(.*)$/);if(q)kv[q[1]]=q[2];else pos.push(r)}
+   const refs=pos.filter(p=>num(p)==null),nums=pos.filter(p=>num(p)!=null).map(num);
+   if(!t){const rk=refs.map(r=>r[0]==='@'?'plane':kinds[r]);const c=(p)=>rk.filter(x=>x===p).length;
+    t=k==='point'?(nums.length>=3?'coords':DEFTYPE.point):k==='line'?(c('point')>=2?'pontos':c('plane')===2?'interPlanos':nums.length>=6?'obliqua':DEFTYPE.line)
+     :k==='plane'?(c('point')>=3?'tresPontos':c('line')>=2?'duasRetas':c('line')===1&&c('point')===1?'retaPonto':DEFTYPE.plane)
+     :k==='polygon'?(c('point')>=3&&!c('plane')?'pontos':c('point')===1&&nums.length===1&&c('plane')?'circulo':DEFTYPE.polygon)
+     :k==='solid'?(c('polygon')&&c('point')?'piramideV':c('point')===1&&nums.length===1?'esfera':DEFTYPE.solid)
+     :k==='section'?(c('solid')&&c('plane')?'seccao':c('solid')&&c('line')?'retaSolido':'inter'):DEFTYPE[k]}
+   const F=TYPES[k][t],o={type:k,method:t,name};
+   let ri=0,ni=0;for(const f of F){if(f in kv)continue;if(REFK[f]){if(f==='at'&&!refs.length)continue;if(ri<refs.length){const want=REFK[f],r=refs[ri];const rk=r[0]==='@'?'plane':kinds[r];
+      if(['point','line','plane','polygon','solid'].includes(want)&&rk&&rk!==want&&!(want==='polygon'&&rk==='polygon'))continue;o[f]=refs[ri++]}}
+    else if(!SELK.has(f)&&ni<nums.length)o[f]=nums[ni++]}
+   if(ri<refs.length||ni<nums.length)W.push((li+1)+': '+[...refs.slice(ri),...nums.slice(ni)].join(' '));
+   Object.assign(o,kv);push(o)}catch(err){W.push((li+1)+': «'+lines[li].trim()+'»'+(err.message&&err.message!=='?'?' ('+err.message+')':''))}}
+ return{doc:{format:'mongesuite',version:FMT_VERSION,meta,entities:ents},warn:W}}
+
+/* ---- open anything: MS1./MS0. code, JSON document, bare list, short text ---- */
+async function fmtOpen(txt){const s=String(txt||'').trim();if(!s)throw new Error('empty');
+ if(/^MS[01]\./.test(s.replace(/\s+/g,'')))return{ms:true};
+ let doc=null,W=[];if(/^[\[{]|^```/.test(s)){try{doc=fmtLoose(s)}catch(e){W.push('JSON: '+e.message)}}
+ if(!doc){const r=fmtText(s);if(!r.doc.entities.length)throw new Error(W.concat(r.warn).join('; ')||'?');doc=r.doc;W=r.warn}
+ const r=fmtRead(doc);r.warn=W.concat(r.warn);return r}
+function fmtApply(r){S.step=null;S.ents=r.ents;S.nid=Math.max(0,...r.ents.map(e=>e.id))+1;S.sel=null;S.preset=null;
+ if(r.ents.some(e=>e.sh)&&!r.ents.some(e=>e.k==='shadow'))S.ents.push(shadowEnt(S.nid++,Array.isArray(r.view.light)?r.view.light:null,0,0));
+ const v=r.view||{};if(['con','iso','cav','mil'].includes(v.perspective)&&v.perspective!==S.pm){S.pm=v.perspective;try{perspCam();ctlFor('persp');setLayers()}catch(_){}}
+ if(typeof v.ppp==='boolean')S.show.ppp=v.ppp;if(typeof v.fold==='number'&&isFinite(v.fold))S.fold=Math.max(0,Math.min(90,v.fold));
+ if(Array.isArray(v.light)&&v.light.length===3&&v.light.every(n=>typeof n==='number'&&isFinite(n)))S.light=v.light;
+ S.title=(r.meta&&r.meta.title)||'';commit(true);if(Number.isInteger(v.step))setStep(v.step)}
+
+/* ---- the specification (also written to FORMAT.md / formato.html by tools/spec.js) ---- */
+function fmtSpec(){const en=T.en,f=en.f||{},sel=en.sel||{},ty=en.ty||{};
+ const fdoc=k=>{let d=f[k]||k;if(REFK[k])d+=' — name of a '+(REFK[k]==='caster'?'point, line, figure or solid':REFK[k]==='any'?'any object':REFK[k]==='src'?'point, line, figure or solid':REFK[k]==='figure'?'figure':REFK[k]);
+  const sk=sel[k]||(ANG.has(k)?null:null);if(SELK.has(k)&&sk)d+=' — one of: '+Object.entries(sk).map(([a,b])=>'"'+a+'" ('+b+')').join(', ');
+  if(ANG.has(k))d+='; side: "'+k+'o" = "e" (opens left) or "d" (opens right)';if(k==='pl')d+=' (for figures also "@h", "@f", "@p": horizontal, frontal or profile plane through the first point)';
+  if(DEF[k]!==undefined&&DEF[k]!==''&&!REFK[k])d+='; default '+JSON.stringify(DEF[k]);if(OPTIONAL.has(k))d+='; optional';return d};
+ let ref='';for(const k of KORDER){ref+='\n### '+FMT_KIND[k]+'\n';for(const t in TYPES[k]){const L=(ty[k]&&ty[k][t])||t;ref+='\n- **'+FMT_M[k][t]+'** — '+L+'\n';for(const p of TYPES[k][t])ref+='  - `'+p+'`: '+fdoc(p)+'\n'}}
+ return `# MongeSuite exercise format ${FMT_VERSION}
+
+An open, plain-text format for descriptive geometry exercises (Monge method), so that a person or any AI can write an exercise outside MongeSuite and open it in the app. Paste it into the exercise code box, load the .json file, or drop the file on the page.
+
+## Rules for AI assistants
+
+When you are asked to turn a problem statement into a MongeSuite exercise:
+
+1. Answer with one JSON document in a single \`\`\`json code block, and nothing else inside the block.
+2. Always include the header: \`"format": "mongesuite"\`, \`"version": "${FMT_VERSION}"\`, \`"meta"\` (at least \`title\`, \`source\`, \`generator\`) and \`"units": "cm"\`.
+3. Use the descriptive geometry methods below (oblique plane by its traces, ramp plane, line by two points…) instead of building everything from coordinates. Let the app compute results: use intersection, section and line-solid methods rather than computing those points yourself.
+4. Give only the data of the statement and the steps of the construction in drawing order. Objects that are only auxiliary may be \`"visible": false\`.
+5. Mark what the exercise asks for with \`"style": {"weight": "thick"}\`. Leave the rest at \`"normal"\`.
+6. If something in the statement cannot be expressed, add it in \`"statement"\` and do not invent data.
+
+## Conventions
+
+- Coordinates (abscissa; distance from PFP = y; height = z) in centimetres. Positive abscissas are to the observer's LEFT.
+- X = ground line (LT). PHP: z = 0; PFP: y = 0; PPP: x = 0. First dihedron: y ≥ 0 and z ≥ 0.
+- Conventional light: direction (-1, -1, -1).
+- Angles in degrees. An angle with the ground line also says to which side it opens: \`"ao": "e"\` (left) or \`"d"\` (right) for \`a\`; \`aho\` for \`ah\`, \`afo\` for \`af\`, \`a1o\`, \`a2o\`.
+
+## Minimal document
+
+Only \`entities\` is required; a bare list of entities also opens.
+
+\`\`\`json
+{"entities": [
+ {"type": "point", "name": "A", "x": 3, "y": 2, "z": 4},
+ {"type": "point", "name": "B", "x": -2, "y": 5, "z": 1},
+ {"type": "line", "method": "twoPoints", "name": "r", "pA": "A", "pB": "B", "style": {"weight": "thick"}}
+]}
+\`\`\`
+
+## Full document
+
+\`\`\`json
+{
+ "format": "mongesuite",
+ "version": "${FMT_VERSION}",
+ "meta": {"title": "Line and oblique plane", "author": "", "license": "", "lang": "pt", "source": "Exam 708, 2025, 1st phase, ex. 1", "created": "2026-12-18", "generator": "name of the person or AI"},
+ "statement": "Text of the statement (optional).",
+ "units": "cm",
+ "entities": [
+  {"type": "plane", "method": "oblique", "name": "α", "x0": 2, "ah": 40, "aho": "d", "af": 55, "afo": "d", "style": {"color": "#7a4fd6", "weight": "normal"}, "visible": true},
+  {"type": "point", "method": "coords", "name": "P", "x": -1, "y": 3, "z": 2, "style": {"weight": "normal"}, "visible": true},
+  {"type": "line", "method": "perpendicular", "name": "p", "at": "P", "pl": "α", "style": {"weight": "normal"}, "visible": true},
+  {"type": "point", "method": "linePlane", "name": "I", "lA": "p", "pl": "α", "style": {"weight": "thick"}, "visible": true}
+ ],
+ "view": {"perspective": "con", "ppp": false, "fold": 0, "light": [-1, -1, -1], "step": null},
+ "x-myschool": {"anything": "extensions start with x- and are kept out of the way"}
+}
+\`\`\`
+
+## Header (all optional)
+
+- \`format\`: always \`"mongesuite"\`.
+- \`version\`: version of this format (semver). Same major version = compatible.
+- \`meta\`: \`title\`, \`author\`, \`license\`, \`lang\` (pt, en, …), \`source\` (exam, book, page), \`created\` (YYYY-MM-DD), \`generator\` (who or what wrote it).
+- \`statement\`: the text of the problem.
+- \`units\`: \`"cm"\`.
+- \`view\`: \`perspective\` ("con" conical, "iso" isometric, "cav" cavalier, "mil" military), \`ppp\` (show the profile plane), \`fold\` (0–90, rotation of the PFP in the perspective), \`light\` ([x, y, z]), \`step\` (construction step to open at; null = complete).
+- \`steps\`: reserved for future use.
+- Keys that start with \`x-\` are extensions: the app ignores them silently. Any other unknown key gives a warning and is ignored.
+
+## Entities
+
+Every entity has:
+
+- \`type\`: point, line, plane, polygon, solid, section, auxiliary, shadow.
+- \`method\`: how it is defined (see the reference). If missing, a point with x, y, z is "coords"; otherwise the first method of the type is used.
+- \`name\`: unique name, used by other entities to refer to it (Greek letters are fine).
+- \`style\`: \`{"color": "#rrggbb", "weight": "thin" | "normal" | "medium" | "thick"}\`. Default weight: "normal".
+- \`visible\`: true or false (default true).
+- Optional: \`castShadow\`: true (casts a shadow with the conventional light), \`id\` (integer, only needed if two entities share a name).
+- The parameters of its method, flat in the entity (or inside \`"params": {…}\`). References to other entities are their names. A section point can be referred to as \`"XY#0"\` and \`"XY#1"\`.
+
+Entities are read in order: an entity can only refer to entities above it. Parsing is tolerant: keys and words are case-insensitive and accents are optional, trailing commas and comments are accepted, numbers can be written "3,5", and an entity with an error is skipped with a warning without stopping the others.
+
+## Short text form (by hand)
+
+One object per line. Words in English, or in Portuguese. The app converts it to the JSON above.
+
+\`\`\`
+title: Reta e plano oblíquo
+A(3;2;4)
+B(-2;5;1)
+line r = A B                      # reta r = A B
+plane α = oblique x0=2 ah=40 af=55
+I = r ∩ α   weight=thick
+P(0;4;0) hidden
+polygon F = regular @h P n=5 s=4
+solid S = pyramid F h=7           # sólido S = pirâmide F h=7
+N = S ∩ α                         # section of a solid by a plane
+\`\`\`
+
+- \`Name(x; y; z)\` is a point. \`kind name = [method] refs numbers key=value\` defines any object: names fill the method's references in order, plain numbers fill its numeric parameters in order, \`key=value\` sets any parameter.
+- \`a ∩ b\` (or \`^\`, \`x\`, \`inter\`) intersects two objects: line ∩ plane → point, line ∩ line → point, plane ∩ plane → line, plane ∩ solid → section, line ∩ solid → entry and exit points.
+- At the end of a line: \`weight=thin|normal|medium|thick\` (\`espessura=fina|normal|média|grossa\`), \`color=#rrggbb\` (\`cor=\`), \`hidden\` (\`oculto\`).
+- \`#\` or \`//\` start a comment. \`title:\`, \`statement:\`, \`author:\`, \`source:\` fill the header.
+
+## Reference: types, methods and parameters
+${ref}
+`}
 /* ---------- panel ---------- */
 const POOL={point:'ABCDEGKLMNPQRSTUVWXYZ',line:'rstuvwmnabcde',plane:'αβγδπρσθωλμν'};
 const PREF={polygon:'pg',solid:'S',section:'C',rebat:'Rb',shadow:'Sb'};
@@ -1571,8 +1815,17 @@ function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]
  const inp=`<input type="number" step="${ANG.has(k)||ANG90.has(k)?5:k==='n'?1:.5}" data-k="${k}" value="${fmt(e.v[k]??DEF[k])}" aria-label="${esc(lb)}">`;
  if(ANG.has(k))return`<label class="ang">${lb}<div>${inp}${opts(k+'o',Object.entries(t.sel.o),e.v[k+'o']??DEF[k+'o']??'e')}</div></label>`;
  return`<label>${lb}${inp}</label>`}
-function showAbout(on){let m=document.getElementById('aboutm');if(!on){if(m)m.remove();return}const a=ABOUT[S.lang]||ABOUT.en;if(!m){m=document.createElement('div');m.id='aboutm';document.body.appendChild(m);m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-x]'))showAbout(false)})}
- m.dir=S.lang==='ar'?'rtl':'ltr';m.innerHTML=`<div class="abx" role="dialog" aria-modal="true" aria-labelledby="abt"><button class="x" data-x aria-label="×">×</button><h2 id="abt">MongeSuite <span>v${VERSION}</span></h2>${[1,3,5,9].map(i=>`<h3>${a[i]}</h3><p>${a[i+1]}</p>`).join('')}<h3>${tr().views}</h3><p>${tr().tips}</p><p>${tr().conv}</p><p class="cp">${a[11]}<br><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></p></div>`;m.querySelector('.x').focus()}
+function showAbout(on){let m=document.getElementById('aboutm');if(!on){if(m)m.remove();return}const a=ABOUT[S.lang]||ABOUT.en;if(!m){m=document.createElement('div');m.id='aboutm';document.body.appendChild(m);m.addEventListener('click',ev=>{const cs=ev.target.closest('[data-copyspec]');if(cs)return copySpec(cs);if(ev.target===m||ev.target.closest('[data-x]'))showAbout(false)})}
+ m.dir=S.lang==='ar'?'rtl':'ltr';m.innerHTML=`<div class="abx" role="dialog" aria-modal="true" aria-labelledby="abt"><button class="x" data-x aria-label="×">×</button><h2 id="abt">MongeSuite <span>v${VERSION}</span></h2>${[1,3,5,9].map(i=>`<h3>${a[i]}</h3><p>${a[i+1]}</p>`).join('')}<h3>${tr().views}</h3><p>${tr().tips}</p><p>${tr().conv}</p><h3>${tr().fmtH}</h3><p>${tr().fmtP}</p><p><a href="formato.html" target="_blank" rel="noopener">${tr().fmtLink}</a> · <button class="lnk" data-copyspec>${tr().fmtCopy}</button></p><p class="cp">${a[11]}<br><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></p></div>`;m.querySelector('.x').focus()}
+async function openAny(txt){const t=tr(),msg=s=>{const m=$('#dnamsg');if(m)m.textContent=s};
+ try{const r=await fmtOpen(txt);if(r.ms)return fromDNA(txt);fmtApply(r);const w=r.warn;msg(t.opened+(w.length?' '+t.fmtW+' ('+w.length+'): '+w.slice(0,4).join(' · ')+(w.length>4?' …':''):''));if(w.length)console.warn('MongeSuite:',w)}
+ catch(e){msg(t.badCode+(e&&e.message&&e.message!=='0'?' ('+e.message+')':''))}}
+function saveJSON(){const name=(S.title||(S.preset&&tr().presets[S.preset])||'MongeSuite').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'MongeSuite';exSave(name+'.json',fmtJSON(S.title||(S.preset&&tr().presets[S.preset])||''),'application/json')}
+async function copySpec(b){const txt=fmtSpec();let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(_){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(__){}}
+ if(b){const o=b.textContent;b.textContent=ok?tr().fmtCopied:'×';setTimeout(()=>{if(b.isConnected)b.textContent=o},1800)}}
+function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const ta=$('#dna');const txt=String(r.result);if(ta&&txt.length<400000)ta.value=txt;openAny(txt)};r.readAsText(f)}
+addEventListener('dragover',ev=>{if(ev.dataTransfer&&[...ev.dataTransfer.types].includes('Files')){ev.preventDefault();ev.dataTransfer.dropEffect='copy'}});
+addEventListener('drop',ev=>{const f=ev.dataTransfer&&ev.dataTransfer.files&&ev.dataTransfer.files[0];if(!f)return;ev.preventDefault();if(!dnaOpen){dnaOpen=true;panel()}readFile(f)});
 const MQD=matchMedia('(prefers-color-scheme: dark)');let DARK=(()=>{const v=localStorage.getItem('ms_theme');return v?v==='dark':MQD.matches})();document.documentElement.classList.toggle('light',!DARK);
 MQD.addEventListener&&MQD.addEventListener('change',e=>{if(localStorage.getItem('ms_theme'))return;DARK=e.matches;document.documentElement.classList.toggle('light',!DARK);panel()});
 let visOpen=localStorage.getItem('ms_vis')!=='0',dnaOpen=false,cmdOpen=false,colOpen=null,greekOpen=false,caret=null;const GREEK=[...'αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΠΣΦΨΩᵣ₁₂₃′″'];
@@ -1599,7 +1852,7 @@ function play(on){playing=on;clearTimeout(playT);if(on){if(S.step==null)setStep(
 function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').dir=S.lang==='ar'?'rtl':'ltr';const pn0=$('#panel'),sc=pn0.scrollTop,fa=document.activeElement,fk=fa&&pn0.contains(fa)?[...fa.attributes].filter(x=>x.name.startsWith('data-')).map(x=>'['+x.name+'="'+CSS.escape(x.value)+'"]').join(''):'';
  $('#panel').innerHTML=`<header class="top"><h1>MongeSuite</h1><span class="tr"><label class="lng" title="${t.lang}"><span>${S.lang.toUpperCase()}</span><select id="langsel" aria-label="${t.lang}">${LORDER.map(k=>`<option value="${k}"${S.lang===k?' selected':''}>${LANGN[k]}</option>`).join('')}</select></label><span class="thm" role="group" aria-label="${t.theme}"><button data-theme="light" class="${DARK?'':'on'}" aria-pressed="${!DARK}" title="${t.light}" aria-label="${t.light}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg></button><button data-theme="dark" class="${DARK?'on':''}" aria-pressed="${DARK}" title="${t.dark}" aria-label="${t.dark}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M13 10.5A5.5 5.5 0 0 1 5.5 3a5.5 5.5 0 1 0 7.5 7.5z"/></svg></button></span></span></header><p class="sub tag">${t.sketch}</p>
  <section class="grp"><h2>${t.file}</h2><select id="preset" aria-label="${t.file}">${Object.keys(PRESETS).map(k=>`<option value="${k}"${S.preset===k?' selected':''}>${t.presets[k]}</option>`).join('')}</select><div class="row" style="margin-top:4px"><button data-preset>${t.load}</button><button data-export aria-haspopup="dialog">${t.ex[0].toLowerCase()}…</button><span class="sp"></span><button class="txt" data-clear>${t.clear}</button></div>
- <details id="dnad"${dnaOpen?" open":""}><summary class="dsum">${t.dna}</summary><textarea id="dna" rows="3" spellcheck="false" aria-label="${t.dna}" placeholder="MS1.…"></textarea><div class="row" style="margin-top:4px"><button data-dna>${t.copy}</button><button data-undna>${t.open_}</button></div><p class="sub" id="dnamsg">${t.dnaHint}</p></details>
+ <details id="dnad"${dnaOpen?" open":""}><summary class="dsum">${t.dna}</summary><textarea id="dna" rows="3" spellcheck="false" aria-label="${t.dna}" placeholder="${t.fmtPh}"></textarea><div class="row" style="margin-top:4px"><button data-dna>${t.copy}</button><button data-undna>${t.open_}</button><label class="fbtn" title="${t.fmtFile}"><input type="file" id="fmtfile" accept=".json,.txt,.ms,application/json,text/plain" hidden>${t.fmtFile}</label><button data-savejson title="${t.fmtSave}">.json</button></div><p class="sub" id="dnamsg">${t.dnaHint}</p></details>
  <h3>${t.build_}</h3>${timeline()}</section>
  <section class="grp"><h2 class="hx">${t.grpM}<span class="ur"><button class="urb" data-undo ${HIST.length?'':'disabled'} title="${t.undo} (Ctrl/⌘+Z)" aria-label="${t.undo}">↶ <span>${t.undo}</span></button><button class="urb" data-redo ${REDO.length?'':'disabled'} title="${t.redo} (Ctrl/⌘+Shift+Z)" aria-label="${t.redo}">↷ <span>${t.redo}</span></button></span></h2><h3>${t.add}</h3><div class="adds">${KORDER.map(k=>`<button data-add="${k}" class="addb">${icon(k)}<span>${t.K[k]}</span></button>`).join('')}</div>
  <h3>${t.entities}</h3><div id="ents">${S.ents.map(card).join('')||`<p class="sub">${t.none}</p>`}</div></section>
@@ -1634,6 +1887,7 @@ views.addEventListener('input',ev=>{if(ev.target.id==='fold'){S.fold=+ev.target.
 function commit(full){save(full);build();if(full)panel()}
 const ent=el=>byId(el.closest('.ent')?.dataset.id);
 const P=$('#panel');
+P.addEventListener('change',ev=>{if(ev.target.id==='fmtfile'){readFile(ev.target.files[0]);ev.target.value=''}});
 P.addEventListener('mousedown',ev=>{if(ev.target.closest('[data-greek],[data-gl]'))ev.preventDefault()});
 P.addEventListener('toggle',ev=>{if(ev.target.id==='dnad')dnaOpen=ev.target.open;if(ev.target.id==='visd'){visOpen=ev.target.open;try{localStorage.setItem('ms_vis',visOpen?'1':'0')}catch(_){}}},true);
 P.addEventListener('focusout',ev=>{const el=ev.target;if(el.dataset&&el.dataset.f==='name'){const e=ent(el);if(e)caret={id:e.id,s:el.selectionStart,e:el.selectionEnd}}});
@@ -1665,7 +1919,7 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if(d.vw!==undefined){const on={ep:S.lay!=='persp',persp:S.lay!=='ep'},o=S.ori||'h';on[d.vw]=!on[d.vw];if(!on.ep&&!on.persp)return;if(S.lay==='h'||S.lay==='v')S.ori=S.lay;S.lay=on.ep&&on.persp?(S.ori||'h'):on.ep?'ep':'persp';save();return panel()}
  if('reset'in d)return camsReset();
  if('preset'in d){const f=fresh($('#preset').value);S.ents=f.ents;S.nid=f.nid;S.sel=f.sel;S.preset=f.preset;S.step=null;return commit(true)}
- if('dna'in d)return toDNA();if('undna'in d)return fromDNA($('#dna').value);
+ if('dna'in d)return toDNA();if('undna'in d)return openAny($('#dna').value);if('savejson'in d)return saveJSON();if('copyspec'in d)return copySpec(b);
  if('clear'in d){S.step=null;S.ents=[];S.sel=null;return commit(true)}
  if(d.lang){S.lang=d.lang;return commit(true)}
  if('vlon'in d){const e=ent(b);e.v.vlon=e.v.vlon==='1'?'0':'1';return commit(true)}
