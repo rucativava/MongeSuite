@@ -3,7 +3,7 @@
 [English](FORMAT.md) · **Português**
 
 
-Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.20.9.
+Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.20.10.
 
 ## 1. Introdução
 
@@ -47,7 +47,7 @@ O mesmo exercício, escrito por completo, como a aplicação o guarda:
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.20.9"},
+ "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.20.10"},
  "statement": "Represente a reta r, definida pelos pontos A(3; 2; 4) e B(-2; 5; 1).",
  "units": "cm",
  "entities": [
@@ -91,7 +91,7 @@ O campo `meta` tem os seguintes subcampos, todos de texto e todos opcionais:
 | `lang` | Língua do título e do enunciado (código ISO 639-1). | `"pt"` |
 | `source` | Origem: exame, livro, página, ficha. | `"Exame 708, 2025, 1.ª fase"` |
 | `created` | Data de criação, AAAA-MM-DD. | `"2026-12-18"` |
-| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.20.9"` |
+| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.20.10"` |
 
 ## 6. Entidades
 
@@ -315,7 +315,7 @@ Pirâmide pentagonal regular com a base no PHP, seccionada por um plano oblíquo
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.20.9"},
+ "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.20.10"},
  "statement": "Uma pirâmide pentagonal regular tem a base no PHP, centro O(0; 5; 0), um lado com 4 cm e altura 8 cm. Determine a secção produzida pelo plano oblíquo α e a sombra da pirâmide.",
  "units": "cm",
  "entities": [
@@ -497,4 +497,4 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 
 ## 17. Relação com o código MS1.
 
-O código `MS1.…` da caixa "Código do exercício" é uma forma compacta e comprimida do mesmo conteúdo, pensada para copiar e colar numa mensagem. Continua a funcionar e não é substituído por este formato. O formato JSON é a forma legível, documentada e estável. Os dois abrem na mesma caixa.
+O JSON é a forma de guardar e partilhar exercícios. A MongeSuite também gera, por uma ligação discreta ("código curto"), um código `MS1.…`: o mesmo conteúdo comprimido numa só linha, útil quando o espaço é curto. Não é um formato à parte: não se escreve à mão e não está documentado aqui. Os códigos `MS1.` continuam a abrir-se na mesma caixa que o JSON.

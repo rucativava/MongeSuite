@@ -335,4 +335,4 @@ For each type, the methods (English name and, in brackets, the internal name, wh
 
 ## 17. Relation to the MS1. code
 
-The `MS1.…` code in the "Exercise code" box is a compact, compressed form of the same content, meant to be copied and pasted into a message. It still works and is not replaced by this format. The JSON format is the readable, documented and stable form. Both open in the same box.
+JSON is the way to save and share exercises. MongeSuite can also produce, through a discreet link ("short code"), an `MS1.…` code: the same content compressed into one line, useful when space is short. It is not a separate format: it is not written by hand and is not documented here. `MS1.` codes still open in the same box as JSON.

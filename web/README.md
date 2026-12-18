@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.20.10: o JSON passa a ser a forma de partilhar: a caixa chama-se "Exercício em texto (JSON)", "copiar JSON" e "guardar .json" em destaque; o código MS1. fica numa ligação pequena "código curto" e continua a abrir-se. Especificação §17 atualizada.
 - 0.20.9: "gerar e copiar" passa a "copiar código" (MS1., compacto) e há "copiar JSON" ao lado: põe o exercício em JSON legível na caixa e na área de transferência.
 - 0.20.8: secção de cone ou cilindro por plano projetante: cada ponto notável é achado pela sua geratriz (geratriz na projeção em que a secção se reduz ao traço, chamada do pé na base, geratriz na outra projeção, chamada do ponto), em passos separados; quando a geratriz sai quase paralela às chamadas usa-se o paralelo (plano paralelo à base). Corrigido o formato aberto: "af" era lido como "aF" (as chaves com a mesma grafia sem caixa trocavam-se).
 - 0.20.7: os 8 pontos notáveis das curvas são os extremos dos eixos maior e menor e os pontos a 45° (ângulo paramétrico), calculados pelos momentos da área da curva; 1 e 5 no eixo maior, 3 e 7 no menor.

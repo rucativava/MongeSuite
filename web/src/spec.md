@@ -335,4 +335,4 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 
 ## 17. Relação com o código MS1.
 
-O código `MS1.…` da caixa "Código do exercício" é uma forma compacta e comprimida do mesmo conteúdo, pensada para copiar e colar numa mensagem. Continua a funcionar e não é substituído por este formato. O formato JSON é a forma legível, documentada e estável. Os dois abrem na mesma caixa.
+O JSON é a forma de guardar e partilhar exercícios. A MongeSuite também gera, por uma ligação discreta ("código curto"), um código `MS1.…`: o mesmo conteúdo comprimido numa só linha, útil quando o espaço é curto. Não é um formato à parte: não se escreve à mão e não está documentado aqui. Os códigos `MS1.` continuam a abrir-se na mesma caixa que o JSON.
