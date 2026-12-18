@@ -123,7 +123,7 @@ async function fmtOpen(txt){const s=String(txt||'').trim();if(!s)throw new Error
  let doc=null,W=[];if(/^[\[{]|^```/.test(s)){try{doc=fmtLoose(s)}catch(e){W.push('JSON: '+e.message)}}
  if(!doc){const r=fmtText(s);if(!r.doc.entities.length)throw new Error(W.concat(r.warn).join('; ')||'?');doc=r.doc;W=r.warn}
  const r=fmtRead(doc);r.warn=W.concat(r.warn);return r}
-function fmtApply(r){S.step=null;S.ents=r.ents;S.nid=Math.max(0,...r.ents.map(e=>e.id))+1;S.sel=null;S.preset=null;
+function fmtApply(r){S.step=null;S.rul=[];S.ents=r.ents;S.nid=Math.max(0,...r.ents.map(e=>e.id))+1;S.sel=null;S.preset=null;
  if(r.ents.some(e=>e.sh)&&!r.ents.some(e=>e.k==='shadow'))S.ents.push(shadowEnt(S.nid++,Array.isArray(r.view.light)?r.view.light:null,0,0));
  const v=r.view||{};if(['con','iso','cav','mil'].includes(v.perspective)&&v.perspective!==S.pm){S.pm=v.perspective;try{perspCam();ctlFor('persp');setLayers()}catch(_){}}
  if(typeof v.ppp==='boolean')S.show.ppp=v.ppp;if(typeof v.axes==='boolean')S.show.axes=v.axes;if(typeof v.fold==='number'&&isFinite(v.fold))S.fold=Math.max(0,Math.min(90,v.fold));

@@ -405,16 +405,25 @@ function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
  for(const g of grp){if(g.tk){const r_=S.fs*.45;ctx.save();ctx.strokeStyle=g.c;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(g.x-g.tk[0]*r_,g.y-g.tk[1]*r_);ctx.lineTo(g.x+g.tk[0]*r_,g.y+g.tk[1]*r_);ctx.stroke();ctx.restore()}const s=g.t.join(' ≡ ');ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,g.x+5.6,g.y-2.6);ctx.fillStyle=g.c;ctx.fillText(s,g.x+5,g.y-3)}ctx.globalAlpha=1;ctx.restore()}
 
 /* ---------- 0.20: régua na épura (ideia do Miguel, GEOMETER) ---------- */
-const RUL={on:false,list:[],pend:null};
-function rulerSet(on){RUL.on=on;RUL.list=[];RUL.pend=null;if(VW.ep.el)VW.ep.el.classList.toggle('rul',on)}
-function rulerClick(ev){const v=VW.ep,cam=v.cam,r=v.el.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*r.width,(1-q.y)/2*r.height]};
- let best=12,p=new V(mx/r.width*2-1,1-my/r.height*2,0).unproject(cam);p.z=0;
- for(const h of G.ep.userData.hov||[]){if(h.layer!==0||!stepOK(h.st))continue;for(const q of h.P){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my)+(h.pt?0:2);if(d<best){best=d;p=new V(q.x,q.y,0)}}}
- if(RUL.pend){if(RUL.pend.distanceTo(p)>1e-6)RUL.list.push([RUL.pend,p]);RUL.pend=null}else RUL.pend=p}
-function drawRuler(cam,x,y,w,h){if(!RUL.on)return;const S_=p=>{const q=p.clone().project(cam);return[x+(q.x+1)/2*w,y+(1-q.y)/2*h]},cross=c=>{ctx.beginPath();ctx.moveTo(c[0]-5,c[1]);ctx.lineTo(c[0]+5,c[1]);ctx.moveTo(c[0],c[1]-5);ctx.lineTo(c[0],c[1]+5);ctx.stroke()};
+const RUL={on:false,pend:null};
+function rulerSet(on){RUL.on=on;RUL.pend=null;if(VW.ep.el)VW.ep.el.classList.toggle('rul',on)}
+function rulerSnap(mx,my,r,cam){const rs=S.rsnap||{p:1,i:1,l:0,g:0},scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*r.width,(1-q.y)/2*r.height]},raw=new V(mx/r.width*2-1,1-my/r.height*2,0).unproject(cam);raw.z=0;
+ const H=(G.ep.userData.hov||[]).filter(h=>h.layer===0&&stepOK(h.st));let best=12,p=null;
+ if(rs.p)for(const h of H)for(const q of h.P){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=new V(q.x,q.y,0)}}
+ if(p)return p;
+ const S2=[];for(const h of H)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1],A=scr(a),B2=scr(b2),dx=B2[0]-A[0],dy=B2[1]-A[1],L2=dx*dx+dy*dy;if(L2<1)continue;const t=Math.max(0,Math.min(1,((mx-A[0])*dx+(my-A[1])*dy)/L2)),d=Math.hypot(A[0]+t*dx-mx,A[1]+t*dy-my);if(d<16)S2.push({a,b:b2,d,t})}
+ if(rs.i){best=12;for(let i=0;i<S2.length;i++)for(let j=i+1;j<S2.length;j++){const s1=S2[i],s2=S2[j],d1x=s1.b.x-s1.a.x,d1y=s1.b.y-s1.a.y,d2x=s2.b.x-s2.a.x,d2y=s2.b.y-s2.a.y,den=d1x*d2y-d1y*d2x;if(Math.abs(den)<1e-9)continue;
+   const u=((s2.a.x-s1.a.x)*d2y-(s2.a.y-s1.a.y)*d2x)/den,w=((s2.a.x-s1.a.x)*d1y-(s2.a.y-s1.a.y)*d1x)/den;if(u<-1e-6||u>1+1e-6||w<-1e-6||w>1+1e-6)continue;const q=new V(s1.a.x+u*d1x,s1.a.y+u*d1y,0),c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=q}}
+  if(p)return p}
+ if(rs.l){best=8;for(const s1 of S2)if(s1.d<best){best=s1.d;p=s1.a.clone().lerp(s1.b,s1.t);p.z=0}if(p)return p}
+ if(rs.g)return new V(Math.round(raw.x*2)/2,Math.round(raw.y*2)/2,0);
+ return raw}
+function rulerClick(ev){const v=VW.ep,r=v.el.getBoundingClientRect(),p=rulerSnap(ev.clientX-r.left,ev.clientY-r.top,r,v.cam);
+ if(RUL.pend){if(RUL.pend.distanceTo(p)>1e-6){S.rul=(S.rul||[]).concat([[[+RUL.pend.x.toFixed(4),+RUL.pend.y.toFixed(4)],[+p.x.toFixed(4),+p.y.toFixed(4)]]]);RUL.pend=null;commit(true);return}RUL.pend=null}else RUL.pend=p}
+function drawRuler(cam,x,y,w,h){const L=S.rul||[];if(!L.length&&!RUL.pend)return;const S_=p=>{const q=p.clone().project(cam);return[x+(q.x+1)/2*w,y+(1-q.y)/2*h]},cross=c=>{ctx.beginPath();ctx.moveTo(c[0]-5,c[1]);ctx.lineTo(c[0]+5,c[1]);ctx.moveTo(c[0],c[1]-5);ctx.lineTo(c[0],c[1]+5);ctx.stroke()};
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle='#111';ctx.lineWidth=1;
- for(const[a,b]of RUL.list){const A=S_(a),Bq=S_(b),t=fmt(a.distanceTo(b))+' cm',tw=ctx.measureText(t).width,tx=(A[0]+Bq[0])/2+6,ty=(A[1]+Bq[1])/2-4;
-  ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...Bq);ctx.stroke();cross(A);cross(Bq);ctx.fillStyle='#fff';ctx.fillRect(tx-3,ty-S.fs-1,tw+6,S.fs+3);ctx.strokeRect(tx-3,ty-S.fs-1,tw+6,S.fs+3);ctx.fillStyle='#111';ctx.fillText(t,tx,ty)}
+ for(const[a0,b0]of L){const a=new V(a0[0],a0[1],0),b=new V(b0[0],b0[1],0),A=S_(a),Bq=S_(b),t=fmt(a.distanceTo(b))+' cm',tw=ctx.measureText(t).width,tx=(A[0]+Bq[0])/2+6,ty=(A[1]+Bq[1])/2-4;
+  ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...Bq);ctx.stroke();cross(A);cross(Bq);ctx.fillStyle='#fff';ctx.fillRect(tx-3,ty-S.fs-1,tw+6,S.fs+3);ctx.strokeRect(tx-3,ty-S.fs-1,tw+6,S.fs+3);ctx.fillStyle='#111';ctx.fillText(t,tx,ty)}
  if(RUL.pend)cross(S_(RUL.pend));ctx.restore()}
 window.MSDBG={VW,G,scene,RUL,geo:id=>{MEMO=new Map();return geo(String(id))}};
 

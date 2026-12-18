@@ -80,7 +80,8 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  VW.persp.el.querySelector('.t').innerHTML=`<span class="tt">${S.pm==='con'?t.v_persp:t.v_axo}</span><span class="vseg" role="group" aria-label="${t.v_persp}">${Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}" aria-pressed="${S.pm===m}">${t.pm[m]}</button>`).join('')}</span>${S.pm==='con'?'':`<span class="ax">${axoT()}</span>`}`;
  const fit=`<button data-reset class="fit" title="${t.fit}" aria-label="${t.fit}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></button>`;
  const rul=`<button data-ruler class="rulb${RUL.on?' on':''}" aria-pressed="${RUL.on}" title="${t.rulerT}" aria-label="${t.rulerB}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1.5 11.5l10-10 3 3-10 10z"/><path d="M4.5 8.5l1.5 1.5M6.5 6.5l1 1M8.5 4.5l1.5 1.5M10.5 2.5l1 1"/></svg></button>`;
- VW.ep.el.querySelector('.vb').innerHTML=rul+fit;VW.ep.el.querySelector('.vs').innerHTML=`${pp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}`;
+ VW.ep.el.querySelector('.vb').innerHTML=rul+fit;const rs=S.rsnap||{p:1,i:1,l:0,g:0},rtg=k=>`<button class="vtg${rs[k]?' on':''}" data-rsnap="${k}" role="switch" aria-checked="${!!rs[k]}"><span class="bx" aria-hidden="true">${rs[k]?'■':'□'}</span> ${t.rs[k]}</button>`,rrow=RUL.on?`<span class="rrow"><span>${t.rsH}:</span>${['p','i','l','g'].map(rtg).join('')}<button data-rclr title=\"${t.rClr}\" ${(S.rul||[]).length?'':'disabled'}>${t.rClr}</button></span>`:'';
+ VW.ep.el.querySelector('.vs').innerHTML=rrow+`${pp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}`;
  VW.persp.el.querySelector('.vb').innerHTML=fit;VW.persp.el.querySelector('.vs').innerHTML=`<span title="${t.fold}">${t.fold}</span><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}"><span id="foldv" style="display:inline-block;min-width:4ch;text-align:right">${Math.round(S.fold)}°</span>`;
  const sb=$('#spbtn');sb.title=S.lay==='v'?t.toSide:t.toStack;sb.setAttribute('aria-label',sb.title);$('#split').title=t.splitT;
  sb.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13"/>${S.lay==='v'?'<path d="M8 1.5v13"/>':'<path d="M1.5 8h13"/>'}</svg>`;
@@ -92,7 +93,9 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
 views.querySelectorAll('.vb').forEach(b=>['pointerdown','touchstart','touchmove','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));views.querySelectorAll('.vp .t').forEach(b=>['pointerdown','touchstart','touchmove','wheel'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
 {let rp=null;const inEp=ev=>ev.target.closest&&ev.target.closest('.vp[data-v="ep"]');views.addEventListener('pointerdown',ev=>{rp=RUL.on&&ev.button===0&&inEp(ev)?[ev.clientX,ev.clientY]:null},true);views.addEventListener('pointerup',ev=>{if(rp&&Math.hypot(ev.clientX-rp[0],ev.clientY-rp[1])<4&&!ev.target.closest('.vb,.vp .t'))rulerClick(ev);rp=null},true)}
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button,.vp .t button');if(!b)return;
- if(b.dataset.ruler!==undefined){rulerSet(!RUL.on);b.classList.toggle('on',RUL.on);b.setAttribute('aria-pressed',RUL.on);return}
+ if(b.dataset.ruler!==undefined){rulerSet(!RUL.on);return panel()}
+ if(b.dataset.rsnap){const rs=S.rsnap=S.rsnap||{p:1,i:1,l:0,g:0};rs[b.dataset.rsnap]=rs[b.dataset.rsnap]?0:1;save();return panel()}
+ if(b.dataset.rclr!==undefined){S.rul=[];RUL.pend=null;return commit(true)}
  if(b.dataset.reset!==undefined){if(b.closest('.vp').dataset.v==='persp')fitPersp();else{VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));ctlFor('ep');setLayers();fitEp()}return}
  if(b.dataset.pm){if(b.dataset.pm===S.pm&&(S.pm==='cav'||S.pm==='mil')){if(S.pm==='cav')S.cav={a:45,k:.5};else S.mil=30;axoSet();save();return panel()}setPM(b.dataset.pm);return panel()}
  if(b.dataset.epm){const on=b.dataset.epm==='3';if(!!S.show.ppp===on)return;S.show.ppp=on;commit(true);requestAnimationFrame(()=>requestAnimationFrame(fitEp));return}});
@@ -135,9 +138,9 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if(d.vm!==undefined){if(S.lay==='h'||S.lay==='v')S.ori=S.lay;S.lay=d.vm==='both'?(S.ori||'h'):d.vm;save();return panel()}
  if(d.vw!==undefined){const on={ep:S.lay!=='persp',persp:S.lay!=='ep'},o=S.ori||'h';on[d.vw]=!on[d.vw];if(!on.ep&&!on.persp)return;if(S.lay==='h'||S.lay==='v')S.ori=S.lay;S.lay=on.ep&&on.persp?(S.ori||'h'):on.ep?'ep':'persp';save();return panel()}
  if('reset'in d)return camsReset();
- if('preset'in d){const f=fresh($('#preset').value);S.ents=f.ents;S.nid=f.nid;S.sel=f.sel;S.preset=f.preset;S.step=null;return commit(true)}
+ if('preset'in d){const f=fresh($('#preset').value);S.rul=[];S.ents=f.ents;S.nid=f.nid;S.sel=f.sel;S.preset=f.preset;S.step=null;return commit(true)}
  if('dna'in d)return toDNA();if('undna'in d)return openAny($('#dna').value);if('savejson'in d)return saveJSON();if('spec'in d)return showSpec(true);if('copyspec'in d)return copySpec(b);
- if('clear'in d){S.step=null;S.ents=[];S.sel=null;return commit(true)}
+ if('clear'in d){S.step=null;S.ents=[];S.rul=[];S.sel=null;return commit(true)}
  if(d.lang){S.lang=d.lang;return commit(true)}
  if('vlon'in d){const e=ent(b);e.v.vlon=e.v.vlon==='1'?'0':'1';return commit(true)}
  if('cast'in d){const e=ent(b);e.sh=!e.sh;return commit(true)}
@@ -177,7 +180,7 @@ P.addEventListener('pointermove',ev=>{if(!drag)return;const{cards,i0,rects,hh,ca
  drag.to=to;cards.forEach((c,j)=>{if(j===i0)return;const s=i0<to&&j>i0&&j<=to?-hh:to<i0&&j>=to&&j<i0?hh:0;c.style.transform=s?`translateY(${s}px)`:''})});
 const endDrag=()=>{if(!drag)return;const d=drag;drag=null;d.cards.forEach(c=>{c.style.transform='';c.style.transition='';c.classList.remove('dragging')});if(d.to!==d.i0)moveEnt(d.id,d.to)};
 P.addEventListener('pointerup',endDrag);P.addEventListener('pointercancel',endDrag);
-addEventListener('keydown',ev=>{if(ev.key==='Escape'&&RUL.on){rulerSet(false);const rb=document.querySelector('[data-ruler]');if(rb){rb.classList.remove('on');rb.setAttribute('aria-pressed','false')}}if(ev.key==='Escape'&&document.getElementById('specm')){showSpec(false);return}if(ev.key==='Escape'&&document.getElementById('aboutm')){showAbout(false);return}if(ev.key==='Escape'&&document.getElementById('expm')){showExport(false);return}const tg=ev.target,typing=tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT');
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&RUL.on){rulerSet(false);panel()}if(ev.key==='Escape'&&document.getElementById('specm')){showSpec(false);return}if(ev.key==='Escape'&&document.getElementById('aboutm')){showAbout(false);return}if(ev.key==='Escape'&&document.getElementById('expm')){showExport(false);return}const tg=ev.target,typing=tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT');
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'&&!typing){ev.preventDefault();if(ev.shiftKey?redo():undo())commit(true);return}
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='y'&&!typing){ev.preventDefault();if(redo())commit(true);return}
  const h=tg&&tg.closest&&tg.closest('[data-hd]');if(h&&(ev.key==='ArrowUp'||ev.key==='ArrowDown')){ev.preventDefault();const id=h.closest('.ent').dataset.id,i=S.ents.findIndex(e=>String(e.id)===id);moveEnt(id,i+(ev.key==='ArrowUp'?-1:1));P.querySelector(`.ent[data-id="${id}"] [data-hd]`)?.focus()}});
@@ -205,7 +208,7 @@ async function fromDNA(txt){const t=tr(),msg=s=>{const m=$('#dnamsg');if(m)m.tex
    return{id:+r[0]|0,k,name:String(r[2]).slice(0,8)||'?',type:r[3],v,c:typeof r[5]==='string'&&/^#[0-9a-f]{6}$/i.test(r[5])?r[5].toLowerCase():(+r[5]|0)%PAL.length,hide:!!r[6],sh:!!r[7]}});
   if(new Set(ents.map(e=>e.id)).size!==ents.length)throw 0;
   if(ents.some(e=>e.sh)&&!ents.some(e=>e.k==='shadow'))ents.push(shadowEnt(Math.max(0,...ents.map(e=>e.id))+1,Array.isArray(o.l)?o.l:null,0,0));
-  S.step=null;S.ents=ents;S.nid=Math.max(0,...ents.map(e=>e.id))+1;S.sel=null;
+  S.step=null;S.rul=[];S.ents=ents;S.nid=Math.max(0,...ents.map(e=>e.id))+1;S.sel=null;
   if(Array.isArray(o.l)&&o.l.length===3&&o.l.every(n=>typeof n==='number'&&isFinite(n)))S.light=o.l;
   commit(true);const ta=$('#dna');if(ta)ta.value=txt;msg(t.opened)}catch(_){msg(t.badCode)}}
 let anim=0;

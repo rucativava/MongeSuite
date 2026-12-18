@@ -15,7 +15,16 @@ await p.click('[data-show="axes"]');await p.waitForTimeout(300);const n0=await n
 const j=await p.evaluate(()=>fmtJSON(''));console.log('json meas',/"meas": ?"1"/.test(j),'axes',/"axes": ?true/.test(j));
 await p.click('[data-ruler]');const r=await p.evaluate(()=>{const v=MSDBG.VW.ep,cam=v.cam,R=v.el.getBoundingClientRect(),g=n=>{const q=new THREE.Vector3(...n).project(cam);return[R.left+(q.x+1)/2*R.width,R.top+(1-q.y)/2*R.height]};return[g([4,-1,0]),g([-3,-5,0])]});
 // pontos A₂ e B₂ na épura: (x, -z)
-for(const [x,y] of r)await p.mouse.click(x+3,y+2);await p.waitForTimeout(200);console.log('régua',await p.evaluate(()=>JSON.stringify(MSDBG.RUL.list.map(([a,b])=>+a.distanceTo(b).toFixed(3)))),'esperado 8.062');
-await p.screenshot({path:OUT+'/t48.png'});await p.keyboard.press('Escape');console.log('Esc desliga',await p.evaluate(()=>!MSDBG.RUL.on&&MSDBG.RUL.list.length===0));
+const rul=()=>p.evaluate(()=>JSON.stringify((JSON.parse(localStorage.getItem('mongesuite-web-sketch-v4')).rul||[]).map(([a,b])=>+Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(3))));
+for(const [x,y] of r)await p.mouse.click(x+3,y+2);await p.waitForTimeout(300);console.log('régua',await rul(),'esperado [8.062]');
+console.log('opções',await p.$$eval('[data-rsnap]',b=>b.map(x=>x.dataset.rsnap+(x.classList.contains('on')?'■':'□')).join(' ')),'limpar ativo',await p.$eval('[data-rclr]',b=>!b.disabled));
+// sem atração a pontos, com grelha: clique perto de A₂ cai na grelha
+await p.click('[data-rsnap="p"]');await p.click('[data-rsnap="i"]');await p.click('[data-rsnap="g"]');await p.waitForTimeout(200);
+await p.mouse.click(r[0][0]+3,r[0][1]+2);await p.mouse.click(r[0][0]+60,r[0][1]+2);await p.waitForTimeout(300);console.log('grelha',await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('mongesuite-web-sketch-v4')).rul[1])));
+await p.screenshot({path:OUT+'/t48.png'});
+await p.keyboard.press(process.platform==='darwin'?'Meta+z':'Control+z');await p.waitForTimeout(300);console.log('desfazer',await rul());
+await p.keyboard.press(process.platform==='darwin'?'Meta+Shift+z':'Control+y');await p.waitForTimeout(300);console.log('refazer',await rul());
+await p.click('[data-rclr]');await p.waitForTimeout(300);console.log('limpar',await rul());await p.keyboard.press(process.platform==='darwin'?'Meta+z':'Control+z');await p.waitForTimeout(300);console.log('desfazer limpar',await rul());
+await p.keyboard.press('Escape');await p.waitForTimeout(200);console.log('Esc desliga',await p.evaluate(()=>!MSDBG.RUL.on),'linha de opções',!(await p.$('[data-rsnap]')));
 await p.evaluate(()=>{const k='mongesuite-web-sketch-v4',o=JSON.parse(localStorage.getItem(k));o.lang='en';localStorage.setItem(k,JSON.stringify(o))});await p.reload();await p.waitForTimeout(800);console.log('en',JSON.stringify(await labs()));
 await b.close()})();

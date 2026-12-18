@@ -120,7 +120,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.20.0',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.20.1',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -196,9 +196,9 @@ if(!S||!Array.isArray(S.ents)){S=fresh();try{const o=JSON.parse(localStorage.get
 S.step=null;
 if(S.show&&S.show.shadow&&!S.ents.some(e=>e.k==='shadow')){S.ents.push(shadowEnt(S.nid++,S.light,S.show.rays,S.show.sep));S.show.shadow=false}if(!S.lay)S.lay=S.max||'h';delete S.max;
 S.show={...fresh().show,...S.show};if(!(S.lw>0))S.lw=1;S.opa??=100;S.px??=0;S.split??=.55;S.pm??='con';if(!S.cav||!(S.cav.k>0))S.cav={a:45,k:.5};if(!isFinite(S.mil))S.mil=30;if(!(S.fs>0))S.fs=12;if(!Array.isArray(S.light))S.light=[-1,-1,-1];
-const HIST=[],REDO=[];let lastSnap=null,snapT=0;const snap=()=>JSON.stringify({ents:S.ents,nid:S.nid,light:S.light});
+const HIST=[],REDO=[];let lastSnap=null,snapT=0;const snap=()=>JSON.stringify({ents:S.ents,nid:S.nid,light:S.light,rul:S.rul||[]});
 function track(full){const cur=snap();if(lastSnap==null){lastSnap=cur;return}if(cur===lastSnap)return;const now=performance.now();if(full||now-snapT>600){HIST.push(lastSnap);if(HIST.length>150)HIST.shift();REDO.length=0}snapT=now;lastSnap=cur}
-function restore(txt){const o=JSON.parse(txt);S.ents=o.ents;S.nid=o.nid;S.light=o.light||S.light;S.step=null;if(!S.ents.some(e=>e.id===S.sel))S.sel=null;lastSnap=txt;snapT=0}
+function restore(txt){const o=JSON.parse(txt);S.ents=o.ents;S.nid=o.nid;S.light=o.light||S.light;S.rul=o.rul||[];S.step=null;if(!S.ents.some(e=>e.id===S.sel))S.sel=null;lastSnap=txt;snapT=0}
 function undo(){if(!HIST.length)return false;REDO.push(snap());restore(HIST.pop());return true}
 function redo(){if(!REDO.length)return false;HIST.push(snap());restore(REDO.pop());return true}
 const save=f=>{track(f);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};lastSnap=snap();
