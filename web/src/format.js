@@ -32,7 +32,7 @@ function fmtDoc(title){const names={},cnt={};for(const e of S.ents)cnt[e.name]=(
   const F=TYPES[e.k][e.type]||[];for(const k of Object.keys(e.v)){if(k==='lw')continue;const x=e.v[k];if(x===''||x==null)continue;if(!F.includes(k)&&x===DEF[k])continue;o[k]=REFK[k]?ref(x):x}
   o.style={color:colOf(e.c),weight:fmtWName(e.v.lw)};o.visible=!e.hide;if(e.sh)o.castShadow=true;return o});
  const d={format:'mongesuite',version:FMT_VERSION,meta:{title:title||'',generator:'MongeSuite '+VERSION,created:new Date().toISOString().slice(0,10),lang:S.lang},units:'cm',entities:ents,
-  view:{perspective:S.pm||'con',ppp:!!S.show.ppp,fold:S.fold||0,light:S.light||[-1,-1,-1],step:S.step==null?null:S.step}};
+  view:{perspective:S.pm||'con',ppp:!!S.show.ppp,axes:S.show.axes!==false,fold:S.fold||0,light:S.light||[-1,-1,-1],step:S.step==null?null:S.step}};
  if(!d.meta.title)delete d.meta.title;return d}
 function fmtJSON(title){const d=fmtDoc(title),E=d.entities;d.entities='@@E@@';return JSON.stringify(d,null,1).replace('"@@E@@"','[\n'+E.map(e=>'  '+JSON.stringify(e).replace(/","/g,'", "').replace(/,"/g,', "').replace(/":/g,'": ')).join(',\n')+'\n ]')}
 
@@ -126,7 +126,7 @@ async function fmtOpen(txt){const s=String(txt||'').trim();if(!s)throw new Error
 function fmtApply(r){S.step=null;S.ents=r.ents;S.nid=Math.max(0,...r.ents.map(e=>e.id))+1;S.sel=null;S.preset=null;
  if(r.ents.some(e=>e.sh)&&!r.ents.some(e=>e.k==='shadow'))S.ents.push(shadowEnt(S.nid++,Array.isArray(r.view.light)?r.view.light:null,0,0));
  const v=r.view||{};if(['con','iso','cav','mil'].includes(v.perspective)&&v.perspective!==S.pm){S.pm=v.perspective;try{perspCam();ctlFor('persp');setLayers()}catch(_){}}
- if(typeof v.ppp==='boolean')S.show.ppp=v.ppp;if(typeof v.fold==='number'&&isFinite(v.fold))S.fold=Math.max(0,Math.min(90,v.fold));
+ if(typeof v.ppp==='boolean')S.show.ppp=v.ppp;if(typeof v.axes==='boolean')S.show.axes=v.axes;if(typeof v.fold==='number'&&isFinite(v.fold))S.fold=Math.max(0,Math.min(90,v.fold));
  if(Array.isArray(v.light)&&v.light.length===3&&v.light.every(n=>typeof n==='number'&&isFinite(n)))S.light=v.light;
  S.title=(r.meta&&r.meta.title)||'';commit(true);if(Number.isInteger(v.step))setStep(v.step)}
 

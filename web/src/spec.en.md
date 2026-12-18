@@ -52,7 +52,7 @@ The same exercise, written in full, as the application saves it:
   {"type": "point", "method": "coords", "name": "B", "x": -2, "y": 5, "z": 1, "style": {"color": "#1f5fd6", "weight": "normal"}, "visible": true},
   {"type": "line", "method": "twoPoints", "name": "r", "pA": "A", "pB": "B", "style": {"color": "#d4302a", "weight": "thick"}, "visible": true}
  ],
- "view": {"perspective": "con", "ppp": false, "fold": 0, "light": [-1, -1, -1], "step": null}
+ "view": {"perspective": "con", "ppp": false, "axes": true, "fold": 0, "light": [-1, -1, -1], "step": null}
 }
 ~~~
 
@@ -153,6 +153,12 @@ Every position of a line relative to the projection planes (horizontal, frontal,
 {"type": "line", "method": "horizontal", "name": "h", "at": "A", "a": 30, "ao": "e"}
 ~~~
 
+The three segment methods accept `"meas": "1"`, which shows the lengths: the true length in space and the length of each projection in the épure, marked **TL** (true length) in the projection where the segment appears in true length. It serves to show, for example, that a frontal segment appears in true length on the frontal projection plane.
+
+~~~json
+{"type": "line", "method": "segmentPoints", "name": "AB", "pA": "A", "pB": "B", "meas": "1"}
+~~~
+
 ### 7.3 Planes (`plane`)
 
 Every position of a plane (horizontal, frontal, profile, frontal-projecting, horizontal-projecting, parallel to the ground line, through the ground line, oblique), defined by traces, by points, by lines, parallel, perpendicular, and the bisector planes.
@@ -171,7 +177,7 @@ Regular polygons (by centre and side, centre and vertex, by one side, by one dia
 
 ### 7.5 Solids (`solid`)
 
-Pyramids and cones, prisms and cylinders (right and oblique), cubes and spheres. The base is a figure already defined.
+Pyramids and cones, prisms and cylinders (right and oblique), cubes and spheres. The base is a figure already defined. The axis of each solid (from the centre of the base to the apex or to the centre of the other base; for spheres, the three axes through the centre) is drawn as a dash-dot line, in space and in the épure, unless `view.axes` is `false`.
 
 ~~~json
 {"type": "solid", "method": "pyramid", "name": "S", "pg": "ABCDE", "h": 7}
@@ -209,6 +215,7 @@ The `view` field says how the exercise is presented when it opens. All subfields
 |---|---|---|
 | `perspective` | `"con"`, `"iso"`, `"cav"`, `"mil"` | Conical, isometric, cavalier or military perspective. |
 | `ppp` | `true`, `false` | Show the profile plane and the 3rd projection. |
+| `axes` | `true`, `false` | Show the axes of solids, as dash-dot lines. Defaults to `true`. |
 | `fold` | 0 to 90 | Rotation of the frontal plane (PFP) in the perspective, in degrees. |
 | `light` | `[x, y, z]` | Light direction. The conventional one is `[-1, -1, -1]`. |
 | `step` | integer or `null` | Construction step at which the exercise opens. `null` shows everything. |
@@ -316,7 +323,7 @@ Regular pentagonal pyramid with its base on the horizontal plane, cut by an obli
   {"type": "section", "method": "planeSection", "name": "N", "so": "S", "pl": "α", "keep": "0", "style": {"weight": "thick"}},
   {"type": "shadow", "method": "conventional", "name": "Sb", "ob": "S", "rays": "0", "own": "1"}
  ],
- "view": {"perspective": "con", "ppp": false, "fold": 0, "light": [-1, -1, -1], "step": null}
+ "view": {"perspective": "con", "ppp": false, "axes": true, "fold": 0, "light": [-1, -1, -1], "step": null}
 }
 ~~~
 

@@ -188,6 +188,7 @@ function drawSolid(so,n,c,vl){const sh=S.show,gd=so.gd&&so.gd.base.length<40?so.
   const m=new THREE.Mesh(g,SOLIDMAT);m.renderOrder=10;m.layers.set(1);B.g.add(m);
   const rec={so,C:so.F.map(f=>cen(f.map(j=>so.V[j]))),ed:[]};for(const e of so.E){const P=[so.V[e.a],so.V[e.b]],smo=so.sm[e.f[0]]&&so.sm[e.f[1]];rec.ed.push({e,smo,a:seg(P,c,{layer:1}),b:sh.hidden&&!smo?seg(P,c,{layer:1,dash:true,nd:true,o:.8}):null})}B.sv.push(rec);
   if(vl)vlLab(so.V,vl,c,0);else{const top=so.V.reduce((a,b)=>b.z>a.z?b:a);lab(top,n,c,1)}}
+ ph(gd?2:0);drawAxes(so,c);
  if(!sh.proj)return;
  if(so.sphere){const{c:O,r}=so.sphere;ph(1);for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],ci=[];for(let i=0;i<=72;i++){const a=i*Math.PI/36,ca=r*Math.cos(a),sa=r*Math.sin(a);ci.push(M(O.clone().add(k===1?new V(ca,sa,0):k===2?new V(ca,0,sa):new V(0,ca,sa))))}epFill(ci.slice(0,72),pc(k,c),.16);seg(ci,pc(k,c));lab(ci[9],n+'₁₂₃'[k-1],pc(k,c))}return}
  for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],ax=k===1?'z':k===2?'y':'x',seen=f=>f!==undefined&&so.N[f][ax]>1e-6,vis=[],hid=[];
@@ -198,10 +199,22 @@ function drawSolid(so,n,c,vl){const sh=S.show,gd=so.gd&&so.gd.base.length<40?so.
  if(!gd&&so.V.length<40){ph(2);callV(so.V,c)}}
 /* ---------- 0.14: segmento, sombras de retas/segmentos/planos, ponto numa face, mudança de diedro, rotação ---------- */
 function segNames(e){const n=e.name||'';if(e.type==='segPontos'){const a=byId(e.v.pA),b=byId(e.v.pB);if(a&&b)return[a.name,b.name]}if([...n].length===2)return[...n];return null}
+/* 0.20: eixos dos sólidos (traço-ponto) e medidas dos segmentos; ideias do Miguel (GEOMETER) */
+function dashDot(a,b,c,layer){const d=b.clone().sub(a),L=d.length();if(L<1e-6)return;d.normalize();const e=.6,P0=a.clone().addScaledVector(d,-e),T=L+2*e,pat=[.9,.16,.05,.16];let t=0,i=0;
+ while(t<T-1e-9){const l=Math.min(pat[i%4],T-t);if(i%2===0)seg([P0.clone().addScaledVector(d,t),P0.clone().addScaledVector(d,t+l)],c,{layer,o:.45});t+=l;i++}}
+function drawAxes(so,c){const sh=S.show;if(!sh.axes)return;let A=[];
+ if(so.sphere){const{c:O,r}=so.sphere;A=[[1,0,0],[0,1,0],[0,0,1]].map(d=>{const v=new V(...d);return[O.clone().addScaledVector(v,-r),O.clone().addScaledVector(v,r)]})}
+ else if(so.gd)A=[[cen(so.gd.base),so.gd.apex?so.gd.apex.clone():cen(so.gd.top)]];
+ for(const[a,b]of A){if(sh.space&&!B.ep)dashDot(a,b,c,1);if(sh.proj)for(const k of(sh.ppp?[1,2,3]:[1,2])){const p=PM[k](a),q=PM[k](b);if(p.distanceTo(q)>1e-4)dashDot(p,q,pc(k,c),0)}}}
+function labF(p,t,c,layer=0){B.lab.push({p:p.clone(),t,c:BWC(c),layer,edge:0,a:B.dim||1,st:B.tag?stKey(B.tag.e,B.tag.p):-1})}
+function drawMeas(A,Bp,c){const sh=S.show,L=A.distanceTo(Bp),vg=tr().vgA||'VG';if(L<1e-6)return;
+ if(sh.space&&!B.ep)labF(A.clone().lerp(Bp,.62),vg+' '+fmt(L),c,1);
+ if(sh.proj)for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k],p=M(A),q=M(Bp),Lk=p.distanceTo(q);if(Lk<1e-6)continue;labF(p.clone().lerp(q,.62),(Math.abs(Lk-L)<1e-3?vg+' ':'')+fmt(Lk),pc(k,c))}}
 function drawSeg(g,e,c){const sh=S.show,[A,Bp]=g.seg,nm=segNames(e)||['A','B'],own=e.type!=='segPontos',b0=B.tag.b||0;
  if(own){if(g.on&&sh.proj){/* A levado à reta */}drawPoint(A,nm[0],c);B.tag.b=b0+4;ph(0);drawPoint(Bp,nm[1],c);B.tag.b=b0+8;ph(0)}
  if(sh.space&&!B.ep){seg([A,Bp],c,{layer:1,w:1.6});if(!segNames(e))lab(A.clone().lerp(Bp,.5),e.name,c,1)}
  if(sh.proj)for(const k of(sh.ppp?[1,2,3]:[1,2])){const M=PM[k];seg([M(A),M(Bp)],pc(k,c),{w:1.6});if(!segNames(e))lab(M(A).lerp(M(Bp),.5),e.name+'₁₂₃'[k-1],pc(k,c))}
+ if(e.v.meas==='1')drawMeas(A,Bp,c);
  B.tag.b=b0}
 function segOf(g){if(g.seg)return g.seg.map(p=>p.clone());const s=clipLine(g.p,g.d);if(!s)return null;const[a,b]=s,d=b.clone().sub(a);let t0=0,t1=1;
  for(const ax of['y','z']){if(Math.abs(d[ax])<1e-12){if(a[ax]<-1e-9)return null;continue}const tt=-a[ax]/d[ax];if(d[ax]>0)t0=Math.max(t0,tt);else t1=Math.min(t1,tt)}
@@ -381,7 +394,7 @@ function frame(){requestAnimationFrame(frame);
   SOLIDMAT.opacity=(S.opa??100)/100;SOLIDMAT.transparent=SOLIDMAT.opacity<1;SOLIDMAT.depthWrite=true;
   for(const g in G)G[g].visible=g===k;
   for(const q of LMS)q.resolution.set(w,h);R.setViewport(x,H-y-h,w,h);R.setScissor(x,H-y-h,w,h);R.render(scene,cam);
-  drawLabels(k,cam,x,y,w,h)}}
+  drawLabels(k,cam,x,y,w,h);if(k==='ep')drawRuler(cam,x,y,w,h)}}
 function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
  for(const l of G[k].userData.lab){if(l.layer===1&&!sp)continue;if(!stepOK(l.st))continue;const q=l.p.clone().project(cam);
   if(l.edge){let X=x+(q.x+1)/2*w,Y=y+(1-q.y)/2*h;if(Y<y||Y>y+h)continue;X=Math.max(x+6,Math.min(x+w-30,X));items.push({x:X,y:Y,z:-2,t:l.t,c:l.c,a:1});continue}
@@ -391,7 +404,19 @@ function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
  for(const g of grp){if(g.tk){const r_=S.fs*.45;ctx.save();ctx.strokeStyle=g.c;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(g.x-g.tk[0]*r_,g.y-g.tk[1]*r_);ctx.lineTo(g.x+g.tk[0]*r_,g.y+g.tk[1]*r_);ctx.stroke();ctx.restore()}const s=g.t.join(' ≡ ');ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,g.x+5.6,g.y-2.6);ctx.fillStyle=g.c;ctx.fillText(s,g.x+5,g.y-3)}ctx.globalAlpha=1;ctx.restore()}
 
-window.MSDBG={VW,G,scene,geo:id=>{MEMO=new Map();return geo(String(id))}};
+/* ---------- 0.20: régua na épura (ideia do Miguel, GEOMETER) ---------- */
+const RUL={on:false,list:[],pend:null};
+function rulerSet(on){RUL.on=on;RUL.list=[];RUL.pend=null;if(VW.ep.el)VW.ep.el.classList.toggle('rul',on)}
+function rulerClick(ev){const v=VW.ep,cam=v.cam,r=v.el.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top,scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*r.width,(1-q.y)/2*r.height]};
+ let best=12,p=new V(mx/r.width*2-1,1-my/r.height*2,0).unproject(cam);p.z=0;
+ for(const h of G.ep.userData.hov||[]){if(h.layer!==0||!stepOK(h.st))continue;for(const q of h.P){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my)+(h.pt?0:2);if(d<best){best=d;p=new V(q.x,q.y,0)}}}
+ if(RUL.pend){if(RUL.pend.distanceTo(p)>1e-6)RUL.list.push([RUL.pend,p]);RUL.pend=null}else RUL.pend=p}
+function drawRuler(cam,x,y,w,h){if(!RUL.on)return;const S_=p=>{const q=p.clone().project(cam);return[x+(q.x+1)/2*w,y+(1-q.y)/2*h]},cross=c=>{ctx.beginPath();ctx.moveTo(c[0]-5,c[1]);ctx.lineTo(c[0]+5,c[1]);ctx.moveTo(c[0],c[1]-5);ctx.lineTo(c[0],c[1]+5);ctx.stroke()};
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle='#111';ctx.lineWidth=1;
+ for(const[a,b]of RUL.list){const A=S_(a),Bq=S_(b),t=fmt(a.distanceTo(b))+' cm',tw=ctx.measureText(t).width,tx=(A[0]+Bq[0])/2+6,ty=(A[1]+Bq[1])/2-4;
+  ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...Bq);ctx.stroke();cross(A);cross(Bq);ctx.fillStyle='#fff';ctx.fillRect(tx-3,ty-S.fs-1,tw+6,S.fs+3);ctx.strokeRect(tx-3,ty-S.fs-1,tw+6,S.fs+3);ctx.fillStyle='#111';ctx.fillText(t,tx,ty)}
+ if(RUL.pend)cross(S_(RUL.pend));ctx.restore()}
+window.MSDBG={VW,G,scene,RUL,geo:id=>{MEMO=new Map();return geo(String(id))}};
 
 /* ---------- hover: valores declarados ---------- */
 function hovText(e){const t=tr(),F=(TYPES[e.k]||{})[e.type]||[],v={...DEF,...e.v},out=[];

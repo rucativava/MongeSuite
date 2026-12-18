@@ -3,7 +3,7 @@
 [English](FORMAT.md) · **Português**
 
 
-Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.19.3.
+Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.20.0.
 
 ## 1. Introdução
 
@@ -47,7 +47,7 @@ O mesmo exercício, escrito por completo, como a aplicação o guarda:
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.19.3"},
+ "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.20.0"},
  "statement": "Represente a reta r, definida pelos pontos A(3; 2; 4) e B(-2; 5; 1).",
  "units": "cm",
  "entities": [
@@ -55,7 +55,7 @@ O mesmo exercício, escrito por completo, como a aplicação o guarda:
   {"type": "point", "method": "coords", "name": "B", "x": -2, "y": 5, "z": 1, "style": {"color": "#1f5fd6", "weight": "normal"}, "visible": true},
   {"type": "line", "method": "twoPoints", "name": "r", "pA": "A", "pB": "B", "style": {"color": "#d4302a", "weight": "thick"}, "visible": true}
  ],
- "view": {"perspective": "con", "ppp": false, "fold": 0, "light": [-1, -1, -1], "step": null}
+ "view": {"perspective": "con", "ppp": false, "axes": true, "fold": 0, "light": [-1, -1, -1], "step": null}
 }
 ~~~
 
@@ -91,7 +91,7 @@ O campo `meta` tem os seguintes subcampos, todos de texto e todos opcionais:
 | `lang` | Língua do título e do enunciado (código ISO 639-1). | `"pt"` |
 | `source` | Origem: exame, livro, página, ficha. | `"Exame 708, 2025, 1.ª fase"` |
 | `created` | Data de criação, AAAA-MM-DD. | `"2026-12-18"` |
-| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.19.3"` |
+| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.20.0"` |
 
 ## 6. Entidades
 
@@ -156,6 +156,12 @@ Todas as posições da reta em relação aos planos de projeção (horizontal, f
 {"type": "line", "method": "horizontal", "name": "h", "at": "A", "a": 30, "ao": "e"}
 ~~~
 
+Os três tipos de segmento aceitam `"meas": "1"`, que mostra as medidas: o comprimento em verdadeira grandeza no espaço e o comprimento de cada projeção na épura, com a indicação **VG** na projeção em que o segmento está em verdadeira grandeza. Serve para demonstrar, por exemplo, que um segmento frontal aparece em VG no plano frontal de projeção.
+
+~~~json
+{"type": "line", "method": "segmentPoints", "name": "AB", "pA": "A", "pB": "B", "meas": "1"}
+~~~
+
 ### 7.3 Planos (`plane`)
 
 Todas as posições do plano (horizontal, frontal, de perfil, de topo, vertical, de rampa, passante, oblíquo), definidos pelos traços, por pontos, por retas, paralelos, perpendiculares, e os bissetores.
@@ -174,7 +180,7 @@ Polígonos regulares (por centro e lado, centro e vértice, por um lado, por uma
 
 ### 7.5 Sólidos (`solid`)
 
-Pirâmides e cones, prismas e cilindros (retos e oblíquos), cubos e esferas. A base é uma figura já definida.
+Pirâmides e cones, prismas e cilindros (retos e oblíquos), cubos e esferas. A base é uma figura já definida. O eixo de cada sólido (do centro da base ao vértice ou ao centro da outra base; nas esferas, os três eixos pelo centro) desenha-se a traço-ponto, no espaço e na épura, enquanto `view.axes` não for `false`.
 
 ~~~json
 {"type": "solid", "method": "pyramid", "name": "S", "pg": "ABCDE", "h": 7}
@@ -212,6 +218,7 @@ O campo `view` diz como o exercício se apresenta ao abrir. Todos os subcampos s
 |---|---|---|
 | `perspective` | `"con"`, `"iso"`, `"cav"`, `"mil"` | Perspetiva cónica, isométrica, cavaleira ou militar. |
 | `ppp` | `true`, `false` | Mostrar o plano de perfil e a 3.ª projeção. |
+| `axes` | `true`, `false` | Mostrar os eixos dos sólidos, a traço-ponto. Por defeito, `true`. |
 | `fold` | 0 a 90 | Rotação do PFP na perspetiva, em graus. |
 | `light` | `[x, y, z]` | Direção da luz. A convencional é `[-1, -1, -1]`. |
 | `step` | inteiro ou `null` | Passo da construção em que o exercício abre. `null` mostra tudo. |
@@ -308,7 +315,7 @@ Pirâmide pentagonal regular com a base no PHP, seccionada por um plano oblíquo
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.19.3"},
+ "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.20.0"},
  "statement": "Uma pirâmide pentagonal regular tem a base no PHP, centro O(0; 5; 0), um lado com 4 cm e altura 8 cm. Determine a secção produzida pelo plano oblíquo α e a sombra da pirâmide.",
  "units": "cm",
  "entities": [
@@ -319,7 +326,7 @@ Pirâmide pentagonal regular com a base no PHP, seccionada por um plano oblíquo
   {"type": "section", "method": "planeSection", "name": "N", "so": "S", "pl": "α", "keep": "0", "style": {"weight": "thick"}},
   {"type": "shadow", "method": "conventional", "name": "Sb", "ob": "S", "rays": "0", "own": "1"}
  ],
- "view": {"perspective": "con", "ppp": false, "fold": 0, "light": [-1, -1, -1], "step": null}
+ "view": {"perspective": "con", "ppp": false, "axes": true, "fold": 0, "light": [-1, -1, -1], "step": null}
 }
 ~~~
 
@@ -373,9 +380,9 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 | `steepest` (maiorDeclive) | de maior declive de um plano | `pl`: plano — nome de plano<br>`at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
 | `steepestFrontal` (maiorInclinacao) | de maior inclinação de um plano | `pl`: plano — nome de plano<br>`at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
 | `planePlane` (interPlanos) | interseção de dois planos | `pl`: plano — nome de plano<br>`pl2`: plano 2 — nome de plano |
-| `segment` (segmento) | segmento (dois pontos por coordenadas) | `x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`x2`: abcissa B; por defeito `-5`<br>`y2`: afastamento B; por defeito `1`<br>`z2`: cota B; por defeito `7` |
-| `segmentPoints` (segPontos) | segmento (por dois pontos criados) | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto |
-| `segmentLength` (segComp) | segmento numa reta (ponto e comprimento) | `lA`: reta — nome de reta<br>`pA`: ponto A — nome de ponto<br>`d`: distância (cm); por defeito `5` |
+| `segment` (segmento) | segmento (dois pontos por coordenadas) | `x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`x2`: abcissa B; por defeito `-5`<br>`y2`: afastamento B; por defeito `1`<br>`z2`: cota B; por defeito `7`<br>`meas`: mostrar medidas — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `segmentPoints` (segPontos) | segmento (por dois pontos criados) | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`meas`: mostrar medidas — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `segmentLength` (segComp) | segmento numa reta (ponto e comprimento) | `lA`: reta — nome de reta<br>`pA`: ponto A — nome de ponto<br>`d`: distância (cm); por defeito `5`<br>`meas`: mostrar medidas — `"0"` não, `"1"` sim; por defeito `"0"` |
 
 </details>
 
