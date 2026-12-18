@@ -15,8 +15,8 @@ const SMC={};const smat=(c,o,bit,inv=false)=>{const k=c+'|'+o+'|'+bit+'|'+inv;if
 const MASKM={};const maskm=bit=>{if(MASKM[bit])return MASKM[bit];const m=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,depthTest:false,side:THREE.DoubleSide});m.stencilWrite=true;m.stencilRef=bit;m.stencilWriteMask=bit;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp;return MASKM[bit]=m};
 function mask(P,bit){const H=hull2(P.map(p=>[p.x,p.y]));if(H.length<3)return;const pos=[];for(let i=1;i<H.length-1;i++)pos.push(H[0][0],H[0][1],0,H[i][0],H[i][1],0,H[i+1][0],H[i+1][1],0);
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));const o=new THREE.Mesh(g,maskm(bit));o.renderOrder=-10;B.g.add(o)}
-function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1,nd=false}={}){if(pts.length<2)return;if(B.w&&B.w!==1&&o>=.5)w*=B.w;if(S.show.bw){const b=BWC(c);if(b!==c){c=b;w*=o>=.85?1.35:o>=.45?.75:.5;if(!(st<0))o=1}}if(B.hov&&B.tag&&B.tag.e<999&&!dash&&o>=.5&&!st)B.hov.push({P:pts.map(q=>q.clone()),e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p)});o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,Math.abs(st),st<0):mat(c,o,dash,w,nd));if(dash)l.computeLineDistances();if(nd)l.renderOrder=20;l.layers.set(layer);B.g.add(l);return l}
-function dot(p,c,layer=0,s=6){c=BWC(c);if(B.hov&&B.tag&&B.tag.e<999)B.hov.push({P:[p.clone()],e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p),pt:1});const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
+function seg(pts,c,{o=1,dash=false,layer=0,st=0,w=1,nd=false}={}){if(pts.length<2)return;if(B.snp&&!B.nosnap&&layer===0&&!(st<0))B.snp.push({P:pts.map(q=>q.clone()),st:B.tag?stKey(B.tag.e,B.tag.p):-1});if(B.w&&B.w!==1&&o>=.5)w*=B.w;if(S.show.bw){const b=BWC(c);if(b!==c){c=b;w*=o>=.85?1.35:o>=.45?.75:.5;if(!(st<0))o=1}}if(B.hov&&B.tag&&B.tag.e<999&&!dash&&o>=.5&&!st)B.hov.push({P:pts.map(q=>q.clone()),e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p)});o*=B.dim||1;const g=new THREE.LineGeometry();g.setPositions(pts.flatMap(p=>[p.x,p.y,p.z]));const l=new THREE.Line2(g,st?smat(c,o,Math.abs(st),st<0):mat(c,o,dash,w,nd));if(dash)l.computeLineDistances();if(nd)l.renderOrder=20;l.layers.set(layer);B.g.add(l);return l}
+function dot(p,c,layer=0,s=6){c=BWC(c);if(B.snp&&layer===0)B.snp.push({P:[p.clone()],st:B.tag?stKey(B.tag.e,B.tag.p):-1,pt:1});if(B.hov&&B.tag&&B.tag.e<999)B.hov.push({P:[p.clone()],e:B.tag.own??B.tag.e,layer,st:stKey(B.tag.e,B.tag.p),pt:1});const o=new THREE.Points(new THREE.BufferGeometry().setFromPoints([p]),pmat(c,Math.round(s*(.55+.45*S.lw)),B.dim||1));o.layers.set(layer);B.g.add(o)}
 const BWC=c=>{if(!S.show.bw||c==null)return c;const k=new THREE.Color(c);return Math.max(k.r,k.g,k.b)-Math.min(k.r,k.g,k.b)>.06?'#000000':c};
 const PCOL={1:'#1f5fd6',2:'#d4302a',3:'#13965a'};const pc=(k,c)=>S.show.pcol?PCOL[k]:c;
 function call12(p,c,op,ext=0){const o=new V(p.x,0,0),p2=P2(p),d=p2.clone().sub(o);if(ext&&d.lengthSq()>1e-9)p2.addScaledVector(d.normalize(),ext);if(S.show.pcol){seg([P1(p),o],pc(1,c),{o:op});seg([o,p2],pc(2,c),{o:op})}else seg([P1(p),o,p2],c,{o:op})}
@@ -29,7 +29,8 @@ function fill(poly,c,o,layer=2){if(S.show.bw){const b=BWC(c);if(b!==c){c=b;o*=.5
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,side:THREE.DoubleSide,depthWrite:false}));m.userData.own=1;m.layers.set(layer);m.renderOrder=-1;B.g.add(m)}
 const loop=pts=>[...pts,pts[0]];
-function hatch(P3s,c,step=.32,st=0,ho=.55){if(P3s.length<3)return;const H=hull2(P3s.map(p=>[p.x,p.y]));if(H.length<3)return;
+function hatch(P3s,c,step=.32,st=0,ho=.55){if(P3s.length<3)return;const ns=B.nosnap;B.nosnap=1;try{hatchIn(P3s,c,step,st,ho)}finally{B.nosnap=ns}}
+function hatchIn(P3s,c,step,st,ho){const H=hull2(P3s.map(p=>[p.x,p.y]));if(H.length<3)return;
  const s=H.map(q=>q[0]+q[1]),lo=Math.min(...s),hi=Math.max(...s);
  for(let k=Math.ceil(lo/step)*step;k<hi;k+=step){const X=[];
   for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],da=a[0]+a[1]-k,db=b[0]+b[1]-k;if(da*db<0||da===0){const t=da/(da-db||1);X.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
@@ -99,7 +100,7 @@ function applyStep(){for(const k in G)for(const o of G[k].children)o.visible=ste
 function build(){MEMO=new Map();
  const Ld=lightDir();sun.position.copy(Ld).multiplyScalar(-30);
  for(const k in G){const g=G[k];g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own)o.material.dispose()});g.clear();
-  tagged(g);B={g,lab:g.userData.lab=[],hov:g.userData.hov=[],sv:g.userData.sv=[],ep:k==='ep',tag:null};FA=(k==='ep'?90:k==='persp'?S.fold:0)*D2R;buildOne(k)}
+  tagged(g);B={g,lab:g.userData.lab=[],hov:g.userData.hov=[],sv:g.userData.sv=[],snp:k==='ep'?(g.userData.snp=[]):null,ep:k==='ep',tag:null};FA=(k==='ep'?90:k==='persp'?S.fold:0)*D2R;buildOne(k)}
  const ks=new Set();for(const k in G){for(const o of G[k].children)if(o.userData.st>=0)ks.add(o.userData.st);for(const l of G[k].userData.lab)if(l.st>=0)ks.add(l.st)}
  STEPS=[...ks].sort((a,b)=>a-b);if(S.step!=null&&S.step>STEPS.length)S.step=null;applyStep()}
 function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
@@ -200,8 +201,8 @@ function drawSolid(so,n,c,vl){const sh=S.show,gd=so.gd&&so.gd.base.length<40?so.
 /* ---------- 0.14: segmento, sombras de retas/segmentos/planos, ponto numa face, mudança de diedro, rotação ---------- */
 function segNames(e){const n=e.name||'';if(e.type==='segPontos'){const a=byId(e.v.pA),b=byId(e.v.pB);if(a&&b)return[a.name,b.name]}if([...n].length===2)return[...n];return null}
 /* 0.20: eixos dos sólidos (traço-ponto) e medidas dos segmentos; ideias do Miguel (GEOMETER) */
-function dashDot(a,b,c,layer){const d=b.clone().sub(a),L=d.length();if(L<1e-6)return;d.normalize();const e=.6,P0=a.clone().addScaledVector(d,-e),T=L+2*e,pat=[.9,.16,.05,.16];let t=0,i=0;
- while(t<T-1e-9){const l=Math.min(pat[i%4],T-t);if(i%2===0)seg([P0.clone().addScaledVector(d,t),P0.clone().addScaledVector(d,t+l)],c,{layer,o:.45});t+=l;i++}}
+function dashDot(a,b,c,layer){const d=b.clone().sub(a),L=d.length();if(L<1e-6)return;if(B.snp&&layer===0)B.snp.push({P:[a.clone(),b.clone()],st:B.tag?stKey(B.tag.e,B.tag.p):-1,ax:1});const ns=B.nosnap;B.nosnap=1;d.normalize();const e=.6,P0=a.clone().addScaledVector(d,-e),T=L+2*e,pat=[.9,.16,.05,.16];let t=0,i=0;
+ while(t<T-1e-9){const l=Math.min(pat[i%4],T-t);if(i%2===0)seg([P0.clone().addScaledVector(d,t),P0.clone().addScaledVector(d,t+l)],c,{layer,o:.45});t+=l;i++}B.nosnap=ns}
 function drawAxes(so,c){const sh=S.show;if(!sh.axes)return;let A=[];
  if(so.sphere){const{c:O,r}=so.sphere;A=[[1,0,0],[0,1,0],[0,0,1]].map(d=>{const v=new V(...d);return[O.clone().addScaledVector(v,-r),O.clone().addScaledVector(v,r)]})}
  else if(so.gd)A=[[cen(so.gd.base),so.gd.apex?so.gd.apex.clone():cen(so.gd.top)]];
@@ -408,10 +409,10 @@ function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
 const RUL={on:false,pend:null};
 function rulerSet(on){RUL.on=on;RUL.pend=null;if(VW.ep.el)VW.ep.el.classList.toggle('rul',on)}
 function rulerSnap(mx,my,r,cam){const rs=S.rsnap||{p:1,i:1,l:0,g:0},scr=p=>{const q=p.clone().project(cam);return[(q.x+1)/2*r.width,(1-q.y)/2*r.height]},raw=new V(mx/r.width*2-1,1-my/r.height*2,0).unproject(cam);raw.z=0;
- const H=(G.ep.userData.hov||[]).filter(h=>h.layer===0&&stepOK(h.st));let best=12,p=null;
- if(rs.p)for(const h of H)for(const q of h.P){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=new V(q.x,q.y,0)}}
+ const H=(G.ep.userData.snp||[]).filter(h=>stepOK(h.st)),PV=h=>h.pt||h.P.length<=25?h.P:[h.P[0],h.P[h.P.length-1]];let best=12,p=null;
+ if(rs.p)for(const h of H)for(const q of PV(h)){const c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=new V(q.x,q.y,0)}}
  if(p)return p;
- const S2=[];for(const h of H)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1],A=scr(a),B2=scr(b2),dx=B2[0]-A[0],dy=B2[1]-A[1],L2=dx*dx+dy*dy;if(L2<1)continue;const t=Math.max(0,Math.min(1,((mx-A[0])*dx+(my-A[1])*dy)/L2)),d=Math.hypot(A[0]+t*dx-mx,A[1]+t*dy-my);if(d<16)S2.push({a,b:b2,d,t})}
+ const S2=[];for(const h of H)if(!h.pt)for(let i=0;i+1<h.P.length;i++){const a=h.P[i],b2=h.P[i+1],A=scr(a),B2=scr(b2),dx=B2[0]-A[0],dy=B2[1]-A[1],L2=dx*dx+dy*dy;if(L2<1)continue;const t=Math.max(0,Math.min(1,((mx-A[0])*dx+(my-A[1])*dy)/L2)),d=Math.hypot(A[0]+t*dx-mx,A[1]+t*dy-my);if(d<16)S2.push({a,b:b2,d,t})}
  if(rs.i){best=12;for(let i=0;i<S2.length;i++)for(let j=i+1;j<S2.length;j++){const s1=S2[i],s2=S2[j],d1x=s1.b.x-s1.a.x,d1y=s1.b.y-s1.a.y,d2x=s2.b.x-s2.a.x,d2y=s2.b.y-s2.a.y,den=d1x*d2y-d1y*d2x;if(Math.abs(den)<1e-9)continue;
    const u=((s2.a.x-s1.a.x)*d2y-(s2.a.y-s1.a.y)*d2x)/den,w=((s2.a.x-s1.a.x)*d1y-(s2.a.y-s1.a.y)*d1x)/den;if(u<-1e-6||u>1+1e-6||w<-1e-6||w>1+1e-6)continue;const q=new V(s1.a.x+u*d1x,s1.a.y+u*d1y,0),c=scr(q),d=Math.hypot(c[0]-mx,c[1]-my);if(d<best){best=d;p=q}}
   if(p)return p}
