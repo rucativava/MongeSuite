@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.20.6: curvas (secções e rebatimentos de cones, cilindros, esferas) só com 8 pontos notáveis com ponto, nome, linha de chamada e construção (antes eram os 72); "pirâmide / cone (altura)" e "prisma / cilindro (altura)" em vez de "reto".
 - 0.20.5: sem pontos fantasma na régua: não atrai aos vértices interiores de curvas (arcos de rebatimento), às junções onde uma linha só continua noutra, nem a cruzamentos quase paralelos.
 - 0.20.4: régua só com atração a pontos e a interseções (retiradas linhas e grelha); pontos incluem os pés das linhas de chamada na LT (onde a chamada atravessa a LT). Teste t51: todos os pontos com nome na épura dos exemplos (vértices, V, pontos rebatidos) e os pés na LT são apanhados.
 - 0.20.3: régua dinâmica: depois do primeiro clique segue o cursor, com marcações (0,5 cm, 1 cm e 5 cm, conforme o zoom) e a distância junto ao cursor; marcador do tipo de atração (quadrado ponto, × interseção, losango linha, círculo grelha); as medições fixas também têm marcações.

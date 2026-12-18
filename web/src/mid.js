@@ -287,14 +287,14 @@ function drawRebat(g,n,c0){const c=pc(g.charn==='f'?2:1,c0),sh=S.show,M=g.charn=
  B.tag.e=ee;if(!g.rb)return;const R_=g.rb.map(M),pr0=g.modo==='c'?1:8;
  if(g.one){ph(pr0);dot(R_[0],c,0,6);lab(R_[0],g.fgName+'ᵣ',c);if(g.modo==='c'){B.tag.b=10;ph(0);drawPoint(g.src[0],g.fgName,c0);B.tag.b=0}rebCon(g,g.src[0],g.rb[0],c0);return}
  ph(pr0);seg(loop(R_),c);if(sh.fill&&!B.ep)fill(R_,c,.14);
- R_.forEach((q,i)=>{dot(q,c,0,5);lab(q,String.fromCharCode(65+i)+'ᵣ',c)});
- g.src.forEach((P,i)=>rebCon(g,P,g.rb[i],c0));ph(6)}
+ const KI=keyIdx(R_.length),nmR=(i,j)=>R_.length>24?String(j+1):String.fromCharCode(65+i);KI.forEach((i,j)=>{dot(R_[i],c,0,5);lab(R_[i],nmR(i,j)+'ᵣ',c)});
+ KI.forEach(i=>rebCon(g,g.src[i],g.rb[i],c0));ph(6)}
 function dynMap(g,t){const{w,u}=g,cw=Math.max(-1,Math.min(1,w.dot(u))),phi=Math.acos(cw);let k=u.clone().addScaledVector(w,-cw);if(k.lengthSq()<1e-10)return null;k.normalize();
  const dir=w.clone().multiplyScalar(Math.cos(t*phi)).addScaledVector(k,Math.sin(t*phi));return P=>{const Q=g.foot(P);return Q.addScaledVector(dir,P.clone().sub(Q).dot(w))}}
 function drawDyn(g,c0,n=''){const sh=S.show,f=dynMap(g,g.din);if(!f||!sh.space)return;
  const poly=clipPlane(g.pl.n,g.pl.h);if(poly){const q=poly.map(f);seg(loop(q),c0,{layer:1,o:.5,dash:true});fill(q,c0,.06,1)}
  {const F=g.charn==='f',o2=pp(g.pl.n,g.pl.h,F?new V(0,0,1):new V(0,1,0),0),s=o2&&clipLine(o2.p,o2.d);if(s){const q=s.map(f),cc=pc(F?1:2,c0);seg(q,cc,{layer:1,w:1.6});lab(q[0].clone().lerp(q[1],.9),(F?'h':'f')+n,cc,1)}}
- if(g.src){const P=g.src.map(f);if(P.length>1){seg(loop(P),c0,{layer:1,w:1.6});fill(P,c0,.25,1)}P.forEach((p,i)=>{dot(p,c0,1,5);lab(p,(g.one?g.fgName:String.fromCharCode(65+i))+'′',c0,1)});
+ if(g.src){const P=g.src.map(f);if(P.length>1){seg(loop(P),c0,{layer:1,w:1.6});fill(P,c0,.25,1)}const KJ=keyIdx(P.length);KJ.forEach((i,j)=>{const p=P[i];dot(p,c0,1,5);lab(p,(g.one?g.fgName:P.length>24?String(j+1):String.fromCharCode(65+i))+'′',c0,1)});
   const N=24;g.src.forEach(p=>{const A=[];for(let i=0;i<=N;i++)A.push(dynMap(g,g.din*i/N)(p));seg(A,c0,{layer:1,o:.55,dash:true})})}}
 function arc3(Qc,A,Bp,ref){const a=A.clone().sub(Qc),r=a.length();if(r<1e-6)return null;a.divideScalar(r);const cc=Bp.clone().sub(Qc).normalize();
  let b=cc.clone().addScaledVector(a,-a.dot(cc));if(b.lengthSq()<1e-9)b=new V().crossVectors(ref,a);b.normalize();const ph=Math.acos(Math.max(-1,Math.min(1,a.dot(cc)))),o=[];
@@ -319,12 +319,14 @@ function rebCon(C,P,Pr,c0){const sh=S.show,F=C.charn==='f',M=F?P2:P1,mode=C.cons
  ph(pp0)}
 function drawCurve(S2,c){const sh=S.show;if(sh.space&&!B.ep)for(const[a,b]of S2)seg([a,b],c,{layer:1,w:1.8});
  if(sh.proj)for(const k of(sh.ppp?[1,2,3]:[1,2]))for(const[a,b]of S2)seg([PM[k](a),PM[k](b)],pc(k,c),{w:1.6})}
-function drawFigure(P,c){const sh=S.show;
+/* curvas (muitos pontos): só 8 pontos notáveis levam ponto, nome, chamada e construção */
+function keyIdx(n){if(n<=24)return[...Array(n).keys()];const m=8,o=[];for(let i=0;i<m;i++){const j=Math.round(i*n/m)%n;if(!o.includes(j))o.push(j)}return o}
+function drawFigure(P,c){const sh=S.show,KI=keyIdx(P.length),KP=KI.map(i=>P[i]);
  if(sh.space&&!B.ep){seg(loop(P),c,{layer:1});fill(P,c,.35,2)}
  if(!sh.proj)return;const area=k=>{const M=P.map(PM[k]);let a=0;for(let i=0;i<M.length;i++){const p=M[i],q=M[(i+1)%M.length];a+=p.x*q.y-q.x*p.y}return Math.abs(a)};
  const ks=sh.ppp?[1,2,3]:[1,2],k0=area(1)<1e-6?1:area(2)<1e-6?2:0;// primeiro a projeção em que a figura se reduz ao traço do plano
- if(k0){const M=P.map(PM[k0]),nm=P.map((_,i)=>String(i+1)),pt=k=>P.forEach(q=>dot(PM[k](q),pc(k,c),0,5));seg(loop(M),pc(k0,c));pt(k0);if(sh.labels)vlLab(M,nm,pc(k0,c),k0);ph(1);callV(P,c);ph(2);for(const k of ks)if(k!==k0){pt(k);vlLab(P.map(PM[k]),nm,pc(k,c),k)}ph(3);for(const k of ks)if(k!==k0)seg(loop(P.map(PM[k])),pc(k,c));if(sh.space&&!B.ep)vlLab(P,nm,c,0);ph(4);if(B.ep)for(const k of ks)if(k!==k0)hatch(P.map(PM[k]),pc(k,c),.22)}
- else{for(const k of ks)seg(loop(P.map(PM[k])),pc(k,c));ph(1);callV(P,c);ph(2);if(B.ep)for(const k of ks)hatch(P.map(PM[k]),pc(k,c),.22)}}
+ if(k0){const M=P.map(PM[k0]),nm=KP.map((_,i)=>String(i+1)),pt=k=>KP.forEach(q=>dot(PM[k](q),pc(k,c),0,5));seg(loop(M),pc(k0,c));pt(k0);if(sh.labels)vlLab(KP.map(PM[k0]),nm,pc(k0,c),k0);ph(1);callV(KP,c);ph(2);for(const k of ks)if(k!==k0){pt(k);vlLab(KP.map(PM[k]),nm,pc(k,c),k)}ph(3);for(const k of ks)if(k!==k0)seg(loop(P.map(PM[k])),pc(k,c));if(sh.space&&!B.ep)vlLab(KP,nm,c,0);ph(4);if(B.ep)for(const k of ks)if(k!==k0)hatch(P.map(PM[k]),pc(k,c),.22)}
+ else{for(const k of ks)seg(loop(P.map(PM[k])),pc(k,c));ph(1);callV(KP,c);ph(2);if(B.ep)for(const k of ks)hatch(P.map(PM[k]),pc(k,c),.22)}}
 function shadowPt(p,L_){const tz=L_.z<-1e-9&&p.z>-1e-9?Math.max(0,-p.z/L_.z):Infinity,ty=L_.y<-1e-9&&p.y>-1e-9?Math.max(0,-p.y/L_.y):Infinity,t=Math.min(tz,ty);return isFinite(t)?p.clone().addScaledVector(L_,t):null}
 function drawLightAids(casters,L_,fl){const sh=S.show;
  if(fl.rays)for(const s of casters){const P=dedupe(s.pts.map(p=>p.clone()));if(P.length>40)continue;for(const p of P){const q=shadowPt(p,L_);if(!q)continue;

@@ -3,7 +3,7 @@
 [English](FORMAT.md) · **Português**
 
 
-Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.20.5.
+Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.20.6.
 
 ## 1. Introdução
 
@@ -47,7 +47,7 @@ O mesmo exercício, escrito por completo, como a aplicação o guarda:
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.20.5"},
+ "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.20.6"},
  "statement": "Represente a reta r, definida pelos pontos A(3; 2; 4) e B(-2; 5; 1).",
  "units": "cm",
  "entities": [
@@ -91,7 +91,7 @@ O campo `meta` tem os seguintes subcampos, todos de texto e todos opcionais:
 | `lang` | Língua do título e do enunciado (código ISO 639-1). | `"pt"` |
 | `source` | Origem: exame, livro, página, ficha. | `"Exame 708, 2025, 1.ª fase"` |
 | `created` | Data de criação, AAAA-MM-DD. | `"2026-12-18"` |
-| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.20.5"` |
+| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.20.6"` |
 
 ## 6. Entidades
 
@@ -315,7 +315,7 @@ Pirâmide pentagonal regular com a base no PHP, seccionada por um plano oblíquo
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.20.5"},
+ "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.20.6"},
  "statement": "Uma pirâmide pentagonal regular tem a base no PHP, centro O(0; 5; 0), um lado com 4 cm e altura 8 cm. Determine a secção produzida pelo plano oblíquo α e a sombra da pirâmide.",
  "units": "cm",
  "entities": [
@@ -445,9 +445,9 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 
 | método | descrição | parâmetros |
 |---|---|---|
-| `pyramid` (piramide) | pirâmide / cone reto | `pg`: base — nome de figura<br>`h`: altura; por defeito `7` |
+| `pyramid` (piramide) | pirâmide / cone (altura) | `pg`: base — nome de figura<br>`h`: altura; por defeito `7` |
 | `pyramidApex` (piramideV) | pirâmide / cone (vértice) | `pg`: base — nome de figura<br>`apex`: vértice — nome de ponto |
-| `prism` (prisma) | prisma / cilindro reto | `pg`: base — nome de figura<br>`h`: altura; por defeito `7` |
+| `prism` (prisma) | prisma / cilindro (altura) | `pg`: base — nome de figura<br>`h`: altura; por defeito `7` |
 | `prismOblique` (prismaObl) | prisma / cilindro oblíquo (centro do topo) | `pg`: base — nome de figura<br>`top`: centro do topo — nome de ponto |
 | `prismEdge` (prismaAresta) | prisma / cilindro oblíquo (aresta lateral) | `pg`: base — nome de figura<br>`ap`: vértice A′ — nome de ponto |
 | `cube` (cubo) | cubo | `pg`: base — nome de figura |
