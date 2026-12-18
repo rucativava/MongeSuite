@@ -12,6 +12,7 @@ Cada exercício cabe num texto `MS1.…` (JSON comprimido em base64url) que se c
 
 ## Versões
 
+- 0.19.1: especificação do formato reescrita como documento (src/spec.md: introdução, princípios, estrutura, cabeçalho, entidades, estilo, tipos com exemplos, vista, convenções, tolerância, versões, extensões, texto curto, instruções para IA, exemplo completo, referência gerada); janela própria com índice; ligação "ⓘ formato" junto ao código do exercício e no Sobre; formato.html com índice lateral.
 - 0.19.0: formato aberto de exercício (FORMAT.md, formato.html): JSON com chaves em inglês e cabeçalho opcional, lista solta, texto curto (A(3;2;4), reta r = A B, I = r ∩ α) em inglês e português; leitura tolerante com avisos; abrir por colar, ficheiro ou arrastar; exportar .json (no código do exercício e na janela de exportar); "copiar especificação para IA" no Sobre. O MS1. continua a funcionar.
 - 0.18.0: espessura por objeto (fina, normal, média, grossa) no quadro da cor de cada entidade; fica no código do exercício e na exportação (ideia do GEOMETER do Miguel).
 - 0.17.8: cabeçalho "Épura: PHP – PFP – □ PPP" sem moldura; PPP a cinzento quando desligado.

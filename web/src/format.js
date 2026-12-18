@@ -129,114 +129,38 @@ function fmtApply(r){S.step=null;S.ents=r.ents;S.nid=Math.max(0,...r.ents.map(e=
  if(Array.isArray(v.light)&&v.light.length===3&&v.light.every(n=>typeof n==='number'&&isFinite(n)))S.light=v.light;
  S.title=(r.meta&&r.meta.title)||'';commit(true);if(Number.isInteger(v.step))setStep(v.step)}
 
-/* ---- the specification (also written to FORMAT.md / formato.html by tools/spec.js) ---- */
-function fmtSpec(){const en=T.en,f=en.f||{},sel=en.sel||{},ty=en.ty||{};
- const fdoc=k=>{let d=f[k]||k;if(REFK[k])d+=' — name of a '+(REFK[k]==='caster'?'point, line, figure or solid':REFK[k]==='any'?'any object':REFK[k]==='src'?'point, line, figure or solid':REFK[k]==='figure'?'figure':REFK[k]);
-  const sk=sel[k]||(ANG.has(k)?null:null);if(SELK.has(k)&&sk)d+=' — one of: '+Object.entries(sk).map(([a,b])=>'"'+a+'" ('+b+')').join(', ');
-  if(ANG.has(k))d+='; side: "'+k+'o" = "e" (opens left) or "d" (opens right)';if(k==='pl')d+=' (for figures also "@h", "@f", "@p": horizontal, frontal or profile plane through the first point)';
-  if(DEF[k]!==undefined&&DEF[k]!==''&&!REFK[k])d+='; default '+JSON.stringify(DEF[k]);if(OPTIONAL.has(k))d+='; optional';return d};
- let ref='';for(const k of KORDER){ref+='\n### '+FMT_KIND[k]+'\n';for(const t in TYPES[k]){const L=(ty[k]&&ty[k][t])||t;ref+='\n- **'+FMT_M[k][t]+'** — '+L+'\n';for(const p of TYPES[k][t])ref+='  - `'+p+'`: '+fdoc(p)+'\n'}}
- return `# MongeSuite exercise format ${FMT_VERSION}
-
-An open, plain-text format for descriptive geometry exercises (Monge method), so that a person or any AI can write an exercise outside MongeSuite and open it in the app. Paste it into the exercise code box, load the .json file, or drop the file on the page.
-
-## Rules for AI assistants
-
-When you are asked to turn a problem statement into a MongeSuite exercise:
-
-1. Answer with one JSON document in a single \`\`\`json code block, and nothing else inside the block.
-2. Always include the header: \`"format": "mongesuite"\`, \`"version": "${FMT_VERSION}"\`, \`"meta"\` (at least \`title\`, \`source\`, \`generator\`) and \`"units": "cm"\`.
-3. Use the descriptive geometry methods below (oblique plane by its traces, ramp plane, line by two points…) instead of building everything from coordinates. Let the app compute results: use intersection, section and line-solid methods rather than computing those points yourself.
-4. Give only the data of the statement and the steps of the construction in drawing order. Objects that are only auxiliary may be \`"visible": false\`.
-5. Mark what the exercise asks for with \`"style": {"weight": "thick"}\`. Leave the rest at \`"normal"\`.
-6. If something in the statement cannot be expressed, add it in \`"statement"\` and do not invent data.
-
-## Conventions
-
-- Coordinates (abscissa; distance from PFP = y; height = z) in centimetres. Positive abscissas are to the observer's LEFT.
-- X = ground line (LT). PHP: z = 0; PFP: y = 0; PPP: x = 0. First dihedron: y ≥ 0 and z ≥ 0.
-- Conventional light: direction (-1, -1, -1).
-- Angles in degrees. An angle with the ground line also says to which side it opens: \`"ao": "e"\` (left) or \`"d"\` (right) for \`a\`; \`aho\` for \`ah\`, \`afo\` for \`af\`, \`a1o\`, \`a2o\`.
-
-## Minimal document
-
-Only \`entities\` is required; a bare list of entities also opens.
-
-\`\`\`json
-{"entities": [
- {"type": "point", "name": "A", "x": 3, "y": 2, "z": 4},
- {"type": "point", "name": "B", "x": -2, "y": 5, "z": 1},
- {"type": "line", "method": "twoPoints", "name": "r", "pA": "A", "pB": "B", "style": {"weight": "thick"}}
-]}
-\`\`\`
-
-## Full document
-
-\`\`\`json
-{
- "format": "mongesuite",
- "version": "${FMT_VERSION}",
- "meta": {"title": "Line and oblique plane", "author": "", "license": "", "lang": "pt", "source": "Exam 708, 2025, 1st phase, ex. 1", "created": "2026-12-18", "generator": "name of the person or AI"},
- "statement": "Text of the statement (optional).",
- "units": "cm",
- "entities": [
-  {"type": "plane", "method": "oblique", "name": "α", "x0": 2, "ah": 40, "aho": "d", "af": 55, "afo": "d", "style": {"color": "#7a4fd6", "weight": "normal"}, "visible": true},
-  {"type": "point", "method": "coords", "name": "P", "x": -1, "y": 3, "z": 2, "style": {"weight": "normal"}, "visible": true},
-  {"type": "line", "method": "perpendicular", "name": "p", "at": "P", "pl": "α", "style": {"weight": "normal"}, "visible": true},
-  {"type": "point", "method": "linePlane", "name": "I", "lA": "p", "pl": "α", "style": {"weight": "thick"}, "visible": true}
- ],
- "view": {"perspective": "con", "ppp": false, "fold": 0, "light": [-1, -1, -1], "step": null},
- "x-myschool": {"anything": "extensions start with x- and are kept out of the way"}
-}
-\`\`\`
-
-## Header (all optional)
-
-- \`format\`: always \`"mongesuite"\`.
-- \`version\`: version of this format (semver). Same major version = compatible.
-- \`meta\`: \`title\`, \`author\`, \`license\`, \`lang\` (pt, en, …), \`source\` (exam, book, page), \`created\` (YYYY-MM-DD), \`generator\` (who or what wrote it).
-- \`statement\`: the text of the problem.
-- \`units\`: \`"cm"\`.
-- \`view\`: \`perspective\` ("con" conical, "iso" isometric, "cav" cavalier, "mil" military), \`ppp\` (show the profile plane), \`fold\` (0–90, rotation of the PFP in the perspective), \`light\` ([x, y, z]), \`step\` (construction step to open at; null = complete).
-- \`steps\`: reserved for future use.
-- Keys that start with \`x-\` are extensions: the app ignores them silently. Any other unknown key gives a warning and is ignored.
-
-## Entities
-
-Every entity has:
-
-- \`type\`: point, line, plane, polygon, solid, section, auxiliary, shadow.
-- \`method\`: how it is defined (see the reference). If missing, a point with x, y, z is "coords"; otherwise the first method of the type is used.
-- \`name\`: unique name, used by other entities to refer to it (Greek letters are fine).
-- \`style\`: \`{"color": "#rrggbb", "weight": "thin" | "normal" | "medium" | "thick"}\`. Default weight: "normal".
-- \`visible\`: true or false (default true).
-- Optional: \`castShadow\`: true (casts a shadow with the conventional light), \`id\` (integer, only needed if two entities share a name).
-- The parameters of its method, flat in the entity (or inside \`"params": {…}\`). References to other entities are their names. A section point can be referred to as \`"XY#0"\` and \`"XY#1"\`.
-
-Entities are read in order: an entity can only refer to entities above it. Parsing is tolerant: keys and words are case-insensitive and accents are optional, trailing commas and comments are accepted, numbers can be written "3,5", and an entity with an error is skipped with a warning without stopping the others.
-
-## Short text form (by hand)
-
-One object per line. Words in English, or in Portuguese. The app converts it to the JSON above.
-
-\`\`\`
-title: Reta e plano oblíquo
-A(3;2;4)
-B(-2;5;1)
-line r = A B                      # reta r = A B
-plane α = oblique x0=2 ah=40 af=55
-I = r ∩ α   weight=thick
-P(0;4;0) hidden
-polygon F = regular @h P n=5 s=4
-solid S = pyramid F h=7           # sólido S = pirâmide F h=7
-N = S ∩ α                         # section of a solid by a plane
-\`\`\`
-
-- \`Name(x; y; z)\` is a point. \`kind name = [method] refs numbers key=value\` defines any object: names fill the method's references in order, plain numbers fill its numeric parameters in order, \`key=value\` sets any parameter.
-- \`a ∩ b\` (or \`^\`, \`x\`, \`inter\`) intersects two objects: line ∩ plane → point, line ∩ line → point, plane ∩ plane → line, plane ∩ solid → section, line ∩ solid → entry and exit points.
-- At the end of a line: \`weight=thin|normal|medium|thick\` (\`espessura=fina|normal|média|grossa\`), \`color=#rrggbb\` (\`cor=\`), \`hidden\` (\`oculto\`).
-- \`#\` or \`//\` start a comment. \`title:\`, \`statement:\`, \`author:\`, \`source:\` fill the header.
-
-## Reference: types, methods and parameters
-${ref}
-`}
+/* ---- the specification: src/spec.md (→ FMT_DOC in src/specdoc.js) + generated reference ---- */
+function fmtSpec(){const P_=T.pt,EN=T.en,f=P_.f||{},sel=P_.sel||{},ty=P_.ty||{},K=P_.K||{};
+ const kindOf=r=>({caster:'ponto, reta, figura ou sólido',any:'qualquer objeto',src:'ponto, reta, figura ou sólido',figure:'ponto ou figura',point:'ponto',line:'reta',plane:'plano',polygon:'figura',solid:'sólido',rebat:'método auxiliar'})[r]||r;
+ const fdoc=(k,kk)=>{let d=f[k]||k;if(REFK[k])d+=' — nome de '+kindOf(REFK[k]);
+  if(SELK.has(k)&&sel[k])d+=' — '+Object.entries(sel[k]).map(([a,b])=>'`"'+a+'"` '+b).join(', ');
+  if(ANG.has(k))d+='; abertura em `'+k+'o`: `"e"` ou `"d"`';if(k==='pl'&&kk==='polygon')d+=' (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)';
+  if(DEF[k]!==undefined&&DEF[k]!==''&&!REFK[k])d+='; por defeito `'+JSON.stringify(DEF[k])+'`';if(OPTIONAL.has(k))d+='; opcional';return d};
+ let ref='';for(const k of KORDER){ref+='\n### '+FMT_KIND[k]+' · '+(K[k]||k)+'\n\n| método | descrição | parâmetros |\n|---|---|---|\n';
+  for(const t in TYPES[k]){const L=(ty[k]&&ty[k][t])||t;ref+='| `'+FMT_M[k][t]+'` ('+t+') | '+L+' | '+TYPES[k][t].map(p=>'`'+p+'`: '+fdoc(p,k)).join('<br>')+' |\n'}}
+ return String(typeof FMT_DOC==='string'?FMT_DOC:'').replace(/\{\{VERSION\}\}/g,FMT_VERSION).replace(/\{\{APPVERSION\}\}/g,typeof VERSION==='string'?VERSION:'').replace('{{REFERENCE}}',ref.trim())}
+/* minimal Markdown → HTML for the spec (headings with ids, lists, tables, ~~~ code, `code`, **bold**) */
+function fmtHTML(md,idp){const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const inl=s=>esc(s).replace(/&lt;br&gt;/g,'<br>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+ const slug=s=>(idp||'')+fmtNorm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+ let h='',code=false,lists=[],tbl=null;const toc=[];
+ const closeL=(n=0)=>{while(lists.length>n)h+='</'+lists.pop()+'>'};const closeT=()=>{if(tbl){h+='</tbody></table></div>';tbl=null}};
+ for(const l of String(md).split('\n')){
+  if(/^(~~~|```)/.test(l)){if(code){h+='</code></pre>';code=false}else{closeL();closeT();h+='<pre><code>';code=true}continue}
+  if(code){h+=esc(l)+'\n';continue}
+  let m=l.match(/^(#{1,3}) (.*)$/);if(m){closeL();closeT();const n=m[1].length,id=slug(m[2]);if(n>1)toc.push({n,id,t:m[2]});h+=`<h${n} id="${id}">${inl(m[2])}</h${n}>`;continue}
+  if(/^\|/.test(l)){closeL();const c=l.replace(/^\||\|$/g,'').split('|').map(x=>x.trim());if(c.every(x=>/^-+$/.test(x)))continue;
+   if(!tbl){tbl=1;h+='<div class="tw"><table><thead><tr>'+c.map(x=>'<th>'+inl(x)+'</th>').join('')+'</tr></thead><tbody>';continue}h+='<tr>'+c.map(x=>'<td>'+inl(x)+'</td>').join('')+'</tr>';continue}
+  closeT();
+  m=l.match(/^(\s*)(- |\d+\. )(.*)$/);if(m){const d=m[1].length?2:1,tg=/\d/.test(m[2])?'ol':'ul';while(lists.length>d)h+='</'+lists.pop()+'>';while(lists.length<d){lists.push(tg);h+='<'+tg+'>'}h+='<li>'+inl(m[3])+'</li>';continue}
+  if(!l.trim()){closeL();continue}closeL();h+='<p>'+inl(l)+'</p>'}
+ closeL();closeT();if(code)h+='</code></pre>';
+ const tocH='<nav class="toc">'+toc.filter(x=>x.n===2).map(x=>`<a href="#${x.id}">${inl(x.t)}</a>`).join('')+'</nav>';
+ return{html:h,toc:tocH}}
+var FMT_CSS=`.sd{font-size:13px;line-height:1.6;color:#111}.sd h1{font-size:20px;font-weight:400;margin:0 0 10px;line-height:1.3}
+.sd h2{font-size:12px;font-weight:400;text-transform:uppercase;letter-spacing:.08em;margin:34px 0 12px;padding-top:10px;border-top:1px solid #111}
+.sd h3{font-size:13px;font-weight:400;margin:22px 0 6px;color:#111}.sd p{margin:0 0 9px}.sd ul,.sd ol{margin:0 0 11px;padding-inline-start:22px}.sd li{margin:3px 0}
+.sd pre{background:#f2f2f0;padding:10px 12px;overflow:auto;font-size:11.5px;line-height:1.45;margin:0 0 14px}.sd code{font-family:inherit;font-size:.94em;background:#f2f2f0;padding:0 3px}.sd pre code{background:none;padding:0}
+.sd .tw{overflow:auto;margin:0 0 14px}.sd table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.5}.sd th,.sd td{border-bottom:1px solid #ddd;padding:5px 10px 5px 0;text-align:start;vertical-align:top}
+.sd th{font-weight:400;color:#777;border-bottom:1px solid #111}.sd td code{white-space:nowrap}.sd b{font-weight:400;border-bottom:1px solid #111}
+.toc a{display:block;font-size:12px;line-height:1.45;color:#111;text-decoration:none;padding:3px 0}.toc a:hover{text-decoration:underline}`;
