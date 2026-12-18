@@ -52,7 +52,7 @@ O mesmo exercício, escrito por completo, como a aplicação o guarda:
   {"type": "point", "method": "coords", "name": "B", "x": -2, "y": 5, "z": 1, "style": {"color": "#1f5fd6", "weight": "normal"}, "visible": true},
   {"type": "line", "method": "twoPoints", "name": "r", "pA": "A", "pB": "B", "style": {"color": "#d4302a", "weight": "thick"}, "visible": true}
  ],
- "view": {"perspective": "con", "ppp": false, "fold": 0, "light": [-1, -1, -1], "step": null}
+ "view": {"perspective": "con", "ppp": false, "axes": true, "fold": 0, "light": [-1, -1, -1], "step": null}
 }
 ~~~
 
@@ -153,6 +153,12 @@ Todas as posições da reta em relação aos planos de projeção (horizontal, f
 {"type": "line", "method": "horizontal", "name": "h", "at": "A", "a": 30, "ao": "e"}
 ~~~
 
+Os três tipos de segmento aceitam `"meas": "1"`, que mostra as medidas: o comprimento em verdadeira grandeza no espaço e o comprimento de cada projeção na épura, com a indicação **VG** na projeção em que o segmento está em verdadeira grandeza. Serve para demonstrar, por exemplo, que um segmento frontal aparece em VG no plano frontal de projeção.
+
+~~~json
+{"type": "line", "method": "segmentPoints", "name": "AB", "pA": "A", "pB": "B", "meas": "1"}
+~~~
+
 ### 7.3 Planos (`plane`)
 
 Todas as posições do plano (horizontal, frontal, de perfil, de topo, vertical, de rampa, passante, oblíquo), definidos pelos traços, por pontos, por retas, paralelos, perpendiculares, e os bissetores.
@@ -171,7 +177,7 @@ Polígonos regulares (por centro e lado, centro e vértice, por um lado, por uma
 
 ### 7.5 Sólidos (`solid`)
 
-Pirâmides e cones, prismas e cilindros (retos e oblíquos), cubos e esferas. A base é uma figura já definida.
+Pirâmides e cones, prismas e cilindros (retos e oblíquos), cubos e esferas. A base é uma figura já definida. O eixo de cada sólido (do centro da base ao vértice ou ao centro da outra base; nas esferas, os três eixos pelo centro) desenha-se a traço-ponto, no espaço e na épura, enquanto `view.axes` não for `false`.
 
 ~~~json
 {"type": "solid", "method": "pyramid", "name": "S", "pg": "ABCDE", "h": 7}
@@ -209,6 +215,7 @@ O campo `view` diz como o exercício se apresenta ao abrir. Todos os subcampos s
 |---|---|---|
 | `perspective` | `"con"`, `"iso"`, `"cav"`, `"mil"` | Perspetiva cónica, isométrica, cavaleira ou militar. |
 | `ppp` | `true`, `false` | Mostrar o plano de perfil e a 3.ª projeção. |
+| `axes` | `true`, `false` | Mostrar os eixos dos sólidos, a traço-ponto. Por defeito, `true`. |
 | `fold` | 0 a 90 | Rotação do PFP na perspetiva, em graus. |
 | `light` | `[x, y, z]` | Direção da luz. A convencional é `[-1, -1, -1]`. |
 | `step` | inteiro ou `null` | Passo da construção em que o exercício abre. `null` mostra tudo. |
@@ -316,7 +323,7 @@ Pirâmide pentagonal regular com a base no PHP, seccionada por um plano oblíquo
   {"type": "section", "method": "planeSection", "name": "N", "so": "S", "pl": "α", "keep": "0", "style": {"weight": "thick"}},
   {"type": "shadow", "method": "conventional", "name": "Sb", "ob": "S", "rays": "0", "own": "1"}
  ],
- "view": {"perspective": "con", "ppp": false, "fold": 0, "light": [-1, -1, -1], "step": null}
+ "view": {"perspective": "con", "ppp": false, "axes": true, "fold": 0, "light": [-1, -1, -1], "step": null}
 }
 ~~~
 

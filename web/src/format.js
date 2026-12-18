@@ -32,7 +32,7 @@ function fmtDoc(title){const names={},cnt={};for(const e of S.ents)cnt[e.name]=(
   const F=TYPES[e.k][e.type]||[];for(const k of Object.keys(e.v)){if(k==='lw')continue;const x=e.v[k];if(x===''||x==null)continue;if(!F.includes(k)&&x===DEF[k])continue;o[k]=REFK[k]?ref(x):x}
   o.style={color:colOf(e.c),weight:fmtWName(e.v.lw)};o.visible=!e.hide;if(e.sh)o.castShadow=true;return o});
  const d={format:'mongesuite',version:FMT_VERSION,meta:{title:title||'',generator:'MongeSuite '+VERSION,created:new Date().toISOString().slice(0,10),lang:S.lang},units:'cm',entities:ents,
-  view:{perspective:S.pm||'con',ppp:!!S.show.ppp,fold:S.fold||0,light:S.light||[-1,-1,-1],step:S.step==null?null:S.step}};
+  view:{perspective:S.pm||'con',ppp:!!S.show.ppp,axes:S.show.axes!==false,fold:S.fold||0,light:S.light||[-1,-1,-1],step:S.step==null?null:S.step}};
  if(!d.meta.title)delete d.meta.title;return d}
 function fmtJSON(title){const d=fmtDoc(title),E=d.entities;d.entities='@@E@@';return JSON.stringify(d,null,1).replace('"@@E@@"','[\n'+E.map(e=>'  '+JSON.stringify(e).replace(/","/g,'", "').replace(/,"/g,', "').replace(/":/g,'": ')).join(',\n')+'\n ]')}
 
@@ -58,11 +58,11 @@ function fmtRead(o){const W=[];if(Array.isArray(o))o={entities:o};if(!o||typeof 
   const[n,ix]=s.split('#');const e=byName[n]||byName[fmtNorm(n)];if(!e){W.push('ref "'+s+'"');return''}return String(e.id)+(ix!=null?'#'+ix:'')};
  const byId={};
  list.forEach((x,i)=>{try{if(!x||typeof x!=='object')throw new Error('not an object');
-   const L={};for(const k in x)L[fmtNorm(k)]=x[k];if(x.params&&typeof x.params==='object')for(const k in x.params)L[fmtNorm(k)]=x.params[k];
+   const L={},O={};for(const k in x){L[fmtNorm(k)]=x[k];O[fmtNorm(k)]=k}if(x.params&&typeof x.params==='object')for(const k in x.params){L[fmtNorm(k)]=x.params[k];O[fmtNorm(k)]=k}
    const k=fmtKind(L.type??L.kind);if(!k)throw new Error('type "'+(L.type??L.kind)+'"');
    let t=fmtMethod(k,L.method??L.by);if(!t){if(L.method!=null||L.by!=null)throw new Error('method "'+(L.method??L.by)+'"');t=k==='point'&&'x'in L&&'y'in L&&'z'in L?'coords':DEFTYPE[k]}
-   const F=TYPES[k][t],v={...DEF};const fl={};for(const f of[...F,...Object.keys(DEF)])fl[fmtNorm(f)]=f;
-   for(const kk in L){if(FMT_RESERVED.has(kk)||/^x-/.test(kk))continue;const f=fl[kk];if(!f){W.push((x.name||'#'+(i+1))+': ? '+kk);continue}
+   const F=TYPES[k][t],v={...DEF};const fl={};for(const f of[...Object.keys(DEF),...F])fl[fmtNorm(f)]=f;// os parâmetros do tipo ganham (af ≠ aF só pela caixa)
+   for(const kk in L){if(FMT_RESERVED.has(kk)||/^x-/.test(kk))continue;const f=O[kk]in DEF||F.includes(O[kk])?O[kk]:fl[kk];if(!f){W.push((x.name||'#'+(i+1))+': ? '+kk);continue}
     let val=L[kk];if(REFK[f]){v[f]=look(val,REFK[f]);continue}
     if(typeof DEF[f]==='number'||(DEF[f]==null&&!SELK.has(f))){const n=typeof val==='number'?val:parseFloat(String(val).replace(',','.'));if(isFinite(n))v[f]=n;else W.push((x.name||'#'+(i+1))+': '+kk+'='+val);continue}
     if(typeof val==='boolean')val=val?'1':'0';v[f]=String(val)}
@@ -123,23 +123,28 @@ async function fmtOpen(txt){const s=String(txt||'').trim();if(!s)throw new Error
  let doc=null,W=[];if(/^[\[{]|^```/.test(s)){try{doc=fmtLoose(s)}catch(e){W.push('JSON: '+e.message)}}
  if(!doc){const r=fmtText(s);if(!r.doc.entities.length)throw new Error(W.concat(r.warn).join('; ')||'?');doc=r.doc;W=r.warn}
  const r=fmtRead(doc);r.warn=W.concat(r.warn);return r}
-function fmtApply(r){S.step=null;S.ents=r.ents;S.nid=Math.max(0,...r.ents.map(e=>e.id))+1;S.sel=null;S.preset=null;
+function fmtApply(r){S.step=null;S.rul=[];S.ents=r.ents;S.nid=Math.max(0,...r.ents.map(e=>e.id))+1;S.sel=null;S.preset=null;
  if(r.ents.some(e=>e.sh)&&!r.ents.some(e=>e.k==='shadow'))S.ents.push(shadowEnt(S.nid++,Array.isArray(r.view.light)?r.view.light:null,0,0));
  const v=r.view||{};if(['con','iso','cav','mil'].includes(v.perspective)&&v.perspective!==S.pm){S.pm=v.perspective;try{perspCam();ctlFor('persp');setLayers()}catch(_){}}
- if(typeof v.ppp==='boolean')S.show.ppp=v.ppp;if(typeof v.fold==='number'&&isFinite(v.fold))S.fold=Math.max(0,Math.min(90,v.fold));
+ if(typeof v.ppp==='boolean')S.show.ppp=v.ppp;if(typeof v.axes==='boolean')S.show.axes=v.axes;if(typeof v.fold==='number'&&isFinite(v.fold))S.fold=Math.max(0,Math.min(90,v.fold));
  if(Array.isArray(v.light)&&v.light.length===3&&v.light.every(n=>typeof n==='number'&&isFinite(n)))S.light=v.light;
  S.title=(r.meta&&r.meta.title)||'';commit(true);if(Number.isInteger(v.step))setStep(v.step)}
 
-/* ---- the specification: src/spec.md (→ FMT_DOC in src/specdoc.js) + generated reference ---- */
-function fmtSpec(){const P_=T.pt,EN=T.en,f=P_.f||{},sel=P_.sel||{},ty=P_.ty||{},K=P_.K||{};
- const kindOf=r=>({caster:'ponto, reta, figura ou sólido',any:'qualquer objeto',src:'ponto, reta, figura ou sólido',figure:'ponto ou figura',point:'ponto',line:'reta',plane:'plano',polygon:'figura',solid:'sólido',rebat:'método auxiliar'})[r]||r;
- const fdoc=(k,kk)=>{let d=f[k]||k;if(REFK[k])d+=' — nome de '+kindOf(REFK[k]);
+/* ---- the specification: src/spec.md (pt) and src/spec.en.md (en) → FMT_DOCS in src/specdoc.js, + generated reference ---- */
+var FMT_URLS={pt:'https://github.com/rucativava/MongeSuite/blob/main/web/FORMAT.pt.md',en:FMT_URL};
+function fmtLang(l){return l==='pt'?'pt':'en'}
+function fmtSpec(lang){lang=fmtLang(lang||(typeof S!=='undefined'&&S.lang)||'en');const pt=lang==='pt',P_=T[lang],f=P_.f||{},sel=P_.sel||{},ty=P_.ty||{},K=P_.K||{};
+ const W=pt?{caster:'ponto, reta, figura ou sólido',any:'qualquer objeto',src:'ponto, reta, figura ou sólido',figure:'ponto ou figura',point:'ponto',line:'reta',plane:'plano',polygon:'figura',solid:'sólido',rebat:'método auxiliar',nameOf:'nome de',open:'abertura em',or:'ou',def:'por defeito',opt:'opcional',pl:' (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)',m1:' método',mn:' métodos',hd:'| método | descrição | parâmetros |'}
+  :{caster:'a point, line, figure or solid',any:'any object',src:'a point, line, figure or solid',figure:'a point or figure',point:'a point',line:'a line',plane:'a plane',polygon:'a figure',solid:'a solid',rebat:'an auxiliary method',nameOf:'name of',open:'opening in',or:'or',def:'default',opt:'optional',pl:' (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)',m1:' method',mn:' methods',hd:'| method | description | parameters |'};
+ const kindOf=r=>W[r]||r;
+ const fdoc=(k,kk)=>{let d=f[k]||k;if(REFK[k])d+=' — '+W.nameOf+' '+kindOf(REFK[k]);
   if(SELK.has(k)&&sel[k])d+=' — '+Object.entries(sel[k]).map(([a,b])=>'`"'+a+'"` '+b).join(', ');
-  if(ANG.has(k))d+='; abertura em `'+k+'o`: `"e"` ou `"d"`';if(k==='pl'&&kk==='polygon')d+=' (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)';
-  if(DEF[k]!==undefined&&DEF[k]!==''&&!REFK[k])d+='; por defeito `'+JSON.stringify(DEF[k])+'`';if(OPTIONAL.has(k))d+='; opcional';return d};
- let ref='',ki=0;for(const k of KORDER){const nm=Object.keys(TYPES[k]).length;ref+='\n### 16.'+(++ki)+' '+FMT_KIND[k]+' · '+(K[k]||k)+'\n\n<details>\n<summary>'+nm+(nm===1?' método':' métodos')+': '+Object.keys(TYPES[k]).map(t=>FMT_M[k][t]).join(', ')+'</summary>\n\n| método | descrição | parâmetros |\n|---|---|---|\n';
+  if(ANG.has(k))d+='; '+W.open+' `'+k+'o`: `"e"` '+W.or+' `"d"`';if(k==='pl'&&kk==='polygon')d+=W.pl;
+  if(DEF[k]!==undefined&&DEF[k]!==''&&!REFK[k])d+='; '+W.def+' `'+JSON.stringify(DEF[k])+'`';if(OPTIONAL.has(k))d+='; '+W.opt;return d};
+ let ref='',ki=0;for(const k of KORDER){const nm=Object.keys(TYPES[k]).length;ref+='\n### 16.'+(++ki)+' '+FMT_KIND[k]+' · '+(K[k]||k)+'\n\n<details>\n<summary>'+nm+(nm===1?W.m1:W.mn)+': '+Object.keys(TYPES[k]).map(t=>FMT_M[k][t]).join(', ')+'</summary>\n\n'+W.hd+'\n|---|---|---|\n';
   for(const t in TYPES[k]){const L=(ty[k]&&ty[k][t])||t;ref+='| `'+FMT_M[k][t]+'` ('+t+') | '+L+' | '+TYPES[k][t].map(p=>'`'+p+'`: '+fdoc(p,k)).join('<br>')+' |\n'}ref+='\n</details>\n'}
- return String(typeof FMT_DOC==='string'?FMT_DOC:'').replace(/\{\{VERSION\}\}/g,FMT_VERSION).replace(/\{\{APPVERSION\}\}/g,typeof VERSION==='string'?VERSION:'').replace('{{REFERENCE}}',ref.trim())}
+ const doc=typeof FMT_DOCS==='object'&&FMT_DOCS?FMT_DOCS[lang]:'';
+ return String(doc||'').replace(/\{\{VERSION\}\}/g,FMT_VERSION).replace(/\{\{APPVERSION\}\}/g,typeof VERSION==='string'?VERSION:'').replace('{{REFERENCE}}',ref.trim())}
 /* minimal Markdown → HTML for the spec (headings with ids, lists, tables, ~~~ code, `code`, **bold**) */
 function fmtHTML(md,idp){const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const inl=s=>esc(s).replace(/&lt;br&gt;/g,'<br>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');

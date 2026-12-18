@@ -24,18 +24,18 @@ function field(e,k){const t=tr(),vk=k==='val'?(F_VAL[e.type]&&e.v[F_VAL[e.type]]
  return`<label>${lb}${inp}</label>`}
 function showAbout(on){let m=document.getElementById('aboutm');if(!on){if(m)m.remove();return}const a=ABOUT[S.lang]||ABOUT.en;if(!m){m=document.createElement('div');m.id='aboutm';document.body.appendChild(m);m.addEventListener('click',ev=>{const cs=ev.target.closest('[data-copyspec]');if(cs)return copySpec(cs);if(ev.target.closest('[data-spec]')){showAbout(false);return showSpec(true)}if(ev.target===m||ev.target.closest('[data-x]'))showAbout(false)})}
  m.dir=S.lang==='ar'?'rtl':'ltr';m.innerHTML=`<div class="abx" role="dialog" aria-modal="true" aria-labelledby="abt"><button class="x" data-x aria-label="×">×</button><h2 id="abt">MongeSuite <span>v${VERSION}</span></h2>${[1,3,5,9].map(i=>`<h3>${a[i]}</h3><p>${a[i+1]}</p>`).join('')}<h3>${tr().views}</h3><p>${tr().tips}</p><p>${tr().conv}</p><h3>${tr().fmtH}</h3><p>${tr().fmtP}</p><p><button class="lnk" data-spec>${tr().fmtLink}</button> · <button class="lnk" data-copyspec>${tr().fmtCopy}</button></p><p class="cp">${a[11]}<br><a href="https://pedroazambujavarela.net" target="_blank" rel="noopener">pedroazambujavarela.net</a></p></div>`;m.querySelector('.x').focus()}
-function showSpec(on){let m=document.getElementById('specm');if(!on){if(m)m.remove();return}const t=tr();
+var SPECL=null;function showSpec(on,lang){let m=document.getElementById('specm');if(!on){if(m)m.remove();SPECL=null;return}const t=tr();SPECL=fmtLang(lang||SPECL||S.lang);const L=SPECL;
  if(!document.getElementById('fmtcss')){const st=document.createElement('style');st.id='fmtcss';st.textContent=FMT_CSS;document.head.appendChild(st)}
- const H=fmtHTML(fmtSpec(),'fs-');if(!m){m=document.createElement('div');m.id='specm';document.body.appendChild(m);
+ const H=fmtHTML(fmtSpec(L),'fs-');if(!m){m=document.createElement('div');m.id='specm';document.body.appendChild(m);
   m.addEventListener('click',ev=>{const a=ev.target.closest('.toc a');if(a){ev.preventDefault();const el=m.querySelector(a.getAttribute('href'));if(el){const d=el.nextElementSibling;if(d&&d.tagName==='DETAILS')d.open=true;el.scrollIntoView({block:'start'})}return}
-   const cs=ev.target.closest('[data-copyspec]');if(cs)return copySpec(cs);if(ev.target===m||ev.target.closest('[data-x]'))showSpec(false)})}
- m.innerHTML=`<div class="spx" role="dialog" aria-modal="true" aria-labelledby="spt"><div class="sph"><span id="spt">${t.fmtH} <span class="v">${FMT_VERSION}</span></span><span class="sp"></span><button data-copyspec>${t.fmtCopy}</button><a href="${FMT_URL}" target="_blank" rel="noopener" title="GitHub · web/FORMAT.md">${t.fmtPage}</a><button class="x" data-x aria-label="×">×</button></div><div class="spb">${H.toc}<div class="sd" lang="pt">${H.html}</div></div></div>`;
- m.querySelector('[data-copyspec]').focus()}
+   const sl=ev.target.closest('[data-slang]');if(sl)return showSpec(true,sl.dataset.slang);const cs=ev.target.closest('[data-copyspec]');if(cs)return copySpec(cs);if(ev.target===m||ev.target.closest('[data-x]'))showSpec(false)})}
+ m.innerHTML=`<div class="spx" role="dialog" aria-modal="true" aria-labelledby="spt"><div class="sph"><span id="spt">${t.fmtH} <span class="v">${FMT_VERSION}</span></span><span class="slg">${['en','pt'].map(x=>`<button data-slang="${x}"${x===L?' class="on" aria-pressed="true"':' aria-pressed="false"'}>${x.toUpperCase()}</button>`).join('')}</span><span class="sp"></span><button data-copyspec>${t.fmtCopy}</button><a href="${FMT_URLS[L]}" target="_blank" rel="noopener" title="GitHub · web/${L==='pt'?'FORMAT.pt.md':'FORMAT.md'}">${t.fmtPage}</a><button class="x" data-x aria-label="×">×</button></div><div class="spb">${H.toc}<div class="sd" lang="${L}">${H.html}</div></div></div>`;
+ const sd=m.querySelector('.sd');if(sd)sd.scrollTop=0;m.querySelector('[data-copyspec]').focus()}
 async function openAny(txt){const t=tr(),msg=s=>{const m=$('#dnamsg');if(m)m.textContent=s};
  try{const r=await fmtOpen(txt);if(r.ms)return fromDNA(txt);fmtApply(r);const w=r.warn;msg(t.opened+(w.length?' '+t.fmtW+' ('+w.length+'): '+w.slice(0,4).join(' · ')+(w.length>4?' …':''):''));if(w.length)console.warn('MongeSuite:',w)}
  catch(e){msg(t.badCode+(e&&e.message&&e.message!=='0'?' ('+e.message+')':''))}}
 function saveJSON(){const name=(S.title||(S.preset&&tr().presets[S.preset])||'MongeSuite').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,60)||'MongeSuite';exSave(name+'.json',fmtJSON(S.title||(S.preset&&tr().presets[S.preset])||''),'application/json')}
-async function copySpec(b){const txt=fmtSpec();let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(_){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(__){}}
+async function copySpec(b){const txt=fmtSpec(SPECL||S.lang);let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(_){try{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(__){}}
  if(b){const o=b.textContent;b.textContent=ok?tr().fmtCopied:'×';setTimeout(()=>{if(b.isConnected)b.textContent=o},1800)}}
 function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const ta=$('#dna');const txt=String(r.result);if(ta&&txt.length<400000)ta.value=txt;openAny(txt)};r.readAsText(f)}
 addEventListener('dragover',ev=>{if(ev.dataTransfer&&[...ev.dataTransfer.types].includes('Files')){ev.preventDefault();ev.dataTransfer.dropEffect='copy'}});
@@ -79,7 +79,11 @@ function panel(){const t=tr();document.documentElement.lang=S.lang;$('#panel').d
  const pp=!!S.show.ppp;VW.ep.el.querySelector('.t').innerHTML=`<span class="tt">${t.v_ep}:</span><span class="pls">PHP – PFP –</span><button class="vtg${pp?' on':''}" data-epm="${pp?2:3}" role="switch" aria-checked="${pp}" title="${t.show.ppp}" aria-label="${t.show.ppp}"><span class="bx" aria-hidden="true">${pp?'■':'□'}</span> PPP</button>`;
  VW.persp.el.querySelector('.t').innerHTML=`<span class="tt">${S.pm==='con'?t.v_persp:t.v_axo}</span><span class="vseg" role="group" aria-label="${t.v_persp}">${Object.keys(t.pm).map(m=>`<button data-pm="${m}" class="${S.pm===m?'on':''}" aria-pressed="${S.pm===m}">${t.pm[m]}</button>`).join('')}</span>${S.pm==='con'?'':`<span class="ax">${axoT()}</span>`}`;
  const fit=`<button data-reset class="fit" title="${t.fit}" aria-label="${t.fit}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1.5 5.5v-4h4M10.5 1.5h4v4M14.5 10.5v4h-4M5.5 14.5h-4v-4"/></svg></button>`;
- VW.ep.el.querySelector('.vb').innerHTML=fit;VW.ep.el.querySelector('.vs').innerHTML=`${pp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}`;
+ const rul=`<button data-ruler class="rulb${RUL.on?' on':''}" aria-pressed="${RUL.on}" title="${t.rulerT}" aria-label="${t.rulerB}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><path d="M1.5 11.5l10-10 3 3-10 10z"/><path d="M4.5 8.5l1.5 1.5M6.5 6.5l1 1M8.5 4.5l1.5 1.5M10.5 2.5l1 1"/></svg></button>`;
+const rs=S.rsnap||{p:1,i:1},IC={p:'<rect x="4.5" y="4.5" width="7" height="7"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/>',i:'<path d="M2 3l12 10M2 13L14 3"/><circle cx="8" cy="8" r="2.2"/>',l:'<path d="M1.5 12.5l13-9"/><path d="M6 6.5l2 2M8 6.5l-2 2" transform="translate(1 1)"/>',g:'<path d="M1.5 5.5h13M1.5 10.5h13M5.5 1.5v13M10.5 1.5v13"/>',c:'<path d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.7 9h6.6l.7-9M6.8 7v4.5M9.2 7v4.5"/>'},svg=k=>`<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">${IC[k]}</svg>`,
+  rtg=k=>`<button class="${rs[k]?'on':''}" data-rsnap="${k}" title="${t.rsH}: ${t.rs[k]}" aria-label="${t.rsH}: ${t.rs[k]}" aria-pressed="${!!rs[k]}">${svg(k)}</button>`,
+  rcol=RUL.on?`<span class="rcol">${['p','i'].map(rtg).join('')}<button data-rclr title="${t.rClr}" aria-label="${t.rClr}" ${(S.rul||[]).length?'':'disabled'}>${svg('c')}</button></span>`:'';
+ VW.ep.el.querySelector('.vb').innerHTML=`<span class="rbox">${rul}${rcol}</span>`+fit;VW.ep.el.querySelector('.vs').innerHTML=`${pp?`<span>${t.pxl}</span><input type="range" id="pxr" min="-12" max="12" step="any" value="${-S.px}" aria-label="${t.pxl}"><span id="pxv" style="display:inline-block;min-width:5ch;text-align:right">${(+S.px||0).toFixed(1)}</span>`:''}`;
  VW.persp.el.querySelector('.vb').innerHTML=fit;VW.persp.el.querySelector('.vs').innerHTML=`<span title="${t.fold}">${t.fold}</span><input type="range" id="fold" min="0" max="90" step="1" value="${S.fold}" aria-label="${t.fold}"><span id="foldv" style="display:inline-block;min-width:4ch;text-align:right">${Math.round(S.fold)}°</span>`;
  const sb=$('#spbtn');sb.title=S.lay==='v'?t.toSide:t.toStack;sb.setAttribute('aria-label',sb.title);$('#split').title=t.splitT;
  sb.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13"/>${S.lay==='v'?'<path d="M8 1.5v13"/>':'<path d="M1.5 8h13"/>'}</svg>`;
@@ -89,7 +93,11 @@ function layout(){const mx=S.lay==='ep'||S.lay==='persp',v=S.lay==='v',a=S.split
  const sp=$('#split');sp.hidden=mx;sp.className=v?'v':'h';sp.style.left=v?'':`calc(${a*100}% - 5px)`;sp.style.top=v?`calc(${a*100}% - 5px)`:'';
  for(const k in VW)VW[k].el.classList.toggle('act',mx&&S.lay===k)}
 views.querySelectorAll('.vb').forEach(b=>['pointerdown','touchstart','touchmove','wheel','dblclick'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));views.querySelectorAll('.vp .t').forEach(b=>['pointerdown','touchstart','touchmove','wheel'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation())));
+{let rp=null;const inEp=ev=>ev.target.closest&&ev.target.closest('.vp[data-v="ep"]');views.addEventListener('pointerdown',ev=>{rp=RUL.on&&ev.button===0&&inEp(ev)?[ev.clientX,ev.clientY]:null},true);views.addEventListener('pointermove',ev=>{if(!RUL.on)return;if(inEp(ev)&&!ev.target.closest('.vb,.vp .t'))rulerMove(ev);else RUL.hov=null},true);views.addEventListener('pointerleave',()=>{RUL.hov=null});views.addEventListener('pointerup',ev=>{if(rp&&Math.hypot(ev.clientX-rp[0],ev.clientY-rp[1])<4&&!ev.target.closest('.vb,.vp .t'))rulerClick(ev);rp=null},true)}
 views.addEventListener('click',ev=>{const b=ev.target.closest('.vb button,.vp .t button');if(!b)return;
+ if(b.dataset.ruler!==undefined){rulerSet(!RUL.on);return panel()}
+ if(b.dataset.rsnap){const rs=S.rsnap=S.rsnap||{p:1,i:1};rs[b.dataset.rsnap]=rs[b.dataset.rsnap]?0:1;save();return panel()}
+ if(b.dataset.rclr!==undefined){S.rul=[];RUL.pend=null;return commit(true)}
  if(b.dataset.reset!==undefined){if(b.closest('.vp').dataset.v==='persp')fitPersp();else{VW.ep.cam=makeOrtho(new V(0,0,50),new V(0,-1,0));ctlFor('ep');setLayers();fitEp()}return}
  if(b.dataset.pm){if(b.dataset.pm===S.pm&&(S.pm==='cav'||S.pm==='mil')){if(S.pm==='cav')S.cav={a:45,k:.5};else S.mil=30;axoSet();save();return panel()}setPM(b.dataset.pm);return panel()}
  if(b.dataset.epm){const on=b.dataset.epm==='3';if(!!S.show.ppp===on)return;S.show.ppp=on;commit(true);requestAnimationFrame(()=>requestAnimationFrame(fitEp));return}});
@@ -132,9 +140,9 @@ P.addEventListener('click',ev=>{const b=ev.target.closest('button,[data-pick]');
  if(d.vm!==undefined){if(S.lay==='h'||S.lay==='v')S.ori=S.lay;S.lay=d.vm==='both'?(S.ori||'h'):d.vm;save();return panel()}
  if(d.vw!==undefined){const on={ep:S.lay!=='persp',persp:S.lay!=='ep'},o=S.ori||'h';on[d.vw]=!on[d.vw];if(!on.ep&&!on.persp)return;if(S.lay==='h'||S.lay==='v')S.ori=S.lay;S.lay=on.ep&&on.persp?(S.ori||'h'):on.ep?'ep':'persp';save();return panel()}
  if('reset'in d)return camsReset();
- if('preset'in d){const f=fresh($('#preset').value);S.ents=f.ents;S.nid=f.nid;S.sel=f.sel;S.preset=f.preset;S.step=null;return commit(true)}
+ if('preset'in d){const f=fresh($('#preset').value);S.rul=[];S.ents=f.ents;S.nid=f.nid;S.sel=f.sel;S.preset=f.preset;S.step=null;return commit(true)}
  if('dna'in d)return toDNA();if('undna'in d)return openAny($('#dna').value);if('savejson'in d)return saveJSON();if('spec'in d)return showSpec(true);if('copyspec'in d)return copySpec(b);
- if('clear'in d){S.step=null;S.ents=[];S.sel=null;return commit(true)}
+ if('clear'in d){S.step=null;S.ents=[];S.rul=[];S.sel=null;return commit(true)}
  if(d.lang){S.lang=d.lang;return commit(true)}
  if('vlon'in d){const e=ent(b);e.v.vlon=e.v.vlon==='1'?'0':'1';return commit(true)}
  if('cast'in d){const e=ent(b);e.sh=!e.sh;return commit(true)}
@@ -174,7 +182,7 @@ P.addEventListener('pointermove',ev=>{if(!drag)return;const{cards,i0,rects,hh,ca
  drag.to=to;cards.forEach((c,j)=>{if(j===i0)return;const s=i0<to&&j>i0&&j<=to?-hh:to<i0&&j>=to&&j<i0?hh:0;c.style.transform=s?`translateY(${s}px)`:''})});
 const endDrag=()=>{if(!drag)return;const d=drag;drag=null;d.cards.forEach(c=>{c.style.transform='';c.style.transition='';c.classList.remove('dragging')});if(d.to!==d.i0)moveEnt(d.id,d.to)};
 P.addEventListener('pointerup',endDrag);P.addEventListener('pointercancel',endDrag);
-addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('specm')){showSpec(false);return}if(ev.key==='Escape'&&document.getElementById('aboutm')){showAbout(false);return}if(ev.key==='Escape'&&document.getElementById('expm')){showExport(false);return}const tg=ev.target,typing=tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT');
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&RUL.on){rulerSet(false);panel()}if(ev.key==='Escape'&&document.getElementById('specm')){showSpec(false);return}if(ev.key==='Escape'&&document.getElementById('aboutm')){showAbout(false);return}if(ev.key==='Escape'&&document.getElementById('expm')){showExport(false);return}const tg=ev.target,typing=tg&&(tg.tagName==='INPUT'&&tg.type!=='range'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT');
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'&&!typing){ev.preventDefault();if(ev.shiftKey?redo():undo())commit(true);return}
  if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='y'&&!typing){ev.preventDefault();if(redo())commit(true);return}
  const h=tg&&tg.closest&&tg.closest('[data-hd]');if(h&&(ev.key==='ArrowUp'||ev.key==='ArrowDown')){ev.preventDefault();const id=h.closest('.ent').dataset.id,i=S.ents.findIndex(e=>String(e.id)===id);moveEnt(id,i+(ev.key==='ArrowUp'?-1:1));P.querySelector(`.ent[data-id="${id}"] [data-hd]`)?.focus()}});
@@ -202,7 +210,7 @@ async function fromDNA(txt){const t=tr(),msg=s=>{const m=$('#dnamsg');if(m)m.tex
    return{id:+r[0]|0,k,name:String(r[2]).slice(0,8)||'?',type:r[3],v,c:typeof r[5]==='string'&&/^#[0-9a-f]{6}$/i.test(r[5])?r[5].toLowerCase():(+r[5]|0)%PAL.length,hide:!!r[6],sh:!!r[7]}});
   if(new Set(ents.map(e=>e.id)).size!==ents.length)throw 0;
   if(ents.some(e=>e.sh)&&!ents.some(e=>e.k==='shadow'))ents.push(shadowEnt(Math.max(0,...ents.map(e=>e.id))+1,Array.isArray(o.l)?o.l:null,0,0));
-  S.step=null;S.ents=ents;S.nid=Math.max(0,...ents.map(e=>e.id))+1;S.sel=null;
+  S.step=null;S.rul=[];S.ents=ents;S.nid=Math.max(0,...ents.map(e=>e.id))+1;S.sel=null;
   if(Array.isArray(o.l)&&o.l.length===3&&o.l.every(n=>typeof n==='number'&&isFinite(n)))S.light=o.l;
   commit(true);const ta=$('#dna');if(ta)ta.value=txt;msg(t.opened)}catch(_){msg(t.badCode)}}
 let anim=0;
