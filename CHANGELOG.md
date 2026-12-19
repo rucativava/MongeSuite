@@ -10,6 +10,8 @@ App: [pedroazambujavarela.net/mongesuite](https://pedroazambujavarela.net/monges
 - Plane traces drawn only where they bound the first dihedral angle (other parts optional, very thin); trace labels kept clear of figures and solids.
 - Optional white fill for figures, solids and sections.
 - Duplicate button on each entity (between the eye and the bin).
+- Views as checkboxes (Épure, with PPP below it, and Perspective); one view always stays on.
+- Line weight and fill (object colour or white) as sample buttons in the entity card.
 - Shadows only for objects in the first dihedral angle (as in GD A); the shadow card warns otherwise.
 
 **0.20** · 18 Dec 2026

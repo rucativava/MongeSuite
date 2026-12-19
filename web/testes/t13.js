@@ -17,7 +17,7 @@ await p.screenshot({path:OUT+'/a2.png'});
 // deselect
 await p.click('.ent.sel [data-pick] .nm');await p.waitForTimeout(300);
 await p.click('#spbtn');await p.waitForTimeout(300);await p.screenshot({path:OUT+'/a3.png'});
-await p.click('[data-vm="ep"]');await p.waitForTimeout(300);await p.screenshot({path:OUT+'/a4.png'});
+await p.click('[data-vck="persp"]');await p.waitForTimeout(300);await p.screenshot({path:OUT+'/a4.png'});
 const n=await p.$eval('#step',e=>+e.max);console.log('steps',n);
 await p.$eval('#dnad',e=>e.open=true);await p.waitForTimeout(100);await p.click('[data-dna]');await p.waitForTimeout(300);const code=await p.$eval('#dna',e=>e.value);console.log(code.slice(0,20));
 await p.click('[data-clear]');await p.$eval('#dnad',e=>e.open=true);await p.waitForTimeout(100);await p.fill('#dna',code);await p.click('[data-undna]');await p.waitForTimeout(300);console.log(await p.$eval('#dnamsg',e=>e.textContent), await p.$$eval('.ent',x=>x.length));
