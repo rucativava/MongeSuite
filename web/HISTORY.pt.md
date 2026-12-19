@@ -2,6 +2,7 @@
 
 Registo pormenorizado, em português, de cada versão da app web. Resumo em inglês: [CHANGELOG.md](../CHANGELOG.md).
 
+- 0.22.0: Legendas de pontos e vértices colocadas automaticamente (ideia de Miguel Magalhães): 8 posições à volta do ponto, escolhe a que não cruza linhas (incluindo a LT e as chamadas), não fica dentro de figuras ou sólidos e não tapa outras legendas. Também no PDF/SVG.
 - 0.21.7: Legendas dos traços dos planos na ponta mais afastada da LT, além da ponta ou ao lado da linha, nunca em cima dela.
 - 0.21.6: Vistas em duas colunas: Épura (com PPP por baixo) à esquerda, Perspetiva à direita.
 - 0.21.5: Reta × esfera: a secção pelo plano auxiliar π é um círculo; em PHP o diâmetro [1₁2₁] sobre hπ e o centro Q₁, chamada, Q₂ e o círculo a compasso (em VG se π for frontal). Nas outras curvas (cone, cilindro) só os 8 pontos notáveis em vez de 32 números.
