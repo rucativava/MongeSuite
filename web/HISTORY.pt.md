@@ -2,6 +2,7 @@
 
 Registo pormenorizado, em português, de cada versão da app web. Resumo em inglês: [CHANGELOG.md](../CHANGELOG.md).
 
+- 0.22.3: Favicon: PFP e PHP em isometria, só contornos, com a LT saliente dos dois lados (Pedro). Também em web/favicon.svg.
 - 0.22.1–0.22.2: Legendas sempre à mesma distância do ponto (16 direções); pontos na mesma horizontal (ex.: na LT) com as legendas alinhadas. Tramas das secções e das sombras próprias paralelas à LT (eixo X); a sombra projetada mantém a trama oblíqua.
 - 0.22.0: Legendas de pontos e vértices colocadas automaticamente (ideia de Miguel Magalhães): 8 posições à volta do ponto, escolhe a que não cruza linhas (incluindo a LT e as chamadas), não fica dentro de figuras ou sólidos e não tapa outras legendas. Também no PDF/SVG.
 - 0.21.7: Legendas dos traços dos planos na ponta mais afastada da LT, além da ponta ou ao lado da linha, nunca em cima dela.
