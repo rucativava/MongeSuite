@@ -5,6 +5,17 @@ App: [pedroazambujavarela.net/mongesuite](https://pedroazambujavarela.net/monges
 
 ## Web app
 
+**0.21** · 19 Dec 2026 (suggestions from Miguel Magalhães)
+- Profile plane labelled yz at abscissa 0, and y′z′ when moved (an auxiliary plane parallel to yz).
+- Plane traces drawn only where they bound the first dihedral angle (other parts optional, very thin); trace labels kept clear of figures and solids.
+- Optional white fill for figures, solids and sections.
+- Duplicate button on each entity (between the eye and the bin).
+- Entity card split into geometry and style.
+- Line through a sphere: the auxiliary section is drawn as a circle (centre and compass), not 32 numbered points.
+- Views as checkboxes (Épure, with PPP below it, and Perspective); one view always stays on.
+- Line weight as sample buttons and a white-fill checkbox in the entity card.
+- Shadows only for objects in the first dihedral angle (as in GD A); the shadow card warns otherwise.
+
 **0.20** · 18 Dec 2026
 - Segment lengths and true length (TL), dash-dot solid axes, measuring ruler in the épure with snapping (ideas from Miguel Magalhães).
 - Curved sections show 8 key points (major/minor axes and 45°); cone and cylinder sections are built step by step through generatrices.

@@ -163,6 +163,8 @@ The three segment methods accept `"meas": "1"`, which shows the lengths: the tru
 
 Every position of a plane (horizontal, frontal, profile, frontal-projecting, horizontal-projecting, parallel to the ground line, through the ground line, oblique), defined by traces, by points, by lines, parallel, perpendicular, and the bisector planes.
 
+In the épure each trace is drawn in full only where it bounds the first dihedral angle, and its label stays clear of figures and solids. With `"tro": "1"`, the parts in the other dihedral angles are shown too, very thin.
+
 ~~~json
 {"type": "plane", "method": "oblique", "name": "α", "x0": 2, "ah": 40, "aho": "d", "af": 55, "afo": "d"}
 ~~~
@@ -174,6 +176,8 @@ Regular polygons (by centre and side, centre and vertex, by one side, by one dia
 ~~~json
 {"type": "polygon", "method": "regular", "name": "ABCDE", "pl": "@h", "ctr": "O", "n": 5, "s": 4, "a": 10}
 ~~~
+
+Figures, solids and sections accept `"wf": "1"`: the fill becomes white (in space and in the épure) and the colour stays only on the outline.
 
 ### 7.5 Solids (`solid`)
 

@@ -163,6 +163,8 @@ Os três tipos de segmento aceitam `"meas": "1"`, que mostra as medidas: o compr
 
 Todas as posições do plano (horizontal, frontal, de perfil, de topo, vertical, de rampa, passante, oblíquo), definidos pelos traços, por pontos, por retas, paralelos, perpendiculares, e os bissetores.
 
+Na épura, cada traço é desenhado a cheio só na parte que limita o 1.º diedro, e a notação fica fora das figuras e dos sólidos. Com `"tro": "1"`, as partes nos outros diedros aparecem também, muito finas.
+
 ~~~json
 {"type": "plane", "method": "oblique", "name": "α", "x0": 2, "ah": 40, "aho": "d", "af": 55, "afo": "d"}
 ~~~
@@ -174,6 +176,8 @@ Polígonos regulares (por centro e lado, centro e vértice, por um lado, por uma
 ~~~json
 {"type": "polygon", "method": "regular", "name": "ABCDE", "pl": "@h", "ctr": "O", "n": 5, "s": 4, "a": 10}
 ~~~
+
+Figuras, sólidos e secções aceitam `"wf": "1"`: o preenchimento passa a branco (no espaço e na épura) e a cor fica só no contorno.
 
 ### 7.5 Sólidos (`solid`)
 

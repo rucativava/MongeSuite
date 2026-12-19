@@ -3,7 +3,7 @@
 **English** · [Português](FORMAT.pt.md)
 
 
-Specification of the open format used to write, save and share Descriptive Geometry exercises for MongeSuite. This document describes version 1.0.0 of the format and accompanies MongeSuite 0.20.10.
+Specification of the open format used to write, save and share Descriptive Geometry exercises for MongeSuite. This document describes version 1.0.0 of the format and accompanies MongeSuite 0.21.6.
 
 ## 1. Introduction
 
@@ -47,7 +47,7 @@ The same exercise, written in full, as the application saves it:
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Line through two points", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "en", "source": "Worksheet 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.20.10"},
+ "meta": {"title": "Line through two points", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "en", "source": "Worksheet 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.21.6"},
  "statement": "Represent the line r, defined by the points A(3; 2; 4) and B(-2; 5; 1).",
  "units": "cm",
  "entities": [
@@ -91,7 +91,7 @@ The `meta` field has the following subfields, all text and all optional:
 | `lang` | Language of the title and statement (ISO 639-1 code). | `"en"` |
 | `source` | Origin: exam, book, page, worksheet. | `"Exam 708, 2025, 1st round"` |
 | `created` | Creation date, YYYY-MM-DD. | `"2026-12-18"` |
-| `generator` | Program, person or AI that generated the file. | `"MongeSuite 0.20.10"` |
+| `generator` | Program, person or AI that generated the file. | `"MongeSuite 0.21.6"` |
 
 ## 6. Entities
 
@@ -166,6 +166,8 @@ The three segment methods accept `"meas": "1"`, which shows the lengths: the tru
 
 Every position of a plane (horizontal, frontal, profile, frontal-projecting, horizontal-projecting, parallel to the ground line, through the ground line, oblique), defined by traces, by points, by lines, parallel, perpendicular, and the bisector planes.
 
+In the épure each trace is drawn in full only where it bounds the first dihedral angle, and its label stays clear of figures and solids. With `"tro": "1"`, the parts in the other dihedral angles are shown too, very thin.
+
 ~~~json
 {"type": "plane", "method": "oblique", "name": "α", "x0": 2, "ah": 40, "aho": "d", "af": 55, "afo": "d"}
 ~~~
@@ -177,6 +179,8 @@ Regular polygons (by centre and side, centre and vertex, by one side, by one dia
 ~~~json
 {"type": "polygon", "method": "regular", "name": "ABCDE", "pl": "@h", "ctr": "O", "n": 5, "s": 4, "a": 10}
 ~~~
+
+Figures, solids and sections accept `"wf": "1"`: the fill becomes white (in space and in the épure) and the colour stays only on the outline.
 
 ### 7.5 Solids (`solid`)
 
@@ -315,7 +319,7 @@ Regular pentagonal pyramid with its base on the horizontal plane, cut by an obli
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Section of a pyramid by an oblique plane", "lang": "en", "source": "specification example", "generator": "MongeSuite 0.20.10"},
+ "meta": {"title": "Section of a pyramid by an oblique plane", "lang": "en", "source": "specification example", "generator": "MongeSuite 0.21.6"},
  "statement": "A regular pentagonal pyramid has its base on the horizontal projection plane, centre O(0; 5; 0), sides of 4 cm and height 8 cm. Determine the section made by the oblique plane α and the shadow of the pyramid.",
  "units": "cm",
  "entities": [
@@ -393,28 +397,28 @@ For each type, the methods (English name and, in brackets, the internal name, wh
 
 | method | description | parameters |
 |---|---|---|
-| `horizontal` (horizontal) | horizontal (level) | `at`: through point (optional) — name of a point; optional<br>`z`: height; default `4` |
-| `frontal` (frontal) | frontal | `at`: through point (optional) — name of a point; optional<br>`y`: distance PFP; default `3` |
-| `profile` (perfil) | profile | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2` |
-| `perpPFP` (topo) | frontal-projecting | `x0`: abscissa on LT; default `0`<br>`af`: fα to LT (°); opening in `afo`: `"e"` or `"d"`; default `50` |
-| `perpPHP` (vertical) | horizontal-projecting | `x0`: abscissa on LT; default `0`<br>`ah`: hα to LT (°); opening in `aho`: `"e"` or `"d"`; default `50` |
-| `ramp` (rampa) | parallel to LT (traces) | `yh`: distance of hα; default `5`<br>`zf`: height of fα; default `4` |
-| `rampPoint` (rampaPonto) | parallel to LT (point and trace) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`trc`: given trace — `"h"` hα (horizontal), `"f"` fα (frontal); default `"h"`<br>`val`: value; default `3` |
-| `rampPoints` (rampaPontos) | parallel to LT (two points) | `pA`: point A — name of a point<br>`pB`: point B — name of a point |
-| `rampAngle` (rampaAngulo) | parallel to LT (point and angle) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`aP`: angle with PHP (°); default `45`<br>`sobe`: direction — `"f"` rises to the front, `"t"` rises to the back; default `"f"` |
-| `throughLT` (passante) | through the LT (angle) | `a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30` |
-| `throughLTPoint` (passantePonto) | through the LT (point) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4` |
-| `oblique` (obliquo) | oblique (traces) | `x0`: abscissa on LT; default `0`<br>`ah`: hα to LT (°); opening in `aho`: `"e"` or `"d"`; default `50`<br>`af`: fα to LT (°); opening in `afo`: `"e"` or `"d"`; default `50` |
-| `obliqueTrace` (obliquoTraco) | oblique (trace and point) | `x0`: abscissa on LT; default `0`<br>`trc`: given trace — `"h"` hα (horizontal), `"f"` fα (frontal); default `"h"`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30`<br>`at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4` |
-| `perpBisector` (perpBissetor) | perpendicular to a bisector | `bis`: bisector — `"13"` β1/3 (odd), `"24"` β2/4 (even); default `"13"`<br>`x0`: abscissa on LT; default `0`<br>`ah`: hα to LT (°); opening in `aho`: `"e"` or `"d"`; default `50` |
-| `threePoints` (tresPontos) | three points | `pA`: point A — name of a point<br>`pB`: point B — name of a point<br>`pC`: point C — name of a point |
-| `linePoint` (retaPonto) | line and point | `lA`: line — name of a line<br>`pA`: point A — name of a point |
-| `twoLines` (duasRetas) | two lines | `lA`: line — name of a line<br>`lB`: line 2 — name of a line |
-| `fromSteepest` (maiorDeclive) | by a steepest line (PHP) | `lA`: line — name of a line |
-| `fromSteepestFrontal` (maiorInclinacao) | by a steepest line (PFP) | `lA`: line — name of a line |
-| `parallel` (paralelo) | parallel to a plane | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`pl`: plane — name of a plane |
-| `perpendicular` (perpReta) | perpendicular to a line | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`lA`: line — name of a line |
-| `bisector` (bissetor) | bisector | `bis`: bisector — `"13"` β1/3 (odd), `"24"` β2/4 (even); default `"13"` |
+| `horizontal` (horizontal) | horizontal (level) | `at`: through point (optional) — name of a point; optional<br>`z`: height; default `4`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `frontal` (frontal) | frontal | `at`: through point (optional) — name of a point; optional<br>`y`: distance PFP; default `3`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `profile` (perfil) | profile | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `perpPFP` (topo) | frontal-projecting | `x0`: abscissa on LT; default `0`<br>`af`: fα to LT (°); opening in `afo`: `"e"` or `"d"`; default `50`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `perpPHP` (vertical) | horizontal-projecting | `x0`: abscissa on LT; default `0`<br>`ah`: hα to LT (°); opening in `aho`: `"e"` or `"d"`; default `50`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `ramp` (rampa) | parallel to LT (traces) | `yh`: distance of hα; default `5`<br>`zf`: height of fα; default `4`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `rampPoint` (rampaPonto) | parallel to LT (point and trace) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`trc`: given trace — `"h"` hα (horizontal), `"f"` fα (frontal); default `"h"`<br>`val`: value; default `3`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `rampPoints` (rampaPontos) | parallel to LT (two points) | `pA`: point A — name of a point<br>`pB`: point B — name of a point<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `rampAngle` (rampaAngulo) | parallel to LT (point and angle) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`aP`: angle with PHP (°); default `45`<br>`sobe`: direction — `"f"` rises to the front, `"t"` rises to the back; default `"f"`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `throughLT` (passante) | through the LT (angle) | `a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `throughLTPoint` (passantePonto) | through the LT (point) | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `oblique` (obliquo) | oblique (traces) | `x0`: abscissa on LT; default `0`<br>`ah`: hα to LT (°); opening in `aho`: `"e"` or `"d"`; default `50`<br>`af`: fα to LT (°); opening in `afo`: `"e"` or `"d"`; default `50`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `obliqueTrace` (obliquoTraco) | oblique (trace and point) | `x0`: abscissa on LT; default `0`<br>`trc`: given trace — `"h"` hα (horizontal), `"f"` fα (frontal); default `"h"`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30`<br>`at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `perpBisector` (perpBissetor) | perpendicular to a bisector | `bis`: bisector — `"13"` β1/3 (odd), `"24"` β2/4 (even); default `"13"`<br>`x0`: abscissa on LT; default `0`<br>`ah`: hα to LT (°); opening in `aho`: `"e"` or `"d"`; default `50`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `threePoints` (tresPontos) | three points | `pA`: point A — name of a point<br>`pB`: point B — name of a point<br>`pC`: point C — name of a point<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `linePoint` (retaPonto) | line and point | `lA`: line — name of a line<br>`pA`: point A — name of a point<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `twoLines` (duasRetas) | two lines | `lA`: line — name of a line<br>`lB`: line 2 — name of a line<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `fromSteepest` (maiorDeclive) | by a steepest line (PHP) | `lA`: line — name of a line<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `fromSteepestFrontal` (maiorInclinacao) | by a steepest line (PFP) | `lA`: line — name of a line<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `parallel` (paralelo) | parallel to a plane | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`pl`: plane — name of a plane<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `perpendicular` (perpReta) | perpendicular to a line | `at`: through point (optional) — name of a point; optional<br>`x`: abscissa; default `2`<br>`y`: distance PFP; default `3`<br>`z`: height; default `4`<br>`lA`: line — name of a line<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
+| `bisector` (bissetor) | bisector | `bis`: bisector — `"13"` β1/3 (odd), `"24"` β2/4 (even); default `"13"`<br>`tro`: traces in other dihedra — `"0"` no, `"1"` thin; default `"0"` |
 
 </details>
 
@@ -425,16 +429,16 @@ For each type, the methods (English name and, in brackets, the internal name, wh
 
 | method | description | parameters |
 |---|---|---|
-| `regular` (regular) | regular (centre, side, angle) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`ctr`: centre — name of a point<br>`n`: sides; default `5`<br>`s`: length (cm); default `4`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30` |
-| `centreVertex` (vertice) | regular (centre and vertex) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`ctr`: centre — name of a point<br>`vtx`: vertex — name of a point<br>`n`: sides; default `5` |
-| `side` (lado) | regular (by a side) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pB`: point B — name of a point<br>`n`: sides; default `5`<br>`side`: side — `"1"` side 1, `"2"` side 2; default `"1"` |
-| `vertexSide` (verticeLado) | regular (vertex, side and direction) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`n`: sides; default `5`<br>`s`: length (cm); default `4`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30`<br>`side`: side — `"1"` side 1, `"2"` side 2; default `"1"` |
-| `vertexRadius` (verticeRaio) | regular (vertex and radius direction) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`n`: sides; default `5`<br>`r`: radius; default `3`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30` |
-| `diagonal` (diagonal) | regular (by a diagonal) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pC`: point C — name of a point<br>`n`: sides; default `5` |
-| `rectangle` (retangulo) | rectangle | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pB`: point B — name of a point<br>`s`: length (cm); default `4`<br>`side`: side — `"1"` side 1, `"2"` side 2; default `"1"` |
-| `rhombus` (losango) | rhombus | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pC`: point C — name of a point<br>`s`: length (cm); default `4` |
-| `circle` (circulo) | circle | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`ctr`: centre — name of a point<br>`r`: radius; default `3` |
-| `points` (pontos) | through its vertices | `p1`: point 1 — name of a point<br>`p2`: point 2 — name of a point<br>`p3`: point 3 — name of a point<br>`p4`: point 4 — name of a point; optional<br>`p5`: point 5 — name of a point; optional<br>`p6`: point 6 — name of a point; optional |
+| `regular` (regular) | regular (centre, side, angle) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`ctr`: centre — name of a point<br>`n`: sides; default `5`<br>`s`: length (cm); default `4`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `centreVertex` (vertice) | regular (centre and vertex) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`ctr`: centre — name of a point<br>`vtx`: vertex — name of a point<br>`n`: sides; default `5`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `side` (lado) | regular (by a side) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pB`: point B — name of a point<br>`n`: sides; default `5`<br>`side`: side — `"1"` side 1, `"2"` side 2; default `"1"`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `vertexSide` (verticeLado) | regular (vertex, side and direction) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`n`: sides; default `5`<br>`s`: length (cm); default `4`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30`<br>`side`: side — `"1"` side 1, `"2"` side 2; default `"1"`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `vertexRadius` (verticeRaio) | regular (vertex and radius direction) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`n`: sides; default `5`<br>`r`: radius; default `3`<br>`a`: angle (°); opening in `ao`: `"e"` or `"d"`; default `30`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `diagonal` (diagonal) | regular (by a diagonal) | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pC`: point C — name of a point<br>`n`: sides; default `5`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `rectangle` (retangulo) | rectangle | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pB`: point B — name of a point<br>`s`: length (cm); default `4`<br>`side`: side — `"1"` side 1, `"2"` side 2; default `"1"`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `rhombus` (losango) | rhombus | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`pA`: point A — name of a point<br>`pC`: point C — name of a point<br>`s`: length (cm); default `4`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `circle` (circulo) | circle | `pl`: plane — name of a plane (or `"@h"`, `"@f"`, `"@p"`: horizontal, frontal or profile through the 1st point)<br>`ctr`: centre — name of a point<br>`r`: radius; default `3`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `points` (pontos) | through its vertices | `p1`: point 1 — name of a point<br>`p2`: point 2 — name of a point<br>`p3`: point 3 — name of a point<br>`p4`: point 4 — name of a point; optional<br>`p5`: point 5 — name of a point; optional<br>`p6`: point 6 — name of a point; optional<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
 
 </details>
 
@@ -445,13 +449,13 @@ For each type, the methods (English name and, in brackets, the internal name, wh
 
 | method | description | parameters |
 |---|---|---|
-| `pyramid` (piramide) | pyramid / cone (height) | `pg`: base — name of a figure<br>`h`: height; default `7` |
-| `pyramidApex` (piramideV) | pyramid / cone (apex) | `pg`: base — name of a figure<br>`apex`: apex — name of a point |
-| `prism` (prisma) | prism / cylinder (height) | `pg`: base — name of a figure<br>`h`: height; default `7` |
-| `prismOblique` (prismaObl) | oblique prism (top centre) | `pg`: base — name of a figure<br>`top`: top centre — name of a point |
-| `prismEdge` (prismaAresta) | oblique prism (lateral edge) | `pg`: base — name of a figure<br>`ap`: vertex A′ — name of a point |
-| `cube` (cubo) | cube | `pg`: base — name of a figure |
-| `sphere` (esfera) | sphere | `ctr`: centre — name of a point<br>`r`: radius; default `3` |
+| `pyramid` (piramide) | pyramid / cone (height) | `pg`: base — name of a figure<br>`h`: height; default `7`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `pyramidApex` (piramideV) | pyramid / cone (apex) | `pg`: base — name of a figure<br>`apex`: apex — name of a point<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `prism` (prisma) | prism / cylinder (height) | `pg`: base — name of a figure<br>`h`: height; default `7`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `prismOblique` (prismaObl) | oblique prism (top centre) | `pg`: base — name of a figure<br>`top`: top centre — name of a point<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `prismEdge` (prismaAresta) | oblique prism (lateral edge) | `pg`: base — name of a figure<br>`ap`: vertex A′ — name of a point<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `cube` (cubo) | cube | `pg`: base — name of a figure<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
+| `sphere` (esfera) | sphere | `ctr`: centre — name of a point<br>`r`: radius; default `3`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
 
 </details>
 
@@ -463,7 +467,7 @@ For each type, the methods (English name and, in brackets, the internal name, wh
 | method | description | parameters |
 |---|---|---|
 | `intersection` (inter) | intersection of two objects | `oA`: object A — name of any object<br>`oB`: object B — name of any object |
-| `planeSection` (seccao) | plane section / truncation | `so`: solid — name of a solid<br>`pl`: plane — name of a plane<br>`keep`: result — `"0"` section figure only, `"1"` cut: keep above / front / left, `"2"` cut: keep below / back / right; default `"0"` |
+| `planeSection` (seccao) | plane section / truncation | `so`: solid — name of a solid<br>`pl`: plane — name of a plane<br>`keep`: result — `"0"` section figure only, `"1"` cut: keep above / front / left, `"2"` cut: keep below / back / right; default `"0"`<br>`wf`: white fill — `"0"` no, `"1"` yes; default `"0"` |
 | `lineSolid` (retaSolido) | line through a solid | `lA`: line — name of a line<br>`so`: solid — name of a solid |
 
 </details>
