@@ -265,7 +265,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.21.7',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.22.0',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -1103,7 +1103,7 @@ function applyStep(){for(const k in G)for(const o of G[k].children)o.visible=ste
 function build(){MEMO=new Map();
  const Ld=lightDir();sun.position.copy(Ld).multiplyScalar(-30);
  for(const k in G){const g=G[k];g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own)o.material.dispose()});g.clear();
-  tagged(g);B={g,lab:g.userData.lab=[],hov:g.userData.hov=[],sv:g.userData.sv=[],snp:k==='ep'?(g.userData.snp=[]):null,ep:k==='ep',tag:null};FA=(k==='ep'?90:k==='persp'?S.fold:0)*D2R;buildOne(k)}
+  tagged(g);B={g,lab:g.userData.lab=[],hov:g.userData.hov=[],sv:g.userData.sv=[],snp:k==='ep'?(g.userData.snp=[]):null,ep:k==='ep',tag:null};FA=(k==='ep'?90:k==='persp'?S.fold:0)*D2R;buildOne(k);if(k==='ep'){try{const O=epObst();g.userData.obst=[...O[1],...O[2],...(S.show.ppp?O[3]:[])]}catch(_){g.userData.obst=[]}}}
  const ks=new Set();for(const k in G){for(const o of G[k].children)if(o.userData.st>=0)ks.add(o.userData.st);for(const l of G[k].userData.lab)if(l.st>=0)ks.add(l.st)}
  STEPS=[...ks].sort((a,b)=>a-b);try{refreshSums()}catch(_){}if(S.step!=null&&S.step>STEPS.length)S.step=null;applyStep()}
 function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
@@ -1453,14 +1453,30 @@ function frame(){requestAnimationFrame(frame);
   for(const g in G)G[g].visible=g===k;
   for(const q of LMS)q.resolution.set(w,h);R.setViewport(x,H-y-h,w,h);R.setScissor(x,H-y-h,w,h);R.render(scene,cam);
   drawLabels(k,cam,x,y,w,h);if(k==='ep')drawRuler(cam,x,y,w,h)}}
+/* lugar das legendas (Miguel Magalhães: fora dos sólidos e das linhas): 8 posições à volta do ponto, escolhe a que cruza menos linhas, não cai dentro de figuras/sólidos nem tapa outras legendas */
+const LPOS=[[5,-3,0],[6,.5,0],[5,4,1],[-.5,6,1],[-5,4,2],[-6,.5,2],[-5,-3,2],[-.5,-6,0]];// [dx,dy,alinh.: 0 = começa no ponto, 1 = centrado, 2 = acaba no ponto]; dy relativo à base do texto
+function labPlace(k,grp,scr,fs,kk,vw){const U=G[k].userData,ep=k==='ep',S_=[],H=[];
+ if(ep){for(const h of U.snp||[]){if(h.pt||!stepOK(h.st))continue;const P=h.P.map(scr);for(let i=0;i+1<P.length;i++)S_.push([P[i][0],P[i][1],P[i+1][0],P[i+1][1]])}for(const hh of U.obst||[])H.push(hh.map(q=>scr(new V(q[0],q[1],0))))}
+ const cut=(r,a)=>{let t0=0,t1=1;const dx=a[2]-a[0],dy=a[3]-a[1];for(const[p,q]of[[-dx,a[0]-r[0]],[dx,r[2]-a[0]],[-dy,a[1]-r[1]],[dy,r[3]-a[1]]]){if(Math.abs(p)<1e-9){if(q<0)return false;continue}const t=q/p;if(p<0){if(t>t1)return false;if(t>t0)t0=t}else{if(t<t0)return false;if(t<t1)t1=t}}return true};
+ const inH=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+ const placed=[];return grp.map(g=>{const w=g.t.join(' ≡ ').length*fs*.6,h=fs*.9;let best=null;
+  LPOS.forEach(([dx,dy,al],i)=>{const x0=g.x+(al===0?dx*kk:al===1?-w/2:dx*kk-w),yb=g.y+(dy<0?dy*kk:dy>0?dy*kk+h:h/2+dy*kk),r=[x0,yb-h,x0+w,yb];let sc=i*.6;
+   if(r[0]<vw.x||r[2]>vw.x+vw.w||r[1]<vw.y||r[3]>vw.y+vw.h)sc+=60;
+   const rr=[r[0]-1,r[1]-1,r[2]+1,r[3]+1];for(const a of S_)if(cut(rr,a))sc+=10;
+   for(const P of H){const pts=[[r[0],r[1]],[r[2],r[1]],[r[0],r[3]],[r[2],r[3]],[(r[0]+r[2])/2,(r[1]+r[3])/2]];if(pts.some(q=>inH(P,q[0],q[1])))sc+=25}
+   for(const o of placed)if(r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1])sc+=40;
+   if(!best||sc<best.sc)best={sc,x:x0,y:yb,r}});
+  placed.push(best.r);return{x:best.x,y:best.y}})}
 function drawLabels(k,cam,x,y,w,h){const sp=k==='persp',items=[];
  for(const l of G[k].userData.lab){if(l.layer===1&&!sp)continue;if(!stepOK(l.st))continue;const q=l.p.clone().project(cam);
   if(l.edge){let X=x+(q.x+1)/2*w,Y=y+(1-q.y)/2*h;if(Y<y||Y>y+h)continue;X=Math.max(x+6,Math.min(x+w-30,X));items.push({x:X,y:Y,z:-2,t:l.t,c:l.c,a:1});continue}
   if(q.z>1||q.x<-1.05||q.x>1.05||q.y<-1.05||q.y>1.05)continue;let tk=null;if(l.tick){const q2=l.p.clone().add(new V(1,0,0)).project(cam),dx=(q2.x-q.x)*w,dy=-(q2.y-q.y)*h,n=Math.hypot(dx,dy)||1;tk=[-dy/n,dx/n]}items.push({x:x+(q.x+1)/2*w,y:y+(1-q.y)/2*h,z:q.z,t:l.t,c:l.c,a:l.a||1,tk})}
  items.sort((a,b)=>a.z-b.z);const grp=[];
  for(const it of items){const g=grp.find(g=>Math.hypot(g.x-it.x,g.y-it.y)<3);if(g){if(!g.t.includes(it.t))g.t.push(it.t)}else grp.push({...it,t:[it.t]})}
+ const U=G[k].userData,key=[...cam.projectionMatrix.elements,...cam.matrixWorld.elements].map(v=>v.toFixed(4)).join()+[x,y,w,h,S.fs,S.step,grp.length,U.lab.length].join();
+ if(!U.lpc||U.lpc.key!==key)U.lpc={key,pos:labPlace(k,grp,p=>{const q=p.clone().project(cam);return[x+(q.x+1)/2*w,y+(1-q.y)/2*h]},S.fs,1,{x,y,w,h})};const LP=U.lpc.pos;
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
- for(const g of grp){if(g.tk){const r_=S.fs*.45;ctx.save();ctx.strokeStyle=g.c;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(g.x-g.tk[0]*r_,g.y-g.tk[1]*r_);ctx.lineTo(g.x+g.tk[0]*r_,g.y+g.tk[1]*r_);ctx.stroke();ctx.restore()}const s=g.t.join(' ≡ ');ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,g.x+5.6,g.y-2.6);ctx.fillStyle=g.c;ctx.fillText(s,g.x+5,g.y-3)}ctx.globalAlpha=1;ctx.restore()}
+ grp.forEach((g,gi)=>{if(g.tk){const r_=S.fs*.45;ctx.save();ctx.strokeStyle=g.c;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(g.x-g.tk[0]*r_,g.y-g.tk[1]*r_);ctx.lineTo(g.x+g.tk[0]*r_,g.y+g.tk[1]*r_);ctx.stroke();ctx.restore()}const s=g.t.join(' ≡ '),L_=g.z===-2||g.tk||!LP[gi]?{x:g.x+5,y:g.y-3}:LP[gi];ctx.globalAlpha=g.a;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(s,L_.x+.6,L_.y+.4);ctx.fillStyle=g.c;ctx.fillText(s,L_.x,L_.y)});ctx.globalAlpha=1;ctx.restore()}
 
 /* ---------- 0.20: régua na épura (ideia do Miguel, GEOMETER) ---------- */
 const RUL={on:false,pend:null,hov:null};
@@ -1604,7 +1620,7 @@ function vecView(k,bx){const v=VW[k],cam=exCam(k,bx.w/bx.h),Hpx=Math.max(50,v.el
   if(q.z>1||q.x<-1.05||q.x>1.05||q.y<-1.05||q.y>1.05)continue;let tk=null;if(l.tick){const q2=l.p.clone().add(new V(1,0,0)).project(cam),dx=(q2.x-q.x)*bx.w,dy=-(q2.y-q.y)*bx.h,nn=Math.hypot(dx,dy)||1;tk=[-dy/nn,dx/nn]}
   items.push({x:bx.x+(q.x+1)/2*bx.w,y:bx.y+(1-q.y)/2*bx.h,z:q.z,t:l.t,c:l.c,a:l.a||1,tk})}
  items.sort((a,b)=>a.z-b.z);const grp=[];for(const it of items){const gg=grp.find(gg=>Math.hypot(gg.x-it.x,gg.y-it.y)<3*kk);if(gg){if(!gg.t.includes(it.t))gg.t.push(it.t)}else grp.push({...it,t:[it.t]})}
- const labs=grp.map(gg=>({x:gg.x+5*kk,y:gg.y-3*kk,s:gg.t.join(' ≡ '),c:typeof gg.c==='number'?'#'+new THREE.Color(gg.c).getHexString():gg.c,a:gg.a,tk:gg.tk?{x:gg.x,y:gg.y,dx:gg.tk[0]*S.fs*.45*kk,dy:gg.tk[1]*S.fs*.45*kk}:null}));
+ const LP=labPlace(k,grp,p=>{const q=p.clone().project(cam);return[bx.x+(q.x+1)/2*bx.w,bx.y+(1-q.y)/2*bx.h]},S.fs*kk,kk,bx);const labs=grp.map((gg,gi)=>({x:gg.z===-2||gg.tk?gg.x+5*kk:LP[gi].x,y:gg.z===-2||gg.tk?gg.y-3*kk:LP[gi].y,s:gg.t.join(' ≡ '),c:typeof gg.c==='number'?'#'+new THREE.Color(gg.c).getHexString():gg.c,a:gg.a,tk:gg.tk?{x:gg.x,y:gg.y,dx:gg.tk[0]*S.fs*.45*kk,dy:gg.tk[1]*S.fs*.45*kk}:null}));
  return{prims:out,labs,masks,fs:S.fs*kk,kk,bx}}
 function exTitleOf(k){const t=tr();return k==='ep'?`${t.v_ep} · PHP · PFP${S.show.ppp?' · PPP':''}`:(S.pm==='con'?t.v_persp:`${t.v_axo} · ${t.pm[S.pm]}`)}
 // composição da folha

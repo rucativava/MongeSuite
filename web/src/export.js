@@ -40,7 +40,7 @@ function vecView(k,bx){const v=VW[k],cam=exCam(k,bx.w/bx.h),Hpx=Math.max(50,v.el
   if(q.z>1||q.x<-1.05||q.x>1.05||q.y<-1.05||q.y>1.05)continue;let tk=null;if(l.tick){const q2=l.p.clone().add(new V(1,0,0)).project(cam),dx=(q2.x-q.x)*bx.w,dy=-(q2.y-q.y)*bx.h,nn=Math.hypot(dx,dy)||1;tk=[-dy/nn,dx/nn]}
   items.push({x:bx.x+(q.x+1)/2*bx.w,y:bx.y+(1-q.y)/2*bx.h,z:q.z,t:l.t,c:l.c,a:l.a||1,tk})}
  items.sort((a,b)=>a.z-b.z);const grp=[];for(const it of items){const gg=grp.find(gg=>Math.hypot(gg.x-it.x,gg.y-it.y)<3*kk);if(gg){if(!gg.t.includes(it.t))gg.t.push(it.t)}else grp.push({...it,t:[it.t]})}
- const labs=grp.map(gg=>({x:gg.x+5*kk,y:gg.y-3*kk,s:gg.t.join(' ≡ '),c:typeof gg.c==='number'?'#'+new THREE.Color(gg.c).getHexString():gg.c,a:gg.a,tk:gg.tk?{x:gg.x,y:gg.y,dx:gg.tk[0]*S.fs*.45*kk,dy:gg.tk[1]*S.fs*.45*kk}:null}));
+ const LP=labPlace(k,grp,p=>{const q=p.clone().project(cam);return[bx.x+(q.x+1)/2*bx.w,bx.y+(1-q.y)/2*bx.h]},S.fs*kk,kk,bx);const labs=grp.map((gg,gi)=>({x:gg.z===-2||gg.tk?gg.x+5*kk:LP[gi].x,y:gg.z===-2||gg.tk?gg.y-3*kk:LP[gi].y,s:gg.t.join(' ≡ '),c:typeof gg.c==='number'?'#'+new THREE.Color(gg.c).getHexString():gg.c,a:gg.a,tk:gg.tk?{x:gg.x,y:gg.y,dx:gg.tk[0]*S.fs*.45*kk,dy:gg.tk[1]*S.fs*.45*kk}:null}));
  return{prims:out,labs,masks,fs:S.fs*kk,kk,bx}}
 function exTitleOf(k){const t=tr();return k==='ep'?`${t.v_ep} · PHP · PFP${S.show.ppp?' · PPP':''}`:(S.pm==='con'?t.v_persp:`${t.v_axo} · ${t.pm[S.pm]}`)}
 // composição da folha

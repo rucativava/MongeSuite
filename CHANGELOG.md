@@ -5,6 +5,9 @@ App: [pedroazambujavarela.net/mongesuite](https://pedroazambujavarela.net/monges
 
 ## Web app
 
+**0.22** · 19 Dec 2026 (suggestion from Miguel Magalhães)
+- Point and vertex labels placed automatically: off lines, off the ground line, outside figures and solids, not over other labels (also in exports).
+
 **0.21** · 19 Dec 2026 (suggestions from Miguel Magalhães)
 - Profile plane labelled yz at abscissa 0, and y′z′ when moved (an auxiliary plane parallel to yz).
 - Plane traces drawn only where they bound the first dihedral angle (other parts optional, very thin); trace labels kept clear of figures and solids.
