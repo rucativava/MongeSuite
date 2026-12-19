@@ -8,7 +8,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: ['web/index.html', 'web/formato.html', 'web/format.html', 'web/FORMAT.md', 'web/FORMAT.pt.md']
+    paths: ['web/index.html', 'web/formato.html', 'web/format.html', 'web/FORMAT.md', 'web/FORMAT.pt.md', 'web/post/**']
   workflow_dispatch:
 jobs:
   deploy:
@@ -19,6 +19,7 @@ jobs:
         run: |
           mkdir site
           cp web/index.html web/formato.html web/format.html web/FORMAT.md web/FORMAT.pt.md site/
+          mkdir site/post && cp web/post/*.jpg site/post/
       - name: Upload by FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
