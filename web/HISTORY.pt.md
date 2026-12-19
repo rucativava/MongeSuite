@@ -2,6 +2,7 @@
 
 Registo pormenorizado, em português, de cada versão da app web. Resumo em inglês: [CHANGELOG.md](../CHANGELOG.md).
 
+- 0.21.2: botão "duplicar" em cada entidade, entre o olho e o caixote; a cópia fica logo abaixo, com o nome e uma plica (A → A′), e entra no desfazer.
 - 0.21.1: sombras só de objetos no 1.º diedro (como em GD A). Um objeto noutro diedro não faz sombra e o cartão da sombra avisa (antes, a sombra caía no PHP posterior e, na épura, parecia estar no PFP).
 - 0.21.0 (sugestões de Miguel Magalhães): o PPP chama-se yz na abcissa 0 e y′z′ quando deslocado (plano auxiliar paralelo ao yz; o valor fica só no controlo). Traços dos planos a cheio só na parte que limita o 1.º diedro; as outras partes só com a opção "traços noutros diedros" (tro), muito finas. Notação dos traços longe da LT, dentro da área visível e fora de figuras e sólidos. Opção "preenchimento branco" (wf) em figuras, sólidos e secções. Especificação EN/PT atualizada.
 - 0.20.10: o JSON passa a ser a forma de partilhar: a caixa chama-se "Exercício em texto (JSON)", "copiar JSON" e "guardar .json" em destaque; o código MS1. fica numa ligação pequena "código curto" e continua a abrir-se. Especificação §17 atualizada.

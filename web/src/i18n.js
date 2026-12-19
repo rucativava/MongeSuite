@@ -378,3 +378,5 @@ en:{about:'What it is, what it does, licence and help',preset:'Choose an example
  for(const k in W){const L=L10N[k];if(!L)continue;const y=(L.sel&&L.sel.own)||{'0':'no','1':'yes'};L.f=L.f||{};L.sel=L.sel||{};L.f.tro=W[k][0];L.sel.tro={'0':y['0'],'1':W[k][1]};L.f.wf=W[k][2];L.sel.wf={...y}}}
 
 Object.assign(T.pt,{sh1:'só no 1.º diedro: objetos noutros diedros não fazem sombra'});Object.assign(T.en,{sh1:'first dihedral angle only: objects elsewhere cast no shadow'});
+
+{const DU={pt:'duplicar',en:'duplicate',es:'duplicar',it:'duplica',fr:'dupliquer',de:'duplizieren',cs:'duplikovat',hr:'dupliciraj',sl:'podvoji',sr:'dupliraj',hu:'másolat',pl:'powiel',el:'αντίγραφο',ru:'дублировать',tr:'çoğalt',ar:'تكرار',zh:'复制',ja:'複製'};for(const k in T)T[k].dup=DU[k]||DU.en;for(const k in L10N)L10N[k].dup=DU[k]||DU.en}
