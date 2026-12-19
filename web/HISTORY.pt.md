@@ -2,6 +2,7 @@
 
 Registo pormenorizado, em português, de cada versão da app web. Resumo em inglês: [CHANGELOG.md](../CHANGELOG.md).
 
+- 0.21.0 (sugestões de Miguel Magalhães): o PPP chama-se yz na abcissa 0 e y′z′ quando deslocado (plano auxiliar paralelo ao yz; o valor fica só no controlo). Traços dos planos a cheio só na parte que limita o 1.º diedro; as outras partes só com a opção "traços noutros diedros" (tro), muito finas. Notação dos traços longe da LT, dentro da área visível e fora de figuras e sólidos. Opção "preenchimento branco" (wf) em figuras, sólidos e secções. Especificação EN/PT atualizada.
 - 0.20.10: o JSON passa a ser a forma de partilhar: a caixa chama-se "Exercício em texto (JSON)", "copiar JSON" e "guardar .json" em destaque; o código MS1. fica numa ligação pequena "código curto" e continua a abrir-se. Especificação §17 atualizada.
 - 0.20.9: "gerar e copiar" passa a "copiar código" (MS1., compacto) e há "copiar JSON" ao lado: põe o exercício em JSON legível na caixa e na área de transferência.
 - 0.20.8: secção de cone ou cilindro por plano projetante: cada ponto notável é achado pela sua geratriz (geratriz na projeção em que a secção se reduz ao traço, chamada do pé na base, geratriz na outra projeção, chamada do ponto), em passos separados; quando a geratriz sai quase paralela às chamadas usa-se o paralelo (plano paralelo à base). Corrigido o formato aberto: "af" era lido como "aF" (as chaves com a mesma grafia sem caixa trocavam-se).

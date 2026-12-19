@@ -19,13 +19,13 @@ tips:'Perspetiva: arrastar para rodar, botão direito para deslocar, roda para z
 show:{axes:'eixos dos sólidos',pl234:'planos nos 2.º, 3.º e 4.º diedros',shv:'sombras',pcol:'cores por projeção',rays:'raios luminosos',sep:'separatriz e planos tangentes',space:'objetos no espaço',proj:'projeções',traces:'traços',inter:'interseções',fill:'planos preenchidos',shadow:'sombras',hidden:'invisíveis',
  planes:'planos de projeção',ppp:'PPP e 3.ª projeção',diedros:'diedros',bis:'bissetores',grid:'grelha',
  labels:'legendas',calls:'linhas de chamada',spaceOrtho:'espaço na vista lateral'},
-f:{meas:'mostrar medidas',oA:'objeto A',oB:'objeto B',lx:'luz x',ly:'luz y',lz:'luz z',ob:'objeto (opcional)',rays:'raios luminosos',sepr:'separatriz',tg:'planos tangentes',own:'sombra própria',constr:'construção',rb:'rebatimento',charn:'charneira',sent:'sentido',fg:'ponto ou figura (opcional)',modo:'operação',x:'abcissa',y:'afastamento',z:'cota',x2:'abcissa B',y2:'afastamento B',z2:'cota B',x0:'abcissa na LT',at:'pelo ponto (opcional)',
+f:{tro:'traços noutros diedros',wf:'preenchimento branco',meas:'mostrar medidas',oA:'objeto A',oB:'objeto B',lx:'luz x',ly:'luz y',lz:'luz z',ob:'objeto (opcional)',rays:'raios luminosos',sepr:'separatriz',tg:'planos tangentes',own:'sombra própria',constr:'construção',rb:'rebatimento',charn:'charneira',sent:'sentido',fg:'ponto ou figura (opcional)',modo:'operação',x:'abcissa',y:'afastamento',z:'cota',x2:'abcissa B',y2:'afastamento B',z2:'cota B',x0:'abcissa na LT',at:'pelo ponto (opcional)',
  a:'ângulo (°)',ah:'hα com a LT (°)',af:'fα com a LT (°)',a1:'r₁ com a LT (°)',a2:'r₂ com a LT (°)',aP:'ângulo com o PHP (°)',aF:'ângulo com o PFP (°)',
  yh:'afastamento de hα',zf:'cota de fα',val:'valor',d:'distância (cm)',
  pA:'ponto A',pB:'ponto B',pC:'ponto C',lA:'reta',lB:'reta 2',pl:'plano',pl2:'plano 2',ctr:'centro',vtx:'vértice',apex:'vértice',top:'centro do topo',ap:'vértice A′',pg:'base',so:'sólido',
  n:'n.º de lados',s:'medida (cm)',r:'raio',h:'altura',keep:'resultado',bis:'bissetor',giv:'dado',cv:'coordenada dada',unk:'coordenada a calcular',tr:'traço',trc:'traço dado',sobe:'sentido',side:'lado',
  p1:'ponto 1',p2:'ponto 2',p3:'ponto 3',p4:'ponto 4',p5:'ponto 5',p6:'ponto 6'},
-sel:{meas:{'0':'não','1':'sim'},rays:{'0':'não','1':'sim'},sepr:{'0':'não','1':'sim'},tg:{'0':'não','1':'traços','2':'traços e superfície'},own:{'0':'não','1':'sim'},constr:{arco:'arco',tri:'triângulo de rebatimento',ambos:'arco e triângulo',nada:'nenhuma'},charn:{h:'traço horizontal → PHP',f:'traço frontal → PFP'},sent:{'1':'sentido 1','2':'sentido 2'},modo:{r:'rebater a figura',c:'contra-rebater (figura dada rebatida)'},o:{e:'abre à esquerda',d:'abre à direita'},bis:{'13':'β1/3 (ímpares)','24':'β2/4 (pares)'},giv:{y:'afastamento',z:'cota'},cv:{x:'abcissa',y:'afastamento',z:'cota'},unk:{x:'abcissa',y:'afastamento',z:'cota'},
+sel:{tro:{'0':'não','1':'finos'},wf:{'0':'não','1':'sim'},meas:{'0':'não','1':'sim'},rays:{'0':'não','1':'sim'},sepr:{'0':'não','1':'sim'},tg:{'0':'não','1':'traços','2':'traços e superfície'},own:{'0':'não','1':'sim'},constr:{arco:'arco',tri:'triângulo de rebatimento',ambos:'arco e triângulo',nada:'nenhuma'},charn:{h:'traço horizontal → PHP',f:'traço frontal → PFP'},sent:{'1':'sentido 1','2':'sentido 2'},modo:{r:'rebater a figura',c:'contra-rebater (figura dada rebatida)'},o:{e:'abre à esquerda',d:'abre à direita'},bis:{'13':'β1/3 (ímpares)','24':'β2/4 (pares)'},giv:{y:'afastamento',z:'cota'},cv:{x:'abcissa',y:'afastamento',z:'cota'},unk:{x:'abcissa',y:'afastamento',z:'cota'},
  tr:{H:'H (horizontal)',F:'F (frontal)'},trc:{h:'hα (horizontal)',f:'fα (frontal)'},sobe:{f:'sobe para a frente',t:'sobe para trás'},side:{'1':'lado 1','2':'lado 2'},
  keep:{'0':'só a figura da secção','1':'corta: fica a parte acima / à frente / à esquerda','2':'corta: fica a parte abaixo / atrás / à direita'}},
 atH:'horizontal pelo 1.º ponto',atF:'frontal pelo 1.º ponto',atP:'de perfil pelo 1.º ponto',
@@ -71,13 +71,13 @@ v_ep:'Two-view drawing',v_persp:'Perspective',v_axo:'Axonometry',pm:{con:'conic'
 tips:'Perspective: drag to orbit, right button to pan, wheel to zoom. Double-click a view title to maximise it.',
 show:{axes:'solid axes',pl234:'planes in quadrants II–IV',shv:'shadows',pcol:'colours by projection',rays:'light rays',sep:'separatrix and tangent planes',space:'objects in space',proj:'projections',traces:'traces',inter:'intersections',fill:'filled planes',shadow:'shadows',hidden:'hidden lines',
  planes:'projection planes',ppp:'PPP and 3rd projection',diedros:'dihedra',bis:'bisector planes',grid:'grid',labels:'labels',calls:'projection lines',spaceOrtho:'space in profile view'},
-f:{meas:'show lengths',oA:'object A',oB:'object B',lx:'light x',ly:'light y',lz:'light z',ob:'object (optional)',rays:'light rays',sepr:'separatrix',tg:'tangent planes',own:'own shadow',constr:'construction',rb:'rebatment',charn:'hinge',sent:'direction',fg:'point or figure (optional)',modo:'operation',x:'abscissa',y:'distance PFP',z:'height',x2:'abscissa B',y2:'distance B',z2:'height B',x0:'abscissa on LT',at:'through point (optional)',
+f:{tro:'traces in other dihedra',wf:'white fill',meas:'show lengths',oA:'object A',oB:'object B',lx:'light x',ly:'light y',lz:'light z',ob:'object (optional)',rays:'light rays',sepr:'separatrix',tg:'tangent planes',own:'own shadow',constr:'construction',rb:'rebatment',charn:'hinge',sent:'direction',fg:'point or figure (optional)',modo:'operation',x:'abscissa',y:'distance PFP',z:'height',x2:'abscissa B',y2:'distance B',z2:'height B',x0:'abscissa on LT',at:'through point (optional)',
  a:'angle (°)',ah:'hα to LT (°)',af:'fα to LT (°)',a1:'r₁ to LT (°)',a2:'r₂ to LT (°)',aP:'angle with PHP (°)',aF:'angle with PFP (°)',
  yh:'distance of hα',zf:'height of fα',val:'value',d:'distance (cm)',
  pA:'point A',pB:'point B',pC:'point C',lA:'line',lB:'line 2',pl:'plane',pl2:'plane 2',ctr:'centre',vtx:'vertex',apex:'apex',top:'top centre',ap:'vertex A′',pg:'base',so:'solid',
  n:'sides',s:'length (cm)',r:'radius',h:'height',keep:'result',bis:'bisector',giv:'given',cv:'given coordinate',unk:'computed coordinate',tr:'trace',trc:'given trace',sobe:'direction',side:'side',
  p1:'point 1',p2:'point 2',p3:'point 3',p4:'point 4',p5:'point 5',p6:'point 6'},
-sel:{meas:{'0':'no','1':'yes'},rays:{'0':'no','1':'yes'},sepr:{'0':'no','1':'yes'},tg:{'0':'no','1':'traces','2':'traces and surface'},own:{'0':'no','1':'yes'},constr:{arco:'arc',tri:'rebatment triangle',ambos:'arc and triangle',nada:'none'},charn:{h:'horizontal trace → PHP',f:'frontal trace → PFP'},sent:{'1':'direction 1','2':'direction 2'},modo:{r:'rebat the figure',c:'counter-rebat (figure given rebatted)'},o:{e:'opens left',d:'opens right'},bis:{'13':'β1/3 (odd)','24':'β2/4 (even)'},giv:{y:'distance',z:'height'},cv:{x:'abscissa',y:'distance',z:'height'},unk:{x:'abscissa',y:'distance',z:'height'},
+sel:{tro:{'0':'no','1':'thin'},wf:{'0':'no','1':'yes'},meas:{'0':'no','1':'yes'},rays:{'0':'no','1':'yes'},sepr:{'0':'no','1':'yes'},tg:{'0':'no','1':'traces','2':'traces and surface'},own:{'0':'no','1':'yes'},constr:{arco:'arc',tri:'rebatment triangle',ambos:'arc and triangle',nada:'none'},charn:{h:'horizontal trace → PHP',f:'frontal trace → PFP'},sent:{'1':'direction 1','2':'direction 2'},modo:{r:'rebat the figure',c:'counter-rebat (figure given rebatted)'},o:{e:'opens left',d:'opens right'},bis:{'13':'β1/3 (odd)','24':'β2/4 (even)'},giv:{y:'distance',z:'height'},cv:{x:'abscissa',y:'distance',z:'height'},unk:{x:'abscissa',y:'distance',z:'height'},
  tr:{H:'H (horizontal)',F:'F (frontal)'},trc:{h:'hα (horizontal)',f:'fα (frontal)'},sobe:{f:'rises to the front',t:'rises to the back'},side:{'1':'side 1','2':'side 2'},
  keep:{'0':'section figure only','1':'cut: keep above / front / left','2':'cut: keep below / back / right'}},
 atH:'horizontal through 1st point',atF:'frontal through 1st point',atP:'profile through 1st point',
@@ -114,13 +114,16 @@ const SELK=new Set(['vis','bis','giv','cv','unk','tr','trc','sobe','side','keep'
 const ANG=new Set(['a','ah','af','a1','a2']);const ANG90=new Set(['aP','aF']);
 const DEF={lw:1,x:2,y:3,z:4,x2:-5,y2:1,z2:7,x0:0,a:30,ah:50,af:50,a1:30,a2:30,aP:45,aF:45,yh:5,zf:4,n:5,s:4,r:3,h:7,keep:'0',val:3,d:5,
  ao:'e',aho:'d',afo:'e',a1o:'e',a2o:'e',bis:'13',giv:'y',cv:'z',unk:'z',tr:'H',trc:'h',sobe:'f',side:'1',charn:'h',sent:'1',modo:'r',constr:'arco',lx:-1,ly:-1,lz:-1,rays:'0',sepr:'0',tg:'0',own:'0',vlon:'0',vl:'',vis:'1',rot:90,src:'',meas:'0'};
+/* 0.21 (sugestões de Miguel Magalhães): traços dos planos noutros diedros (tro) e preenchimento branco (wf) */
+for(const t in TYPES.plane)TYPES.plane[t].push('tro');for(const t in TYPES.polygon)TYPES.polygon[t].push('wf');for(const t in TYPES.solid)TYPES.solid[t].push('wf');TYPES.section.seccao.push('wf');
+Object.assign(DEF,{tro:'0',wf:'0'});SELK.add('tro');SELK.add('wf');
 const OPTIONAL=new Set(['at','p4','p5','p6','fg','ob']);
 const SHOWG={obj:['space','proj','traces','inter','shv','hidden','axes'],ref:['planes','pl234','diedros','bis','grid','calls','labels'],look:['pcol','bw','fill']};
 const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow'];
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.20.10',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.21.0',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),

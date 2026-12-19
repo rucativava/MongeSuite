@@ -3,7 +3,7 @@
 [English](FORMAT.md) · **Português**
 
 
-Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.20.10.
+Especificação do formato aberto com que se escrevem, guardam e partilham exercícios de Geometria Descritiva para a MongeSuite. Este documento descreve a versão 1.0.0 do formato e acompanha a MongeSuite 0.21.0.
 
 ## 1. Introdução
 
@@ -47,7 +47,7 @@ O mesmo exercício, escrito por completo, como a aplicação o guarda:
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.20.10"},
+ "meta": {"title": "Reta por dois pontos", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "pt", "source": "Ficha 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.21.0"},
  "statement": "Represente a reta r, definida pelos pontos A(3; 2; 4) e B(-2; 5; 1).",
  "units": "cm",
  "entities": [
@@ -91,7 +91,7 @@ O campo `meta` tem os seguintes subcampos, todos de texto e todos opcionais:
 | `lang` | Língua do título e do enunciado (código ISO 639-1). | `"pt"` |
 | `source` | Origem: exame, livro, página, ficha. | `"Exame 708, 2025, 1.ª fase"` |
 | `created` | Data de criação, AAAA-MM-DD. | `"2026-12-18"` |
-| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.20.10"` |
+| `generator` | Programa, pessoa ou IA que gerou o ficheiro. | `"MongeSuite 0.21.0"` |
 
 ## 6. Entidades
 
@@ -166,6 +166,8 @@ Os três tipos de segmento aceitam `"meas": "1"`, que mostra as medidas: o compr
 
 Todas as posições do plano (horizontal, frontal, de perfil, de topo, vertical, de rampa, passante, oblíquo), definidos pelos traços, por pontos, por retas, paralelos, perpendiculares, e os bissetores.
 
+Na épura, cada traço é desenhado a cheio só na parte que limita o 1.º diedro, e a notação fica fora das figuras e dos sólidos. Com `"tro": "1"`, as partes nos outros diedros aparecem também, muito finas.
+
 ~~~json
 {"type": "plane", "method": "oblique", "name": "α", "x0": 2, "ah": 40, "aho": "d", "af": 55, "afo": "d"}
 ~~~
@@ -177,6 +179,8 @@ Polígonos regulares (por centro e lado, centro e vértice, por um lado, por uma
 ~~~json
 {"type": "polygon", "method": "regular", "name": "ABCDE", "pl": "@h", "ctr": "O", "n": 5, "s": 4, "a": 10}
 ~~~
+
+Figuras, sólidos e secções aceitam `"wf": "1"`: o preenchimento passa a branco (no espaço e na épura) e a cor fica só no contorno.
 
 ### 7.5 Sólidos (`solid`)
 
@@ -315,7 +319,7 @@ Pirâmide pentagonal regular com a base no PHP, seccionada por um plano oblíquo
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.20.10"},
+ "meta": {"title": "Secção de uma pirâmide por um plano oblíquo", "lang": "pt", "source": "exemplo da especificação", "generator": "MongeSuite 0.21.0"},
  "statement": "Uma pirâmide pentagonal regular tem a base no PHP, centro O(0; 5; 0), um lado com 4 cm e altura 8 cm. Determine a secção produzida pelo plano oblíquo α e a sombra da pirâmide.",
  "units": "cm",
  "entities": [
@@ -393,28 +397,28 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 
 | método | descrição | parâmetros |
 |---|---|---|
-| `horizontal` (horizontal) | horizontal (de nível) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`z`: cota; por defeito `4` |
-| `frontal` (frontal) | frontal (de frente) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`y`: afastamento; por defeito `3` |
-| `profile` (perfil) | de perfil | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2` |
-| `perpPFP` (topo) | de topo | `x0`: abcissa na LT; por defeito `0`<br>`af`: fα com a LT (°); abertura em `afo`: `"e"` ou `"d"`; por defeito `50` |
-| `perpPHP` (vertical) | vertical | `x0`: abcissa na LT; por defeito `0`<br>`ah`: hα com a LT (°); abertura em `aho`: `"e"` ou `"d"`; por defeito `50` |
-| `ramp` (rampa) | de rampa (traços) | `yh`: afastamento de hα; por defeito `5`<br>`zf`: cota de fα; por defeito `4` |
-| `rampPoint` (rampaPonto) | de rampa (ponto e um traço) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`trc`: traço dado — `"h"` hα (horizontal), `"f"` fα (frontal); por defeito `"h"`<br>`val`: valor; por defeito `3` |
-| `rampPoints` (rampaPontos) | de rampa (dois pontos) | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto |
-| `rampAngle` (rampaAngulo) | de rampa (ponto e ângulo com o PHP) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`aP`: ângulo com o PHP (°); por defeito `45`<br>`sobe`: sentido — `"f"` sobe para a frente, `"t"` sobe para trás; por defeito `"f"` |
-| `throughLT` (passante) | passante (ângulo) | `a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30` |
-| `throughLTPoint` (passantePonto) | passante (por um ponto) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
-| `oblique` (obliquo) | oblíquo (traços) | `x0`: abcissa na LT; por defeito `0`<br>`ah`: hα com a LT (°); abertura em `aho`: `"e"` ou `"d"`; por defeito `50`<br>`af`: fα com a LT (°); abertura em `afo`: `"e"` ou `"d"`; por defeito `50` |
-| `obliqueTrace` (obliquoTraco) | oblíquo (um traço e um ponto) | `x0`: abcissa na LT; por defeito `0`<br>`trc`: traço dado — `"h"` hα (horizontal), `"f"` fα (frontal); por defeito `"h"`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30`<br>`at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4` |
-| `perpBisector` (perpBissetor) | perpendicular a um bissetor | `bis`: bissetor — `"13"` β1/3 (ímpares), `"24"` β2/4 (pares); por defeito `"13"`<br>`x0`: abcissa na LT; por defeito `0`<br>`ah`: hα com a LT (°); abertura em `aho`: `"e"` ou `"d"`; por defeito `50` |
-| `threePoints` (tresPontos) | por três pontos | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`pC`: ponto C — nome de ponto |
-| `linePoint` (retaPonto) | por uma reta e um ponto | `lA`: reta — nome de reta<br>`pA`: ponto A — nome de ponto |
-| `twoLines` (duasRetas) | por duas retas | `lA`: reta — nome de reta<br>`lB`: reta 2 — nome de reta |
-| `fromSteepest` (maiorDeclive) | por uma reta de maior declive | `lA`: reta — nome de reta |
-| `fromSteepestFrontal` (maiorInclinacao) | por uma reta de maior inclinação | `lA`: reta — nome de reta |
-| `parallel` (paralelo) | paralelo a um plano | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`pl`: plano — nome de plano |
-| `perpendicular` (perpReta) | perpendicular a uma reta | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`lA`: reta — nome de reta |
-| `bisector` (bissetor) | bissetor | `bis`: bissetor — `"13"` β1/3 (ímpares), `"24"` β2/4 (pares); por defeito `"13"` |
+| `horizontal` (horizontal) | horizontal (de nível) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`z`: cota; por defeito `4`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `frontal` (frontal) | frontal (de frente) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`y`: afastamento; por defeito `3`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `profile` (perfil) | de perfil | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `perpPFP` (topo) | de topo | `x0`: abcissa na LT; por defeito `0`<br>`af`: fα com a LT (°); abertura em `afo`: `"e"` ou `"d"`; por defeito `50`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `perpPHP` (vertical) | vertical | `x0`: abcissa na LT; por defeito `0`<br>`ah`: hα com a LT (°); abertura em `aho`: `"e"` ou `"d"`; por defeito `50`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `ramp` (rampa) | de rampa (traços) | `yh`: afastamento de hα; por defeito `5`<br>`zf`: cota de fα; por defeito `4`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `rampPoint` (rampaPonto) | de rampa (ponto e um traço) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`trc`: traço dado — `"h"` hα (horizontal), `"f"` fα (frontal); por defeito `"h"`<br>`val`: valor; por defeito `3`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `rampPoints` (rampaPontos) | de rampa (dois pontos) | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `rampAngle` (rampaAngulo) | de rampa (ponto e ângulo com o PHP) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`aP`: ângulo com o PHP (°); por defeito `45`<br>`sobe`: sentido — `"f"` sobe para a frente, `"t"` sobe para trás; por defeito `"f"`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `throughLT` (passante) | passante (ângulo) | `a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `throughLTPoint` (passantePonto) | passante (por um ponto) | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `oblique` (obliquo) | oblíquo (traços) | `x0`: abcissa na LT; por defeito `0`<br>`ah`: hα com a LT (°); abertura em `aho`: `"e"` ou `"d"`; por defeito `50`<br>`af`: fα com a LT (°); abertura em `afo`: `"e"` ou `"d"`; por defeito `50`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `obliqueTrace` (obliquoTraco) | oblíquo (um traço e um ponto) | `x0`: abcissa na LT; por defeito `0`<br>`trc`: traço dado — `"h"` hα (horizontal), `"f"` fα (frontal); por defeito `"h"`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30`<br>`at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `perpBisector` (perpBissetor) | perpendicular a um bissetor | `bis`: bissetor — `"13"` β1/3 (ímpares), `"24"` β2/4 (pares); por defeito `"13"`<br>`x0`: abcissa na LT; por defeito `0`<br>`ah`: hα com a LT (°); abertura em `aho`: `"e"` ou `"d"`; por defeito `50`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `threePoints` (tresPontos) | por três pontos | `pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`pC`: ponto C — nome de ponto<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `linePoint` (retaPonto) | por uma reta e um ponto | `lA`: reta — nome de reta<br>`pA`: ponto A — nome de ponto<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `twoLines` (duasRetas) | por duas retas | `lA`: reta — nome de reta<br>`lB`: reta 2 — nome de reta<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `fromSteepest` (maiorDeclive) | por uma reta de maior declive | `lA`: reta — nome de reta<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `fromSteepestFrontal` (maiorInclinacao) | por uma reta de maior inclinação | `lA`: reta — nome de reta<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `parallel` (paralelo) | paralelo a um plano | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`pl`: plano — nome de plano<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `perpendicular` (perpReta) | perpendicular a uma reta | `at`: pelo ponto (opcional) — nome de ponto; opcional<br>`x`: abcissa; por defeito `2`<br>`y`: afastamento; por defeito `3`<br>`z`: cota; por defeito `4`<br>`lA`: reta — nome de reta<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
+| `bisector` (bissetor) | bissetor | `bis`: bissetor — `"13"` β1/3 (ímpares), `"24"` β2/4 (pares); por defeito `"13"`<br>`tro`: traços noutros diedros — `"0"` não, `"1"` finos; por defeito `"0"` |
 
 </details>
 
@@ -425,16 +429,16 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 
 | método | descrição | parâmetros |
 |---|---|---|
-| `regular` (regular) | regular (centro, lado e ângulo) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`ctr`: centro — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`s`: medida (cm); por defeito `4`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30` |
-| `centreVertex` (vertice) | regular (centro e vértice) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`ctr`: centro — nome de ponto<br>`vtx`: vértice — nome de ponto<br>`n`: n.º de lados; por defeito `5` |
-| `side` (lado) | regular (por um lado) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`side`: lado — `"1"` lado 1, `"2"` lado 2; por defeito `"1"` |
-| `vertexSide` (verticeLado) | regular (vértice, lado e direção) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`s`: medida (cm); por defeito `4`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30`<br>`side`: lado — `"1"` lado 1, `"2"` lado 2; por defeito `"1"` |
-| `vertexRadius` (verticeRaio) | regular (vértice e direção do raio) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`r`: raio; por defeito `3`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30` |
-| `diagonal` (diagonal) | regular (por uma diagonal) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pC`: ponto C — nome de ponto<br>`n`: n.º de lados; por defeito `5` |
-| `rectangle` (retangulo) | retângulo (lado e outro lado) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`s`: medida (cm); por defeito `4`<br>`side`: lado — `"1"` lado 1, `"2"` lado 2; por defeito `"1"` |
-| `rhombus` (losango) | losango (diagonal e outra diagonal) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pC`: ponto C — nome de ponto<br>`s`: medida (cm); por defeito `4` |
-| `circle` (circulo) | circunferência | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`ctr`: centro — nome de ponto<br>`r`: raio; por defeito `3` |
-| `points` (pontos) | pelos seus vértices | `p1`: ponto 1 — nome de ponto<br>`p2`: ponto 2 — nome de ponto<br>`p3`: ponto 3 — nome de ponto<br>`p4`: ponto 4 — nome de ponto; opcional<br>`p5`: ponto 5 — nome de ponto; opcional<br>`p6`: ponto 6 — nome de ponto; opcional |
+| `regular` (regular) | regular (centro, lado e ângulo) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`ctr`: centro — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`s`: medida (cm); por defeito `4`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `centreVertex` (vertice) | regular (centro e vértice) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`ctr`: centro — nome de ponto<br>`vtx`: vértice — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `side` (lado) | regular (por um lado) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`side`: lado — `"1"` lado 1, `"2"` lado 2; por defeito `"1"`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `vertexSide` (verticeLado) | regular (vértice, lado e direção) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`s`: medida (cm); por defeito `4`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30`<br>`side`: lado — `"1"` lado 1, `"2"` lado 2; por defeito `"1"`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `vertexRadius` (verticeRaio) | regular (vértice e direção do raio) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`r`: raio; por defeito `3`<br>`a`: ângulo (°); abertura em `ao`: `"e"` ou `"d"`; por defeito `30`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `diagonal` (diagonal) | regular (por uma diagonal) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pC`: ponto C — nome de ponto<br>`n`: n.º de lados; por defeito `5`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `rectangle` (retangulo) | retângulo (lado e outro lado) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pB`: ponto B — nome de ponto<br>`s`: medida (cm); por defeito `4`<br>`side`: lado — `"1"` lado 1, `"2"` lado 2; por defeito `"1"`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `rhombus` (losango) | losango (diagonal e outra diagonal) | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`pA`: ponto A — nome de ponto<br>`pC`: ponto C — nome de ponto<br>`s`: medida (cm); por defeito `4`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `circle` (circulo) | circunferência | `pl`: plano — nome de plano (ou `"@h"`, `"@f"`, `"@p"`: horizontal, frontal ou de perfil pelo 1.º ponto)<br>`ctr`: centro — nome de ponto<br>`r`: raio; por defeito `3`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `points` (pontos) | pelos seus vértices | `p1`: ponto 1 — nome de ponto<br>`p2`: ponto 2 — nome de ponto<br>`p3`: ponto 3 — nome de ponto<br>`p4`: ponto 4 — nome de ponto; opcional<br>`p5`: ponto 5 — nome de ponto; opcional<br>`p6`: ponto 6 — nome de ponto; opcional<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
 
 </details>
 
@@ -445,13 +449,13 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 
 | método | descrição | parâmetros |
 |---|---|---|
-| `pyramid` (piramide) | pirâmide / cone (altura) | `pg`: base — nome de figura<br>`h`: altura; por defeito `7` |
-| `pyramidApex` (piramideV) | pirâmide / cone (vértice) | `pg`: base — nome de figura<br>`apex`: vértice — nome de ponto |
-| `prism` (prisma) | prisma / cilindro (altura) | `pg`: base — nome de figura<br>`h`: altura; por defeito `7` |
-| `prismOblique` (prismaObl) | prisma / cilindro oblíquo (centro do topo) | `pg`: base — nome de figura<br>`top`: centro do topo — nome de ponto |
-| `prismEdge` (prismaAresta) | prisma / cilindro oblíquo (aresta lateral) | `pg`: base — nome de figura<br>`ap`: vértice A′ — nome de ponto |
-| `cube` (cubo) | cubo | `pg`: base — nome de figura |
-| `sphere` (esfera) | esfera | `ctr`: centro — nome de ponto<br>`r`: raio; por defeito `3` |
+| `pyramid` (piramide) | pirâmide / cone (altura) | `pg`: base — nome de figura<br>`h`: altura; por defeito `7`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `pyramidApex` (piramideV) | pirâmide / cone (vértice) | `pg`: base — nome de figura<br>`apex`: vértice — nome de ponto<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `prism` (prisma) | prisma / cilindro (altura) | `pg`: base — nome de figura<br>`h`: altura; por defeito `7`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `prismOblique` (prismaObl) | prisma / cilindro oblíquo (centro do topo) | `pg`: base — nome de figura<br>`top`: centro do topo — nome de ponto<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `prismEdge` (prismaAresta) | prisma / cilindro oblíquo (aresta lateral) | `pg`: base — nome de figura<br>`ap`: vértice A′ — nome de ponto<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `cube` (cubo) | cubo | `pg`: base — nome de figura<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
+| `sphere` (esfera) | esfera | `ctr`: centro — nome de ponto<br>`r`: raio; por defeito `3`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
 
 </details>
 
@@ -463,7 +467,7 @@ Para cada tipo, os métodos (nome em inglês e, entre parênteses, o nome intern
 | método | descrição | parâmetros |
 |---|---|---|
 | `intersection` (inter) | interseção de dois objetos | `oA`: objeto A — nome de qualquer objeto<br>`oB`: objeto B — nome de qualquer objeto |
-| `planeSection` (seccao) | secção / truncagem por um plano | `so`: sólido — nome de sólido<br>`pl`: plano — nome de plano<br>`keep`: resultado — `"0"` só a figura da secção, `"1"` corta: fica a parte acima / à frente / à esquerda, `"2"` corta: fica a parte abaixo / atrás / à direita; por defeito `"0"` |
+| `planeSection` (seccao) | secção / truncagem por um plano | `so`: sólido — nome de sólido<br>`pl`: plano — nome de plano<br>`keep`: resultado — `"0"` só a figura da secção, `"1"` corta: fica a parte acima / à frente / à esquerda, `"2"` corta: fica a parte abaixo / atrás / à direita; por defeito `"0"`<br>`wf`: preenchimento branco — `"0"` não, `"1"` sim; por defeito `"0"` |
 | `lineSolid` (retaSolido) | interseção de reta com sólido | `lA`: reta — nome de reta<br>`so`: sólido — nome de sólido |
 
 </details>
