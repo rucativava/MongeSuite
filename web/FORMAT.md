@@ -3,7 +3,7 @@
 **English** · [Português](FORMAT.pt.md)
 
 
-Specification of the open format used to write, save and share Descriptive Geometry exercises for MongeSuite. This document describes version 1.0.0 of the format and accompanies MongeSuite 0.21.6.
+Specification of the open format used to write, save and share Descriptive Geometry exercises for MongeSuite. This document describes version 1.0.0 of the format and accompanies MongeSuite 0.21.7.
 
 ## 1. Introduction
 
@@ -47,7 +47,7 @@ The same exercise, written in full, as the application saves it:
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Line through two points", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "en", "source": "Worksheet 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.21.6"},
+ "meta": {"title": "Line through two points", "author": "Pedro Varela", "license": "CC BY 4.0", "lang": "en", "source": "Worksheet 3, ex. 2", "created": "2026-12-18", "generator": "MongeSuite 0.21.7"},
  "statement": "Represent the line r, defined by the points A(3; 2; 4) and B(-2; 5; 1).",
  "units": "cm",
  "entities": [
@@ -91,7 +91,7 @@ The `meta` field has the following subfields, all text and all optional:
 | `lang` | Language of the title and statement (ISO 639-1 code). | `"en"` |
 | `source` | Origin: exam, book, page, worksheet. | `"Exam 708, 2025, 1st round"` |
 | `created` | Creation date, YYYY-MM-DD. | `"2026-12-18"` |
-| `generator` | Program, person or AI that generated the file. | `"MongeSuite 0.21.6"` |
+| `generator` | Program, person or AI that generated the file. | `"MongeSuite 0.21.7"` |
 
 ## 6. Entities
 
@@ -319,7 +319,7 @@ Regular pentagonal pyramid with its base on the horizontal plane, cut by an obli
 {
  "format": "mongesuite",
  "version": "1.0.0",
- "meta": {"title": "Section of a pyramid by an oblique plane", "lang": "en", "source": "specification example", "generator": "MongeSuite 0.21.6"},
+ "meta": {"title": "Section of a pyramid by an oblique plane", "lang": "en", "source": "specification example", "generator": "MongeSuite 0.21.7"},
  "statement": "A regular pentagonal pyramid has its base on the horizontal projection plane, centre O(0; 5; 0), sides of 4 cm and height 8 cm. Determine the section made by the oblique plane α and the shadow of the pyramid.",
  "units": "cm",
  "entities": [

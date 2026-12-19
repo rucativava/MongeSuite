@@ -2,6 +2,7 @@
 
 Registo pormenorizado, em português, de cada versão da app web. Resumo em inglês: [CHANGELOG.md](../CHANGELOG.md).
 
+- 0.21.7: Legendas dos traços dos planos na ponta mais afastada da LT, além da ponta ou ao lado da linha, nunca em cima dela.
 - 0.21.6: Vistas em duas colunas: Épura (com PPP por baixo) à esquerda, Perspetiva à direita.
 - 0.21.5: Reta × esfera: a secção pelo plano auxiliar π é um círculo; em PHP o diâmetro [1₁2₁] sobre hπ e o centro Q₁, chamada, Q₂ e o círculo a compasso (em VG se π for frontal). Nas outras curvas (cone, cilindro) só os 8 pontos notáveis em vez de 32 números.
 - 0.21.4: Cartão da entidade dividido em geometria e estilo (espessura, preenchimento branco, traços noutros diedros, medidas, construção, opções de visualização da sombra, letras nos vértices). Amostras de espessura na cor do texto (visíveis no tema escuro); preenchimento branco = caixa. “Projeta sombra” passou a “incluir nas sombras”.

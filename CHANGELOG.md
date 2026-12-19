@@ -11,6 +11,7 @@ App: [pedroazambujavarela.net/mongesuite](https://pedroazambujavarela.net/monges
 - Optional white fill for figures, solids and sections.
 - Duplicate button on each entity (between the eye and the bin).
 - Entity card split into geometry and style.
+- Plane trace labels at the far end of the trace, never on the line.
 - Line through a sphere: the auxiliary section is drawn as a circle (centre and compass), not 32 numbered points.
 - Views as checkboxes (Épure, with PPP below it, and Perspective); one view always stays on.
 - Line weight as sample buttons and a white-fill checkbox in the entity card.
