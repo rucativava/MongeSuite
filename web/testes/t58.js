@@ -10,6 +10,6 @@ await ent('S1').locator('.nm').click();await p.waitForTimeout(300);
 await p.click('.ent.sel [data-lwv="2.4"]');await p.waitForTimeout(200);await p.click('.ent.sel [data-wfv="1"]');await p.waitForTimeout(300);
 console.log(await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('mongesuite-web-sketch-v4'));const e=s.ents.find(x=>x.name==='S1');return 'lw '+e.v.lw+' wf '+e.v.wf}));
 console.log('selects wf',await p.$$eval('.ent.sel select[data-f=wf]',x=>x.length),'quadro da cor sem espessura',await p.$$eval('.pal .lws',x=>x.length));
-await p.locator('.ent.sel').screenshot({path:OUT+'/t58_solid.png'});
+await p.locator('.ent.sel').screenshot({path:OUT+'/t58_solid.png'});await p.click('[data-theme=dark]');await p.waitForTimeout(200);await p.locator('.ent.sel').screenshot({path:OUT+'/t58_dark.png'});await p.click('[data-theme=light]');
 await ent('O').locator('.nm').click();await p.waitForTimeout(300);console.log('ponto: preenchimento?',await p.$$eval('.ent.sel .wfs',x=>x.length),'espessura',await p.$$eval('.ent.sel .lws',x=>x.length));
 await b.close()})();
