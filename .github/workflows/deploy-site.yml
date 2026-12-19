@@ -1,0 +1,31 @@
+# Sends the web app to the site (pedroazambujavarela.net/mongesuite) by FTP
+# whenever main changes under web/. Needs three repository secrets:
+#   FTP_SERVER   e.g. ftp.pedroazambujavarela.net
+#   FTP_USERNAME the FTP account (best: one limited to the mongesuite folder)
+#   FTP_PASSWORD its password
+# Optional: FTP_DIR (default public_html/mongesuite/), FTP_PROTOCOL (default ftps).
+name: Deploy site
+on:
+  push:
+    branches: [main]
+    paths: ['web/index.html', 'web/formato.html', 'web/format.html', 'web/FORMAT.md', 'web/FORMAT.pt.md']
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect site files
+        run: |
+          mkdir site
+          cp web/index.html web/formato.html web/format.html web/FORMAT.md web/FORMAT.pt.md site/
+      - name: Upload by FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./site/
+          server-dir: ${{ secrets.FTP_DIR || 'public_html/mongesuite/' }}
+          dangerous-clean-slate: false
