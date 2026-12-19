@@ -11,7 +11,7 @@ for(const lang of ['en','pt']){const l=L[lang];const md0=vm.runInContext('fmtSpe
 const page=`<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MongeSuite · ${l.title}</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Cpath d='M18.80 15.09 L4.44 23.38 L4.44 10.45 L18.80 2.16Z' fill='none' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M18.80 15.09 L4.44 23.38 L15.64 29.84 L30.00 21.55Z' fill='none' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M21.24 13.68L2.00 24.79' stroke='%23000' stroke-width='2.4' stroke-linecap='butt'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Cpath d='M18.80 15.09 L4.44 23.38 L4.44 10.45 L18.80 2.16Z' fill='none' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M18.80 15.09 L4.44 23.38 L15.64 29.84 L30.00 21.55Z' fill='none' stroke='%23000' stroke-width='1.3' stroke-linejoin='round'/%3E%3Cpath d='M24.83 11.61L2.00 24.79' stroke='%23000' stroke-width='2.4' stroke-linecap='butt'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
 <style>html,body{margin:0;background:#fff;color:#111;font:300 13px/1.6 'JetBrains Mono',ui-monospace,monospace}
 .wrap{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1180px;margin:0 auto}
