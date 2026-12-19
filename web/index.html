@@ -265,7 +265,7 @@ const KORDER=['point','line','plane','polygon','solid','section','rebat','shadow
 
 function shadowEnt(id,l,rays,sep){const cv=!l||l.every(n=>n===-1);return{id,k:'shadow',name:'Sb',type:cv?'conv':'vetor',v:{...DEF,...(cv?{}:{lx:l[0],ly:l[1],lz:l[2]}),rays:rays?'1':'0',sepr:sep?'1':'0'},c:7}}
 /* ---------- state ---------- */
-const KEY='mongesuite-web-sketch-v4',VERSION='0.21.0',VDATE='16 dez 2026';
+const KEY='mongesuite-web-sketch-v4',VERSION='0.21.1',VDATE='16 dez 2026';
 const P_=(id,name,x,y,z,c)=>({id,k:'point',name,type:'coords',v:{x,y,z},c});
 const PRESETS={
  ex:()=>[P_(2,'O',1,4,1,1),
@@ -725,6 +725,8 @@ en:{about:'What it is, what it does, licence and help',preset:'Choose an example
  for(const k in T){const L=T[k];if(!L.cpJ){L.cpJ='JSON';L.copy='MS1.'}if(!L.cpJok)L.cpJok=T.en.cpJok}}
 {const W={es:['trazas en otros diedros','fino','relleno blanco'],it:['tracce negli altri diedri','sottile','riempimento bianco'],fr:['traces dans les autres dièdres','fines','remplissage blanc'],de:['Spuren in anderen Quadranten','dünn','weiße Füllung'],cs:['stopy v ostatních kvadrantech','tenké','bílá výplň'],hr:['tragovi u ostalim kvadrantima','tanki','bijela ispuna'],sl:['sledi v drugih kvadrantih','tanke','bela polnitev'],sr:['tragovi u ostalim kvadrantima','tanki','bela ispuna'],hu:['nyomvonalak a többi síknegyedben','vékony','fehér kitöltés'],pl:['ślady w pozostałych ćwiartkach','cienkie','białe wypełnienie'],el:['ίχνη στις άλλες δίεδρες','λεπτά','λευκό γέμισμα'],ru:['следы в других четвертях','тонкие','белая заливка'],tr:['diğer bölgelerdeki izler','ince','beyaz dolgu'],ar:['الآثار في الزوايا الزوجية الأخرى','رفيعة','تعبئة بيضاء'],zh:['其他分角中的迹线','细线','白色填充'],ja:['他の象限の跡','細線','白で塗る']};
  for(const k in W){const L=L10N[k];if(!L)continue;const y=(L.sel&&L.sel.own)||{'0':'no','1':'yes'};L.f=L.f||{};L.sel=L.sel||{};L.f.tro=W[k][0];L.sel.tro={'0':y['0'],'1':W[k][1]};L.f.wf=W[k][2];L.sel.wf={...y}}}
+
+Object.assign(T.pt,{sh1:'só no 1.º diedro: objetos noutros diedros não fazem sombra'});Object.assign(T.en,{sh1:'first dihedral angle only: objects elsewhere cast no shadow'});
 /* ---------- geometry ---------- */
 function clipLine(p,d,lim=L){let t0=-1e9,t1=1e9;
  for(const k of['x','y','z']){if(Math.abs(d[k])<1e-12){if(p[k]<-lim-1e-9||p[k]>lim+1e-9)return null;continue}
@@ -1081,6 +1083,7 @@ function setLayers(){VW.ep.cam.layers.set(0);
  const p=VW.persp.cam.layers;p.set(0);p.enable(1);p.enable(2)}
 
 /* ---------- build ---------- */
+var SHOUT={};
 function lightDir(){for(const e of S.ents)if(e.k==='shadow'&&!e.hide){const g=geo(String(e.id));if(g)return g.L.clone()}return new V(-1,-1,-1).normalize()}
 let STEPS=[];const stKey=(e,p)=>e*100+p;
 function ph(p){if(B&&B.tag)B.tag.p=(B.tag.b||0)+p}
@@ -1092,7 +1095,7 @@ function build(){MEMO=new Map();
  for(const k in G){const g=G[k];g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own)o.material.dispose()});g.clear();
   tagged(g);B={g,lab:g.userData.lab=[],hov:g.userData.hov=[],sv:g.userData.sv=[],snp:k==='ep'?(g.userData.snp=[]):null,ep:k==='ep',tag:null};FA=(k==='ep'?90:k==='persp'?S.fold:0)*D2R;buildOne(k)}
  const ks=new Set();for(const k in G){for(const o of G[k].children)if(o.userData.st>=0)ks.add(o.userData.st);for(const l of G[k].userData.lab)if(l.st>=0)ks.add(l.st)}
- STEPS=[...ks].sort((a,b)=>a-b);if(S.step!=null&&S.step>STEPS.length)S.step=null;applyStep()}
+ STEPS=[...ks].sort((a,b)=>a-b);try{refreshSums()}catch(_){}if(S.step!=null&&S.step>STEPS.length)S.step=null;applyStep()}
 function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
  // reference
  if(!ep&&sh.planes){
@@ -1121,13 +1124,15 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   else if(k==='rebat'&&g.kind==='mudanca')drawMud(g,c,e.name);
   else if(k==='rebat'&&g.kind==='rotacao')drawRot(g,c,e.name);
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
-  else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
+  else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c,id:String(e.id)})}
  B.dim=1;
  B.tag={e:999,p:0};B.nf=0;B.w=1;
  if(sh.inter){let pi=0,li=0;const PN='IJKMNQ',LN='ijkmnq';
   for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
   for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}
  B.shd=1;if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=(S_.g.ob?casters.filter(x=>x.id===S_.g.ob||x.alias===S_.g.ob):casters.filter(x=>x.sh)).map(x=>({...x,c:S_.c}));
+  // GD A: sombras só de objetos no 1.º diedro (fora dele não se desenham; o cartão avisa)
+  const out1=x=>!x.plane&&x.pts&&x.pts.some(p=>p.y<-1e-6||p.z<-1e-6),nOut=cs.filter(out1).length;cs=cs.filter(x=>!out1(x));if(B.ep)SHOUT[S_.id]=nOut;
   let ti=0;cs.forEach((s,i)=>{B.dim=S_.dim;const b0=i*20;B.tag={e:S_.ei,p:b0};if(S_.g.rays)drawLightAids([s],L_,{rays:1});if(S_.g.tg&&s.so){B.tag.b=b0+1;ti=drawTangent(s,L_,S_.g.tg,ti);B.tag.b=0}ph(b0+10);if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(b0+11);if(S_.g.own&&s.so)drawOwn(s,L_);ph(b0+12);if(ep&&!s.point&&!s.plane&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
  B.shd=0;B.dim=1;
  B.tag=null}
@@ -1889,7 +1894,7 @@ addEventListener('drop',ev=>{const f=ev.dataTransfer&&ev.dataTransfer.files&&ev.
 const MQD=matchMedia('(prefers-color-scheme: dark)');let DARK=(()=>{const v=localStorage.getItem('ms_theme');return v?v==='dark':MQD.matches})();document.documentElement.classList.toggle('light',!DARK);
 MQD.addEventListener&&MQD.addEventListener('change',e=>{if(localStorage.getItem('ms_theme'))return;DARK=e.matches;document.documentElement.classList.toggle('light',!DARK);panel()});
 let visOpen=localStorage.getItem('ms_vis')!=='0',dnaOpen=false,cmdOpen=false,colOpen=null,greekOpen=false,caret=null;const GREEK=[...'αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΠΣΦΨΩᵣ₁₂₃′″'];
-const kindLine=e=>{const t=tr(),kind=e.k==='point'?t.K.point:['solid','section','rebat'].includes(e.k)?t.ty[e.k][e.type]:t.K[e.k]+' '+t.ty[e.k][e.type],smy=summary(e);return kind+(smy&&!kind.includes(smy)?' · '+smy:'')};
+const kindLine=e=>{const t=tr(),kind=e.k==='point'?t.K.point:['solid','section','rebat'].includes(e.k)?t.ty[e.k][e.type]:t.K[e.k]+' '+t.ty[e.k][e.type],smy=summary(e);return kind+(smy&&!kind.includes(smy)?' · '+smy:'')+(e.k==='shadow'&&SHOUT[e.id]?' · ⚠ '+(t.sh1||T.en.sh1):'')};
 function card(e){const t=tr(),sel=S.sel===e.id,kl=kindLine(e);let body='';
  if(sel){const TY=TYPES[e.k],F=TY[e.type];
   body=`<div class="eb"><div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><label>${t.name}<span class="nmr"><input data-f="name" value="${esc(e.name)}" maxlength="40"><button class="ic gk${greekOpen?' on':''}" data-greek title="${t.greek}" aria-label="${t.greek}" aria-expanded="${greekOpen}">αβ</button></span></label>

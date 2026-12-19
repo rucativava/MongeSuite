@@ -9,6 +9,7 @@ App: [pedroazambujavarela.net/mongesuite](https://pedroazambujavarela.net/monges
 - Profile plane labelled yz at abscissa 0, and y′z′ when moved (an auxiliary plane parallel to yz).
 - Plane traces drawn only where they bound the first dihedral angle (other parts optional, very thin); trace labels kept clear of figures and solids.
 - Optional white fill for figures, solids and sections.
+- Shadows only for objects in the first dihedral angle (as in GD A); the shadow card warns otherwise.
 
 **0.20** · 18 Dec 2026
 - Segment lengths and true length (TL), dash-dot solid axes, measuring ruler in the épure with snapping (ideas from Miguel Magalhães).

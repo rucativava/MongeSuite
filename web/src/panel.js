@@ -43,7 +43,7 @@ addEventListener('drop',ev=>{const f=ev.dataTransfer&&ev.dataTransfer.files&&ev.
 const MQD=matchMedia('(prefers-color-scheme: dark)');let DARK=(()=>{const v=localStorage.getItem('ms_theme');return v?v==='dark':MQD.matches})();document.documentElement.classList.toggle('light',!DARK);
 MQD.addEventListener&&MQD.addEventListener('change',e=>{if(localStorage.getItem('ms_theme'))return;DARK=e.matches;document.documentElement.classList.toggle('light',!DARK);panel()});
 let visOpen=localStorage.getItem('ms_vis')!=='0',dnaOpen=false,cmdOpen=false,colOpen=null,greekOpen=false,caret=null;const GREEK=[...'αβγδεζηθικλμνξπρστυφχψωΓΔΘΛΠΣΦΨΩᵣ₁₂₃′″'];
-const kindLine=e=>{const t=tr(),kind=e.k==='point'?t.K.point:['solid','section','rebat'].includes(e.k)?t.ty[e.k][e.type]:t.K[e.k]+' '+t.ty[e.k][e.type],smy=summary(e);return kind+(smy&&!kind.includes(smy)?' · '+smy:'')};
+const kindLine=e=>{const t=tr(),kind=e.k==='point'?t.K.point:['solid','section','rebat'].includes(e.k)?t.ty[e.k][e.type]:t.K[e.k]+' '+t.ty[e.k][e.type],smy=summary(e);return kind+(smy&&!kind.includes(smy)?' · '+smy:'')+(e.k==='shadow'&&SHOUT[e.id]?' · ⚠ '+(t.sh1||T.en.sh1):'')};
 function card(e){const t=tr(),sel=S.sel===e.id,kl=kindLine(e);let body='';
  if(sel){const TY=TYPES[e.k],F=TY[e.type];
   body=`<div class="eb"><div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><label>${t.name}<span class="nmr"><input data-f="name" value="${esc(e.name)}" maxlength="40"><button class="ic gk${greekOpen?' on':''}" data-greek title="${t.greek}" aria-label="${t.greek}" aria-expanded="${greekOpen}">αβ</button></span></label>

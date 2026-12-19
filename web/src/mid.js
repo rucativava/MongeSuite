@@ -91,6 +91,7 @@ function setLayers(){VW.ep.cam.layers.set(0);
  const p=VW.persp.cam.layers;p.set(0);p.enable(1);p.enable(2)}
 
 /* ---------- build ---------- */
+var SHOUT={};
 function lightDir(){for(const e of S.ents)if(e.k==='shadow'&&!e.hide){const g=geo(String(e.id));if(g)return g.L.clone()}return new V(-1,-1,-1).normalize()}
 let STEPS=[];const stKey=(e,p)=>e*100+p;
 function ph(p){if(B&&B.tag)B.tag.p=(B.tag.b||0)+p}
@@ -102,7 +103,7 @@ function build(){MEMO=new Map();
  for(const k in G){const g=G[k];g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.userData.own)o.material.dispose()});g.clear();
   tagged(g);B={g,lab:g.userData.lab=[],hov:g.userData.hov=[],sv:g.userData.sv=[],snp:k==='ep'?(g.userData.snp=[]):null,ep:k==='ep',tag:null};FA=(k==='ep'?90:k==='persp'?S.fold:0)*D2R;buildOne(k)}
  const ks=new Set();for(const k in G){for(const o of G[k].children)if(o.userData.st>=0)ks.add(o.userData.st);for(const l of G[k].userData.lab)if(l.st>=0)ks.add(l.st)}
- STEPS=[...ks].sort((a,b)=>a-b);if(S.step!=null&&S.step>STEPS.length)S.step=null;applyStep()}
+ STEPS=[...ks].sort((a,b)=>a-b);try{refreshSums()}catch(_){}if(S.step!=null&&S.step>STEPS.length)S.step=null;applyStep()}
 function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
  // reference
  if(!ep&&sh.planes){
@@ -131,13 +132,15 @@ function buildOne(view){const sh=S.show,t=tr(),ep=B.ep;
   else if(k==='rebat'&&g.kind==='mudanca')drawMud(g,c,e.name);
   else if(k==='rebat'&&g.kind==='rotacao')drawRot(g,c,e.name);
   else if(k==='rebat'){drawRebat(g,byId(e.v.pl)?.name||'',c);if(g.src&&!g.one&&g.modo==='c'&&!used.has(String(e.id))){B.tag.b=10;B.tag.p=10;drawPolygon({pts:g.src},e.name,c);B.tag.b=0;B.tag.p=10;if(S.show.proj)g.src.forEach((q,i)=>{const L=String.fromCharCode(65+i);dot(P1(q),pc(1,c),0,5);dot(P2(q),pc(2,c),0,5);lab(P1(q),L+'₁',pc(1,c));lab(P2(q),L+'₂',pc(2,c));if(S.show.space&&!B.ep)lab(q,L,c,1)});casters.push({id:String(e.id),sh:e.sh,dim:B.dim,ei,pts:g.src,c})}}
-  else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c})}
+  else if(k==='shadow')shadows.push({g,ei,dim:B.dim,c,id:String(e.id)})}
  B.dim=1;
  B.tag={e:999,p:0};B.nf=0;B.w=1;
  if(sh.inter){let pi=0,li=0;const PN='IJKMNQ',LN='ijkmnq';
   for(const ln of lines)for(const pl of planes){const q=lp(ln,pl);if(q&&inBox(q))drawPoint(q,PN[pi++%PN.length],DER)}
   for(let a=0;a<planes.length;a++)for(let b=a+1;b<planes.length;b++){const q=pp(planes[a].n,planes[a].h,planes[b].n,planes[b].h);if(q)drawLine(q,LN[li++%LN.length],DER,false,true)}}
  B.shd=1;if(sh.shv)for(const S_ of shadows){const L_=S_.g.L;let cs=(S_.g.ob?casters.filter(x=>x.id===S_.g.ob||x.alias===S_.g.ob):casters.filter(x=>x.sh)).map(x=>({...x,c:S_.c}));
+  // GD A: sombras só de objetos no 1.º diedro (fora dele não se desenham; o cartão avisa)
+  const out1=x=>!x.plane&&x.pts&&x.pts.some(p=>p.y<-1e-6||p.z<-1e-6),nOut=cs.filter(out1).length;cs=cs.filter(x=>!out1(x));if(B.ep)SHOUT[S_.id]=nOut;
   let ti=0;cs.forEach((s,i)=>{B.dim=S_.dim;const b0=i*20;B.tag={e:S_.ei,p:b0};if(S_.g.rays)drawLightAids([s],L_,{rays:1});if(S_.g.tg&&s.so){B.tag.b=b0+1;ti=drawTangent(s,L_,S_.g.tg,ti);B.tag.b=0}ph(b0+10);if(S_.g.sep&&s.so)drawLightAids([s],L_,{sep:1});ph(b0+11);if(S_.g.own&&s.so)drawOwn(s,L_);ph(b0+12);if(ep&&!s.point&&!s.plane&&s.pts.length>=3){mask(s.pts.map(P1),1);mask(s.pts.map(P2),2)}drawShadow(s,L_)})}
  B.shd=0;B.dim=1;
  B.tag=null}
