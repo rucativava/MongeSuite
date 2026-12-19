@@ -524,10 +524,21 @@ function auxTraces(n,h,nm,c,o=.75){for(const[k,n2,M,t]of[[1,new V(0,0,1),P1,'h']
 function drawRS(m,c,pts){const sh=S.show,{l,so}=m;if(!l||!so||!sh.proj)return 0;
  let an=new V().crossVectors(l.d,new V(0,0,1));if(an.lengthSq()<1e-9)an=new V(0,1,0);an.normalize();const ah=an.dot(l.p);
  ph(1);auxTraces(an,ah,'π',c);if(sh.space&&!B.ep){const poly=clipPlane(an,ah);if(poly)seg(loop(poly),c,{layer:1,o:.35,dash:true})}
- const fig=clipSolid(so,{n:an,h:ah},1).fig;if(!fig)return 1;const c1=pc(1,c),c2=pc(2,c);
- ph(2);fig.forEach((p,i)=>{dot(P1(p),c1,0,5);lab(P1(p),String(i+1)+'₁',c1)});
- ph(3);if(sh.calls)fig.forEach(p=>call12(p,c,.45));
- ph(4);fig.forEach((p,i)=>{dot(P2(p),c2,0,5);lab(P2(p),String(i+1)+'₂',c2)});
+ const c1=pc(1,c),c2=pc(2,c);
+ if(so.sphere){// esfera: a secção por π é um círculo; π vertical → em PHP um diâmetro [1₁2₁] sobre hπ com o centro Q₁; se π for frontal, em PFP aparece em VG (compasso com centro Q₂)
+  const C=so.sphere.c,R=so.sphere.r,dd=an.dot(C)-ah;if(Math.abs(dd)>=R)return 1;const Q=C.clone().addScaledVector(an,-dd),rho=Math.sqrt(R*R-dd*dd),t=new V().crossVectors(an,new V(0,0,1)).normalize(),u=new V().crossVectors(an,t).normalize();
+  const A=Q.clone().addScaledVector(t,rho),B=Q.clone().addScaledVector(t,-rho),circ=[...Array(96)].map((_,i)=>{const a=2*Math.PI*i/96;return Q.clone().addScaledVector(t,rho*Math.cos(a)).addScaledVector(u,rho*Math.sin(a))});
+  ph(2);dot(P1(Q),c1,0,5);lab(P1(Q),'Q₁',c1);[A,B].forEach((p,i)=>{dot(P1(p),c1,0,5);lab(P1(p),String(i+1)+'₁',c1)});
+  ph(3);if(sh.calls)call12(Q,c,.45);
+  ph(4);dot(P2(Q),c2,0,5);lab(P2(Q),'Q₂',c2);const fr=Math.abs(Math.abs(an.y)-1)<1e-6;
+  if(fr){ph(5);seg(loop(circ.map(P2)),c2,{o:.8})}
+  else{ph(5);if(sh.calls){call12(A,c,.45);call12(B,c,.45)}[A,B].forEach((p,i)=>{dot(P2(p),c2,0,5);lab(P2(p),String(i+1)+'₂',c2)});const top=Q.clone().addScaledVector(u,rho),bot=Q.clone().addScaledVector(u,-rho);[top,bot].forEach((p,i)=>{dot(P2(p),c2,0,5);lab(P2(p),String(i+3)+'₂',c2)});seg(loop(circ.map(P2)),c2,{o:.8})}
+  if(sh.space&&!B.ep)seg(loop(circ),c,{layer:1,o:.7});
+  ph(6);(pts||[]).forEach((p,i)=>{dot(P2(p),c2,0,6);lab(P2(p),'XY'[i]+'₂',c2)});return 7}
+ const fig=clipSolid(so,{n:an,h:ah},1).fig;if(!fig)return 1;const KP=keyPts(fig).map(k=>kAt(fig,k));// curvas: só os pontos notáveis
+ ph(2);KP.forEach((p,i)=>{dot(P1(p),c1,0,5);lab(P1(p),String(i+1)+'₁',c1)});
+ ph(3);if(sh.calls)KP.forEach(p=>call12(p,c,.45));
+ ph(4);KP.forEach((p,i)=>{dot(P2(p),c2,0,5);lab(P2(p),String(i+1)+'₂',c2)});
  ph(5);seg(loop(fig.map(P2)),c2,{o:.8});if(sh.space&&!B.ep)seg(loop(fig),c,{layer:1,o:.7});
  ph(6);(pts||[]).forEach((p,i)=>{dot(P2(p),c2,0,6);lab(P2(p),'XY'[i]+'₂',c2)});return 7}
 function drawRP(m,c,nm='I'){const sh=S.show,{l,pl}=m;if(!l||!pl||!sh.proj)return;const I=lp(l,pl);if(!I)return;

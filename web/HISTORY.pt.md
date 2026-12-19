@@ -2,6 +2,7 @@
 
 Registo pormenorizado, em português, de cada versão da app web. Resumo em inglês: [CHANGELOG.md](../CHANGELOG.md).
 
+- 0.21.5: Reta × esfera: a secção pelo plano auxiliar π é um círculo; em PHP o diâmetro [1₁2₁] sobre hπ e o centro Q₁, chamada, Q₂ e o círculo a compasso (em VG se π for frontal). Nas outras curvas (cone, cilindro) só os 8 pontos notáveis em vez de 32 números.
 - 0.21.4: Cartão da entidade dividido em geometria e estilo (espessura, preenchimento branco, traços noutros diedros, medidas, construção, opções de visualização da sombra, letras nos vértices). Amostras de espessura na cor do texto (visíveis no tema escuro); preenchimento branco = caixa. “Projeta sombra” passou a “incluir nas sombras”.
 - 0.21.3: Vistas em caixas: Épura (PHP + PFP), com PPP por baixo, e Perspetiva; a última vista ligada não se desliga. Espessura e preenchimento (cor do objeto ou branco) no cartão da entidade, lado a lado, como botões com amostras (a espessura saiu do quadro da cor; o preenchimento branco deixou de ser um menu).
 - 0.21.2: botão "duplicar" em cada entidade, entre o olho e o caixote; a cópia fica logo abaixo, com o nome e uma plica (A → A′), e entra no desfazer.
