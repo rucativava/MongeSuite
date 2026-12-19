@@ -12,7 +12,7 @@ App: [pedroazambujavarela.net/mongesuite](https://pedroazambujavarela.net/monges
 - Duplicate button on each entity (between the eye and the bin).
 - Entity card split into geometry and style.
 - Views as checkboxes (Épure, with PPP below it, and Perspective); one view always stays on.
-- Line weight and fill (object colour or white) as sample buttons in the entity card.
+- Line weight as sample buttons and a white-fill checkbox in the entity card.
 - Shadows only for objects in the first dihedral angle (as in GD A); the shadow card warns otherwise.
 
 **0.20** · 18 Dec 2026
