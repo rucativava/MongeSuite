@@ -167,8 +167,13 @@ function epObst(){if(B.obst)return B.obst;const O={1:[],2:[],3:[]};
  return B.obst=O}
 const inHull=(H,x,y)=>{let s=0;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],cr=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]);if(Math.abs(cr)<1e-12)continue;if(!s)s=Math.sign(cr);else if(Math.sign(cr)!==s)return false}return true};
 /* lugar da legenda de um traço: o mais longe possível da LT, fora de figuras e sólidos (com folga) */
-function trLabAt(a,b,k){const O=B.ep?epObst()[k]:[],free=p=>(!B.ep||Math.abs(p.x)<7.5&&Math.abs(p.y)<8.5)&&!O.some(H=>[[0,0],[.35,0],[-.35,0],[0,.35],[0,-.35],[.7,0]].some(([dx,dy])=>inHull(H,p.x+dx,p.y+dy)));
- const far=Math.abs(b.y)>=Math.abs(a.y)?[a,b]:[b,a];for(let t=.78;t>.04;t-=.04){const p=far[0].clone().lerp(far[1],t);if(free(p))return p}return far[0].clone().lerp(far[1],.78)}
+function trLabAt(a,b,k){// legenda do traço na ponta mais afastada da LT, fora da linha (além da ponta ou ao lado), fora de figuras e sólidos
+ const O=B.ep?epObst()[k]:[],inb=p=>!B.ep||Math.abs(p.x)<7.4&&Math.abs(p.y)<8.4,free=p=>inb(p)&&!O.some(H=>[[0,0],[.3,0],[-.3,0],[0,.3],[0,-.3]].some(([dx,dy])=>inHull(H,p.x+dx,p.y+dy)));
+ const ky=B.ep?'y':'z',F=Math.abs(b[ky])>=Math.abs(a[ky])?b:a,N=F===b?a:b,L=F.distanceTo(N);if(L<1e-6)return F.clone();
+ const u=F.clone().sub(N).divideScalar(L);let nr=B.ep?new V(-u.y,u.x,0):new V().crossVectors(u,new V(0,0,1));if(nr.lengthSq()<1e-9)nr=new V(1,0,0);nr.normalize();if(B.ep&&Math.abs(F.y+nr.y)<Math.abs(F.y))nr.negate();
+ const tip=F.clone().addScaledVector(u,.5);if(free(tip))return tip;
+ for(let s_=0;s_<.9;s_+=.03){const p=F.clone().addScaledVector(u,-s_*L);if(!inb(p))continue;for(const sg of[1,-1]){const q=p.clone().addScaledVector(nr,.42*sg);if(free(q))return q}}
+ return F.clone().lerp(N,.2).addScaledVector(nr,.42)}
 function drawPlane(pl,n,c,e){const sh=S.show,thin=e&&e.v.tro==='1';
  if(sh.space&&!B.ep){const poly=clipPlane(pl.n,pl.h);if(poly){seg(loop(poly),c,{layer:1,o:.55});if(sh.fill)fill(poly,c,.08)}}
  if(!sh.traces)return;
